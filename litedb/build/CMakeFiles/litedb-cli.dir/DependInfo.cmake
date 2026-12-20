@@ -8,7 +8,7 @@ set(CMAKE_DEPENDS_LANGUAGES
 
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
-  "C:/Users/User/Desktop/litedb/src/cli/main_cli.cpp" "CMakeFiles/litedb-cli.dir/src/cli/main_cli.cpp.obj" "gcc" "CMakeFiles/litedb-cli.dir/src/cli/main_cli.cpp.obj.d"
+  "/home/vboxuser/Desktop/nolbir-flutter/litedb/src/cli/main_cli.cpp" "CMakeFiles/litedb-cli.dir/src/cli/main_cli.cpp.o" "gcc" "CMakeFiles/litedb-cli.dir/src/cli/main_cli.cpp.o.d"
   )
 
 # Targets to which this target links which contain Fortran sources.

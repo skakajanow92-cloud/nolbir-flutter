@@ -8,12 +8,12 @@ set(CMAKE_DEPENDS_LANGUAGES
 
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
-  "C:/Users/User/Desktop/litedb/src/cache/CacheStore.cpp" "CMakeFiles/litedb.dir/src/cache/CacheStore.cpp.obj" "gcc" "CMakeFiles/litedb.dir/src/cache/CacheStore.cpp.obj.d"
-  "C:/Users/User/Desktop/litedb/src/core/Database.cpp" "CMakeFiles/litedb.dir/src/core/Database.cpp.obj" "gcc" "CMakeFiles/litedb.dir/src/core/Database.cpp.obj.d"
-  "C:/Users/User/Desktop/litedb/src/core/Statement.cpp" "CMakeFiles/litedb.dir/src/core/Statement.cpp.obj" "gcc" "CMakeFiles/litedb.dir/src/core/Statement.cpp.obj.d"
-  "C:/Users/User/Desktop/litedb/src/doc/DocumentStore.cpp" "CMakeFiles/litedb.dir/src/doc/DocumentStore.cpp.obj" "gcc" "CMakeFiles/litedb.dir/src/doc/DocumentStore.cpp.obj.d"
-  "C:/Users/User/Desktop/litedb/src/graph/GraphStore.cpp" "CMakeFiles/litedb.dir/src/graph/GraphStore.cpp.obj" "gcc" "CMakeFiles/litedb.dir/src/graph/GraphStore.cpp.obj.d"
-  "C:/Users/User/Desktop/litedb/src/ts/TimeSeriesStore.cpp" "CMakeFiles/litedb.dir/src/ts/TimeSeriesStore.cpp.obj" "gcc" "CMakeFiles/litedb.dir/src/ts/TimeSeriesStore.cpp.obj.d"
+  "/home/vboxuser/Desktop/nolbir-flutter/litedb/src/cache/CacheStore.cpp" "CMakeFiles/litedb.dir/src/cache/CacheStore.cpp.o" "gcc" "CMakeFiles/litedb.dir/src/cache/CacheStore.cpp.o.d"
+  "/home/vboxuser/Desktop/nolbir-flutter/litedb/src/core/Database.cpp" "CMakeFiles/litedb.dir/src/core/Database.cpp.o" "gcc" "CMakeFiles/litedb.dir/src/core/Database.cpp.o.d"
+  "/home/vboxuser/Desktop/nolbir-flutter/litedb/src/core/Statement.cpp" "CMakeFiles/litedb.dir/src/core/Statement.cpp.o" "gcc" "CMakeFiles/litedb.dir/src/core/Statement.cpp.o.d"
+  "/home/vboxuser/Desktop/nolbir-flutter/litedb/src/doc/DocumentStore.cpp" "CMakeFiles/litedb.dir/src/doc/DocumentStore.cpp.o" "gcc" "CMakeFiles/litedb.dir/src/doc/DocumentStore.cpp.o.d"
+  "/home/vboxuser/Desktop/nolbir-flutter/litedb/src/graph/GraphStore.cpp" "CMakeFiles/litedb.dir/src/graph/GraphStore.cpp.o" "gcc" "CMakeFiles/litedb.dir/src/graph/GraphStore.cpp.o.d"
+  "/home/vboxuser/Desktop/nolbir-flutter/litedb/src/ts/TimeSeriesStore.cpp" "CMakeFiles/litedb.dir/src/ts/TimeSeriesStore.cpp.o" "gcc" "CMakeFiles/litedb.dir/src/ts/TimeSeriesStore.cpp.o.d"
   )
 
 # Targets to which this target links which contain Fortran sources.

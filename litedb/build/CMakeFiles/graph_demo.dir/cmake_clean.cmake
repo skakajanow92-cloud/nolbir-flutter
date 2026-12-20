@@ -1,10 +1,8 @@
 file(REMOVE_RECURSE
-  "CMakeFiles/graph_demo.dir/examples/graph_demo.cpp.obj"
-  "CMakeFiles/graph_demo.dir/examples/graph_demo.cpp.obj.d"
-  "graph_demo.exe"
-  "graph_demo.exe.manifest"
+  "CMakeFiles/graph_demo.dir/examples/graph_demo.cpp.o"
+  "CMakeFiles/graph_demo.dir/examples/graph_demo.cpp.o.d"
+  "graph_demo"
   "graph_demo.pdb"
-  "libgraph_demo.dll.a"
 )
 
 # Per-language clean rules from dependency scanning.

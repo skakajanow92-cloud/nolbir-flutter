@@ -1,8 +1,8 @@
 file(REMOVE_RECURSE
-  "CMakeFiles/litedb_server.dir/src/server/Api.cpp.obj"
-  "CMakeFiles/litedb_server.dir/src/server/Api.cpp.obj.d"
-  "CMakeFiles/litedb_server.dir/src/server/HttpServer.cpp.obj"
-  "CMakeFiles/litedb_server.dir/src/server/HttpServer.cpp.obj.d"
+  "CMakeFiles/litedb_server.dir/src/server/Api.cpp.o"
+  "CMakeFiles/litedb_server.dir/src/server/Api.cpp.o.d"
+  "CMakeFiles/litedb_server.dir/src/server/HttpServer.cpp.o"
+  "CMakeFiles/litedb_server.dir/src/server/HttpServer.cpp.o.d"
   "liblitedb_server.a"
   "liblitedb_server.pdb"
 )

@@ -8,7 +8,7 @@ set(CMAKE_DEPENDS_LANGUAGES
 
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
-  "C:/Users/User/Desktop/litedb/examples/doc_demo.cpp" "CMakeFiles/doc_demo.dir/examples/doc_demo.cpp.obj" "gcc" "CMakeFiles/doc_demo.dir/examples/doc_demo.cpp.obj.d"
+  "/home/vboxuser/Desktop/nolbir-flutter/litedb/examples/doc_demo.cpp" "CMakeFiles/doc_demo.dir/examples/doc_demo.cpp.o" "gcc" "CMakeFiles/doc_demo.dir/examples/doc_demo.cpp.o.d"
   )
 
 # Targets to which this target links which contain Fortran sources.

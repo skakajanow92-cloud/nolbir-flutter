@@ -1,9 +1,7 @@
 file(REMOVE_RECURSE
-  "CMakeFiles/safe_engine_test.dir/tests/safe_engine_test.cpp.obj"
-  "CMakeFiles/safe_engine_test.dir/tests/safe_engine_test.cpp.obj.d"
-  "libsafe_engine_test.dll.a"
-  "safe_engine_test.exe"
-  "safe_engine_test.exe.manifest"
+  "CMakeFiles/safe_engine_test.dir/tests/safe_engine_test.cpp.o"
+  "CMakeFiles/safe_engine_test.dir/tests/safe_engine_test.cpp.o.d"
+  "safe_engine_test"
   "safe_engine_test.pdb"
 )
 

@@ -1,9 +1,7 @@
 file(REMOVE_RECURSE
-  "CMakeFiles/ts_demo.dir/examples/ts_demo.cpp.obj"
-  "CMakeFiles/ts_demo.dir/examples/ts_demo.cpp.obj.d"
-  "libts_demo.dll.a"
-  "ts_demo.exe"
-  "ts_demo.exe.manifest"
+  "CMakeFiles/ts_demo.dir/examples/ts_demo.cpp.o"
+  "CMakeFiles/ts_demo.dir/examples/ts_demo.cpp.o.d"
+  "ts_demo"
   "ts_demo.pdb"
 )
 

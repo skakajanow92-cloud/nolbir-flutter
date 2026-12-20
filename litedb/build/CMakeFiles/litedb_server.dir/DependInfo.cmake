@@ -8,8 +8,8 @@ set(CMAKE_DEPENDS_LANGUAGES
 
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
-  "C:/Users/User/Desktop/litedb/src/server/Api.cpp" "CMakeFiles/litedb_server.dir/src/server/Api.cpp.obj" "gcc" "CMakeFiles/litedb_server.dir/src/server/Api.cpp.obj.d"
-  "C:/Users/User/Desktop/litedb/src/server/HttpServer.cpp" "CMakeFiles/litedb_server.dir/src/server/HttpServer.cpp.obj" "gcc" "CMakeFiles/litedb_server.dir/src/server/HttpServer.cpp.obj.d"
+  "/home/vboxuser/Desktop/nolbir-flutter/litedb/src/server/Api.cpp" "CMakeFiles/litedb_server.dir/src/server/Api.cpp.o" "gcc" "CMakeFiles/litedb_server.dir/src/server/Api.cpp.o.d"
+  "/home/vboxuser/Desktop/nolbir-flutter/litedb/src/server/HttpServer.cpp" "CMakeFiles/litedb_server.dir/src/server/HttpServer.cpp.o" "gcc" "CMakeFiles/litedb_server.dir/src/server/HttpServer.cpp.o.d"
   )
 
 # Targets to which this target links which contain Fortran sources.

@@ -1,10 +1,8 @@
 file(REMOVE_RECURSE
-  "CMakeFiles/engine_demo.dir/examples/engine_demo.cpp.obj"
-  "CMakeFiles/engine_demo.dir/examples/engine_demo.cpp.obj.d"
-  "engine_demo.exe"
-  "engine_demo.exe.manifest"
+  "CMakeFiles/engine_demo.dir/examples/engine_demo.cpp.o"
+  "CMakeFiles/engine_demo.dir/examples/engine_demo.cpp.o.d"
+  "engine_demo"
   "engine_demo.pdb"
-  "libengine_demo.dll.a"
 )
 
 # Per-language clean rules from dependency scanning.

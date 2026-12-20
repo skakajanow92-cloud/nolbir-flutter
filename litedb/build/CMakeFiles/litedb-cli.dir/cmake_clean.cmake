@@ -1,9 +1,7 @@
 file(REMOVE_RECURSE
-  "CMakeFiles/litedb-cli.dir/src/cli/main_cli.cpp.obj"
-  "CMakeFiles/litedb-cli.dir/src/cli/main_cli.cpp.obj.d"
-  "liblitedb-cli.dll.a"
-  "litedb-cli.exe"
-  "litedb-cli.exe.manifest"
+  "CMakeFiles/litedb-cli.dir/src/cli/main_cli.cpp.o"
+  "CMakeFiles/litedb-cli.dir/src/cli/main_cli.cpp.o.d"
+  "litedb-cli"
   "litedb-cli.pdb"
 )
 

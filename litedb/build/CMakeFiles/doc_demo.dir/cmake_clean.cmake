@@ -1,10 +1,8 @@
 file(REMOVE_RECURSE
-  "CMakeFiles/doc_demo.dir/examples/doc_demo.cpp.obj"
-  "CMakeFiles/doc_demo.dir/examples/doc_demo.cpp.obj.d"
-  "doc_demo.exe"
-  "doc_demo.exe.manifest"
+  "CMakeFiles/doc_demo.dir/examples/doc_demo.cpp.o"
+  "CMakeFiles/doc_demo.dir/examples/doc_demo.cpp.o.d"
+  "doc_demo"
   "doc_demo.pdb"
-  "libdoc_demo.dll.a"
 )
 
 # Per-language clean rules from dependency scanning.
