@@ -101,6 +101,7 @@ jobs:
       - name: Package .AppImage
         run: |
           export PATH="$PATH":"$HOME/.pub-cache/bin"
+          export ARCH=x86_64
           flutter_distributor package --platform linux --targets appimage
 
       - name: Upload Linux artifacts
@@ -163,7 +164,7 @@ jobs:
             build/app/outputs/bundle/release/*.aab
 
   build-macos:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
 
