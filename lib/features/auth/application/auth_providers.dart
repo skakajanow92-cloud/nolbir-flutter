@@ -11,7 +11,7 @@ part 'auth_providers.g.dart';
 /// (`cartRepositoryProvider`, `collectionRepositoryProvider`,
 /// `mediaUploaderProvider`) AYNI desen.
 @riverpod
-AuthRepository authRepository(Ref ref) => MockAuthRepository();
+AuthRepository authRepository(Ref ref) => DioAuthRepository();
 
 /// Kullanıcının oturum durumu.
 ///
@@ -49,7 +49,10 @@ class IsUser extends _$IsUser {
   /// Hata durumunda `ApiException` (veya mock'taki validasyon hatası)
   /// fırlatılır — çağıran widget (`LoginRegisterCardView`) bunu
   /// try/catch ile yakalayıp kullanıcıya gösterir, state DEĞİŞMEZ.
-  Future<void> login({required String identifier, required String password}) async {
+  Future<void> login({
+    required String identifier,
+    required String password,
+  }) async {
     final result = await ref
         .read(authRepositoryProvider)
         .login(identifier: identifier, password: password);
@@ -66,23 +69,16 @@ class IsUser extends _$IsUser {
   Future<void> register({
     required String email,
     required String password,
-    required String pin,
   }) async {
     final result = await ref
         .read(authRepositoryProvider)
-        .register(email: email, password: password, pin: pin);
+        .register(email: email, password: password);
     await _applySession(result);
   }
 
   Future<void> _applySession(AuthResult result) async {
     await SecureTokenStorage.saveToken(result.token);
-    if (result.refreshToken != null) {
-      await SecureTokenStorage.saveRefreshToken(result.refreshToken!);
-    }
     ApiAuthContext.token = result.token;
-    if (result.appNo != null) {
-      ApiAuthContext.extraHeaders["x-app-no"] = result.appNo!;
-    }
     state = true;
   }
 

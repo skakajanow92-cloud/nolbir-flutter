@@ -30,12 +30,10 @@ class _LoginRegisterCardViewState extends ConsumerState<LoginRegisterCardView> {
   static const accent = Color(0xFF3D4F63);
   static const _base = Color(0xFF0D1013);
   static const _baseEnd = Color(0xFF151A1F);
-  static const _pinLength = 6;
 
   final _formKey = GlobalKey<FormState>();
   bool _isRegisterMode = false;
   bool _obscurePassword = true;
-  bool _obscurePin = true;
   bool _isSubmitting = false;
   String? _errorMessage;
 
@@ -44,8 +42,6 @@ class _LoginRegisterCardViewState extends ConsumerState<LoginRegisterCardView> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _passwordConfirmController = TextEditingController();
-  final _pinController = TextEditingController();
-  final _pinConfirmController = TextEditingController();
 
   @override
   void dispose() {
@@ -54,8 +50,6 @@ class _LoginRegisterCardViewState extends ConsumerState<LoginRegisterCardView> {
     _emailController.dispose();
     _passwordController.dispose();
     _passwordConfirmController.dispose();
-    _pinController.dispose();
-    _pinConfirmController.dispose();
     super.dispose();
   }
 
@@ -79,7 +73,6 @@ class _LoginRegisterCardViewState extends ConsumerState<LoginRegisterCardView> {
         await notifier.register(
           email: _emailController.text.trim(),
           password: _passwordController.text,
-          pin: _pinController.text,
         );
       } else {
         await notifier.login(
@@ -265,28 +258,7 @@ class _LoginRegisterCardViewState extends ConsumerState<LoginRegisterCardView> {
         validator: (v) =>
             v != _passwordController.text ? "Şifreler eşleşmiyor" : null,
       ),
-      const SizedBox(height: 14),
-      _field(
-        controller: _pinController,
-        label: "Dijital PIN ($_pinLength haneli)",
-        icon: Icons.pin_outlined,
-        obscure: _obscurePin,
-        toggleObscure: () => setState(() => _obscurePin = !_obscurePin),
-        keyboardType: TextInputType.number,
-        maxLength: _pinLength,
-        validator: _validatePin,
-      ),
-      const SizedBox(height: 14),
-      _field(
-        controller: _pinConfirmController,
-        label: "Dijital PIN Tekrar",
-        icon: Icons.pin_outlined,
-        obscure: _obscurePin,
-        keyboardType: TextInputType.number,
-        maxLength: _pinLength,
-        validator: (v) =>
-            v != _pinController.text ? "PIN'ler eşleşmiyor" : null,
-      ),
+      
     ];
   }
 
@@ -294,12 +266,6 @@ class _LoginRegisterCardViewState extends ConsumerState<LoginRegisterCardView> {
     if (v == null || v.trim().isEmpty) return "E-posta zorunlu";
     final regex = RegExp(r'^[\w\.\-]+@[\w\-]+\.[\w\.\-]+$');
     if (!regex.hasMatch(v.trim())) return "Geçerli bir e-posta gir";
-    return null;
-  }
-
-  String? _validatePin(String? v) {
-    if (v == null || v.length != _pinLength) return "$_pinLength haneli olmalı";
-    if (!RegExp(r'^\d+$').hasMatch(v)) return "Sadece rakam girilebilir";
     return null;
   }
 

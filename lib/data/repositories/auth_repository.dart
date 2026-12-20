@@ -13,16 +13,20 @@ import '../../core/network/api_exception.dart';
 /// [AuthResult.fromJson] güncellenir — geri kalan hiçbir kod etkilenmez.
 class AuthResult {
   final String token;
-  final String? refreshToken;
-  final String? appNo;
+  final Map<String, dynamic>? user;
+  final Map<String, dynamic>? session;
 
-  const AuthResult({required this.token, this.refreshToken, this.appNo});
+  const AuthResult({required this.token, this.user, this.session});
 
   factory AuthResult.fromJson(Map<String, dynamic> json) {
     return AuthResult(
       token: json['token'] as String,
-      refreshToken: json['refreshToken'] as String?,
-      appNo: json['appNo'] as String?,
+      user: json['user'] is Map
+          ? Map<String, dynamic>.from(json['user'] as Map)
+          : null,
+      session: json['session'] is Map
+          ? Map<String, dynamic>.from(json['session'] as Map)
+          : null,
     );
   }
 }
@@ -37,8 +41,7 @@ abstract class AuthRepository {
 
   Future<AuthResult> register({
     required String email,
-    required String password,
-    required String pin,
+    required String password
   });
 
   /// Bazı backend'ler refresh token'ı geçersiz kılmak için sunucu tarafı bir
@@ -59,8 +62,8 @@ class MockAuthRepository implements AuthRepository {
     }
     return AuthResult(
       token: "mock_token_${identifier.hashCode}",
-      refreshToken: "mock_refresh_${identifier.hashCode}",
-      appNo: "mock_app_no",
+      user: {"email": identifier},
+      session: {"id": "mock_session_${identifier.hashCode}"},
     );
   }
 
@@ -68,13 +71,12 @@ class MockAuthRepository implements AuthRepository {
   Future<AuthResult> register({
     required String email,
     required String password,
-    required String pin,
   }) async {
     await Future.delayed(const Duration(milliseconds: 400));
     return AuthResult(
       token: "mock_token_${email.hashCode}",
-      refreshToken: "mock_refresh_${email.hashCode}",
-      appNo: "mock_app_no",
+      user: {"email": email},
+      session: {"id": "mock_session_${email.hashCode}"},
     );
   }
 
@@ -114,12 +116,11 @@ class DioAuthRepository implements AuthRepository {
   @override
   Future<AuthResult> register({
     required String email,
-    required String password,
-    required String pin,
+    required String password
   }) async {
     final response = await _client.post<Map<String, dynamic>>(
       "/auth/register",
-      data: {"email": email, "password": password, "pin": pin},
+      data: {"email": email, "password": password},
     );
     return AuthResult.fromJson(response.data!);
   }
