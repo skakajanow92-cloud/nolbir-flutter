@@ -1,0 +1,73 @@
+{
+  "collections": [
+    {
+      "name": "logistics_shipment_details",
+      "table": "logistics_shipment_details",
+      "key": {
+        "order_id": "orderId"
+      },
+      "exclude": [
+        "destination_address",
+        "destination_lat",
+        "destination_lng"
+      ],
+      "notes": "Alıcı adresi kişisel veri olduğu için senkronize edilmez (fixed_assets.address ile aynı yaklaşım); adres Postgres'ten okunur.",
+      "indexes": [
+        {
+          "name": "uq_lsd_orderId",
+          "key": {
+            "orderId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_lsd_carrier_status",
+          "key": {
+            "carrierInstitutionId": 1,
+            "logisticsShipmentDetailStatus": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_lsd_carrier_user",
+          "key": {
+            "carrierUserId": 1,
+            "logisticsShipmentDetailStatus": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_lsd_tracking",
+          "key": {
+            "trackingNumber": 1
+          },
+          "sparse": true
+        }
+      ]
+    },
+    {
+      "name": "logistics_status_events",
+      "table": "logistics_status_events",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_lse_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_lse_order_time",
+          "key": {
+            "orderId": 1,
+            "occurredAt": 1
+          }
+        }
+      ]
+    }
+  ]
+}

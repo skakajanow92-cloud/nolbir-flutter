@@ -1,0 +1,195 @@
+{
+  "collections": [
+    {
+      "name": "channels",
+      "table": "channels",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "notes": "Kanal — sanal varlık, sahibi gerçek kullanıcı.",
+      "indexes": [
+        {
+          "name": "uq_channel_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_channel_handle",
+          "key": {
+            "channelHandle": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_channel_owner",
+          "key": {
+            "ownerUserId": 1,
+            "isActive": 1
+          }
+        },
+        {
+          "name": "ix_channel_public",
+          "key": {
+            "isActive": 1,
+            "isPublic": 1,
+            "subscriberCount": -1
+          },
+          "partialFilterExpression": {
+            "isActive": true,
+            "isPublic": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "channel_videos",
+      "table": "channel_videos",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_cv_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_cv_channel_published",
+          "key": {
+            "channelId": 1,
+            "publishedAt": -1
+          },
+          "partialFilterExpression": {
+            "videoStatus": 1
+          }
+        },
+        {
+          "name": "ix_cv_published",
+          "key": {
+            "videoStatus": 1,
+            "publishedAt": -1
+          },
+          "partialFilterExpression": {
+            "videoStatus": 1
+          }
+        },
+        {
+          "name": "ix_cv_text",
+          "key": {
+            "title": "text",
+            "description": "text"
+          },
+          "weights": {
+            "title": 10,
+            "description": 1
+          },
+          "default_language": "none",
+          "notes": "Video araması için text index."
+        }
+      ]
+    },
+    {
+      "name": "channel_subscriptions",
+      "table": "channel_subscriptions",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "notes": "Aboneler HER ZAMAN kullanıcı (kanal değil).",
+      "indexes": [
+        {
+          "name": "uq_cs_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_cs_channel_subscriber",
+          "key": {
+            "channelId": 1,
+            "subscriberUserId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_cs_channel",
+          "key": {
+            "channelId": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_cs_user",
+          "key": {
+            "subscriberUserId": 1,
+            "createdAt": -1
+          }
+        }
+      ]
+    },
+    {
+      "name": "channel_playlists",
+      "table": "channel_playlists",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_cp_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_cp_channel",
+          "key": {
+            "channelId": 1,
+            "isActive": 1,
+            "sortOrder": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "channel_playlist_items",
+      "table": "channel_playlist_items",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_cpi_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_cpi_playlist_video",
+          "key": {
+            "playlistId": 1,
+            "videoId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_cpi_playlist_order",
+          "key": {
+            "playlistId": 1,
+            "sortOrder": 1
+          }
+        }
+      ]
+    }
+  ]
+}

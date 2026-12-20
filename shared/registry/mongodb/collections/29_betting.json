@@ -1,0 +1,35 @@
+{
+  "collections": [
+    {
+      "name": "betting_wagers",
+      "table": "betting_wagers",
+      "key": {
+        "order_item_id": "orderItemId"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_bw_orderItemId",
+          "key": {
+            "orderItemId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_bw_listing_status",
+          "key": {
+            "listingId": 1,
+            "wagerStatus": 1
+          }
+        },
+        {
+          "name": "ix_bw_status_time",
+          "key": {
+            "wagerStatus": 1,
+            "createdAt": -1
+          }
+        }
+      ]
+    }
+  ]
+}

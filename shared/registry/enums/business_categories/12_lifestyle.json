@@ -1,0 +1,165 @@
+{
+  "groups": [
+    {
+      "code": 2900,
+      "key": "FITNESS_SPORTS",
+      "name": "Spor ve Fitness",
+      "kind": "BOOKING",
+      "licenses": [
+        "GYM_FITNESS",
+        "SPORTS_CLUB_FACILITY"
+      ]
+    },
+    {
+      "code": 3000,
+      "key": "BEAUTY_PERSONAL_CARE",
+      "name": "Güzellik ve Kişisel Bakım",
+      "kind": "BOOKING",
+      "licenses": [
+        "HAIR_BEAUTY_SALON",
+        "SPA_WELLNESS",
+        "GENERAL_RETAIL"
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "code": 2901,
+      "key": "GYM_MEMBERSHIP",
+      "name": "Spor Salonu Üyeliği",
+      "group": "FITNESS_SPORTS"
+    },
+    {
+      "code": 2902,
+      "key": "PERSONAL_TRAINING",
+      "name": "Kişisel Antrenörlük",
+      "group": "FITNESS_SPORTS"
+    },
+    {
+      "code": 2903,
+      "key": "GROUP_CLASSES",
+      "name": "Grup Dersleri (Yoga, Pilates vb.)",
+      "group": "FITNESS_SPORTS"
+    },
+    {
+      "code": 2904,
+      "key": "SWIMMING_POOL",
+      "name": "Yüzme ve Havuz",
+      "group": "FITNESS_SPORTS"
+    },
+    {
+      "code": 2905,
+      "key": "FIELD_COURT_RENTAL",
+      "name": "Saha ve Kort Kiralama",
+      "group": "FITNESS_SPORTS"
+    },
+    {
+      "code": 2906,
+      "key": "SPORTS_CLUB_MEMBERSHIP",
+      "name": "Spor Kulübü Üyeliği",
+      "group": "FITNESS_SPORTS"
+    },
+    {
+      "code": 2907,
+      "key": "SPORTS_ACADEMY_KIDS",
+      "name": "Çocuk Spor Akademisi",
+      "group": "FITNESS_SPORTS"
+    },
+    {
+      "code": 2908,
+      "key": "MARTIAL_ARTS",
+      "name": "Dövüş Sporları",
+      "group": "FITNESS_SPORTS"
+    },
+    {
+      "code": 2909,
+      "key": "OUTDOOR_SPORT_ACTIVITY",
+      "name": "Doğa Sporları",
+      "group": "FITNESS_SPORTS"
+    },
+    {
+      "code": 2999,
+      "key": "FITNESS_SPORTS_OTHER",
+      "name": "Diğer – Spor ve Fitness",
+      "group": "FITNESS_SPORTS"
+    },
+    {
+      "code": 3001,
+      "key": "WOMENS_HAIR_STYLING",
+      "name": "Kadın Kuaförü",
+      "group": "BEAUTY_PERSONAL_CARE"
+    },
+    {
+      "code": 3002,
+      "key": "BARBER_MENS",
+      "name": "Erkek Berberi",
+      "group": "BEAUTY_PERSONAL_CARE"
+    },
+    {
+      "code": 3003,
+      "key": "HAIR_COLOR_TREATMENT",
+      "name": "Saç Boyama ve Bakım",
+      "group": "BEAUTY_PERSONAL_CARE"
+    },
+    {
+      "code": 3004,
+      "key": "NAIL_CARE",
+      "name": "Tırnak Bakımı",
+      "group": "BEAUTY_PERSONAL_CARE"
+    },
+    {
+      "code": 3005,
+      "key": "SKIN_CARE_FACIAL",
+      "name": "Cilt Bakımı",
+      "group": "BEAUTY_PERSONAL_CARE"
+    },
+    {
+      "code": 3006,
+      "key": "MAKEUP_BRIDAL",
+      "name": "Makyaj ve Gelin Hazırlığı",
+      "group": "BEAUTY_PERSONAL_CARE"
+    },
+    {
+      "code": 3007,
+      "key": "MASSAGE_SPA",
+      "name": "Masaj ve Spa",
+      "group": "BEAUTY_PERSONAL_CARE"
+    },
+    {
+      "code": 3008,
+      "key": "HAMMAM_SAUNA",
+      "name": "Hamam ve Sauna",
+      "group": "BEAUTY_PERSONAL_CARE"
+    },
+    {
+      "code": 3009,
+      "key": "LASER_HAIR_REMOVAL",
+      "name": "Lazer Epilasyon",
+      "group": "BEAUTY_PERSONAL_CARE"
+    },
+    {
+      "code": 3010,
+      "key": "COSMETICS_PRODUCTS",
+      "name": "Kozmetik Ürünleri",
+      "group": "BEAUTY_PERSONAL_CARE"
+    },
+    {
+      "code": 3011,
+      "key": "PERFUME_FRAGRANCE",
+      "name": "Parfüm",
+      "group": "BEAUTY_PERSONAL_CARE"
+    },
+    {
+      "code": 3012,
+      "key": "HAIR_CARE_PRODUCTS",
+      "name": "Saç Bakım Ürünleri",
+      "group": "BEAUTY_PERSONAL_CARE"
+    },
+    {
+      "code": 3099,
+      "key": "BEAUTY_PERSONAL_CARE_OTHER",
+      "name": "Diğer – Güzellik ve Kişisel Bakım",
+      "group": "BEAUTY_PERSONAL_CARE"
+    }
+  ]
+}

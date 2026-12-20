@@ -1,0 +1,61 @@
+{
+  "enums": {
+    "campaign_scope": {
+      "0": "INTRA",
+      "1": "CROSS",
+      "2": "GLOBAL"
+    },
+    "discount_type": {
+      "0": "PERCENTAGE",
+      "1": "FIXED_AMOUNT"
+    },
+    "consortium_type": {
+      "0": "SECTORAL",
+      "1": "PURCHASING_ALLIANCE",
+      "2": "LIQUIDITY_POOL",
+      "3": "LOGISTICS_ALLIANCE"
+    },
+    "consortium_member_role": {
+      "0": "MEMBER",
+      "1": "FOUNDER",
+      "2": "RESOURCE_PROVIDER"
+    },
+    "resource_type": {
+      "0": "VEHICLES",
+      "1": "LIQUIDITY",
+      "2": "EQUIPMENT",
+      "3": "QUOTA",
+      "4": "HOSTING_CAPACITY"
+    },
+    "resource_unit": {
+      "0": "UNIT",
+      "1": "VEHICLE",
+      "2": "CURRENCY_AMOUNT",
+      "3": "CPU_CORE",
+      "4": "STORAGE_GB",
+      "5": "MEMORY_GB",
+      "6": "BANDWIDTH_GB"
+    },
+    "agreement_target": {
+      "0": "EMPLOYEES",
+      "1": "SHAREHOLDERS",
+      "2": "SUPPLY"
+    },
+    "resource_usage_status": {
+      "0": "PENDING",
+      "1": "APPROVED",
+      "2": "REJECTED"
+    }
+  },
+  "columns": {
+    "promotions.campaign_scope": "campaign_scope",
+    "promotions.discount_type": "discount_type",
+    "consortiums.consortium_type": "consortium_type",
+    "consortium_members.role_title": "consortium_member_role",
+    "consortium_resource_pools.resource_type": "resource_type",
+    "consortium_resource_pools.unit_type": "resource_unit",
+    "hosting_resource_subscriptions.unit_type": "resource_unit",
+    "b2b_corporate_agreements.agreement_target": "agreement_target",
+    "consortium_resource_usage.consortium_resource_usage_status": "resource_usage_status"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "collections": [
+    {
+      "name": "user_notifications",
+      "table": "user_notifications",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "notes": "Kullanıcı olay bildirimleri (like, comment, follow). Sistem duyuruları için notification_campaigns kullanılır.",
+      "indexes": [
+        {
+          "name": "uq_notif_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_notif_recipient_unread",
+          "key": {
+            "recipientUserId": 1,
+            "createdAt": -1
+          },
+          "partialFilterExpression": {
+            "notificationStatus": 0
+          }
+        },
+        {
+          "name": "ix_notif_recipient_all",
+          "key": {
+            "recipientUserId": 1,
+            "createdAt": -1
+          }
+        }
+      ]
+    }
+  ]
+}

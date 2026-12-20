@@ -1,0 +1,120 @@
+{
+  "collections": [
+    {
+      "name": "saas_license_details",
+      "table": "saas_license_details",
+      "key": {
+        "listing_id": "listingId"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_sld_listingId",
+          "key": {
+            "listingId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_sld_institution",
+          "key": {
+            "institutionId": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "saas_active_subscriptions",
+      "table": "saas_active_subscriptions",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_sas_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_sas_order_item",
+          "key": {
+            "orderItemId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_saas_active",
+          "key": {
+            "listingId": 1,
+            "subscriberUserId": 1,
+            "subscriberInstitutionId": 1
+          },
+          "unique": true,
+          "partialFilterExpression": {
+            "saasActiveSubscriptionStatus": {
+              "$lt": 2
+            }
+          }
+        },
+        {
+          "name": "ix_sas_user",
+          "key": {
+            "subscriberUserId": 1,
+            "saasActiveSubscriptionStatus": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_sas_institution",
+          "key": {
+            "subscriberInstitutionId": 1,
+            "saasActiveSubscriptionStatus": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_sas_period_end",
+          "key": {
+            "currentPeriodEnd": 1
+          },
+          "partialFilterExpression": {
+            "saasActiveSubscriptionStatus": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "saas_subscription_seats",
+      "table": "saas_subscription_seats",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_sss_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_sss_subscription_user",
+          "key": {
+            "subscriptionId": 1,
+            "userId": 1
+          }
+        },
+        {
+          "name": "ix_sss_user",
+          "key": {
+            "userId": 1
+          }
+        }
+      ]
+    }
+  ]
+}

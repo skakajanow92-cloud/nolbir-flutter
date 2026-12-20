@@ -1,0 +1,49 @@
+{
+  "enums": {
+    "sla_metric_type": {
+      "0": "DELIVERY_LATENCY",
+      "1": "UPTIME_PERCENTAGE",
+      "2": "RESPONSE_TIME"
+    },
+    "measurement_unit": {
+      "0": "MINUTES",
+      "1": "PERCENTAGE",
+      "2": "HOURS"
+    },
+    "operating_rule_key": {
+      "0": "REQUIRES_LICENSE",
+      "1": "REQUIRES_PERMIT",
+      "2": "MAX_REFUND_WINDOW_DAYS",
+      "3": "MIN_STOCK_ALERT",
+      "4": "MIN_VERIFICATION_LEVEL",
+      "5": "MAX_DAILY_TRANSACTION_LIMIT",
+      "6": "MIN_COLLATERAL_STAKE",
+      "7": "MIN_REPUTATION_SCORE"
+    },
+    "compliance_result": {
+      "0": "PASS",
+      "1": "WARNING",
+      "2": "FAIL"
+    },
+    "gdpr_request_type": {
+      "0": "ANONYMIZATION",
+      "1": "DATA_EXPORT",
+      "2": "ERASURE"
+    },
+    "gdpr_request_status": {
+      "0": "PENDING",
+      "1": "UNDER_REVIEW",
+      "2": "APPROVED",
+      "3": "REJECTED",
+      "4": "COMPLETED"
+    }
+  },
+  "columns": {
+    "institution_sla_metrics.metric_type": "sla_metric_type",
+    "institution_sla_metrics.unit_of_measure": "measurement_unit",
+    "institution_operating_rules.rule_key": "operating_rule_key",
+    "institution_compliance_checks.check_result": "compliance_result",
+    "gdpr_anonymization_requests.request_type": "gdpr_request_type",
+    "gdpr_anonymization_requests.request_status": "gdpr_request_status"
+  }
+}

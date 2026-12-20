@@ -1,1 +1,0 @@
-/usr/bin/c++ -O3 -DNDEBUG CMakeFiles/safe_engine_test.dir/tests/safe_engine_test.cpp.o -o safe_engine_test  liblitedb_server.a liblitedb.a /usr/lib/x86_64-linux-gnu/libsqlite3.so 

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="utf-8">
+    <title>Nolbir — Giriş</title>
+    <style>
+        :root {
+            --bg: #0f1115;
+            --panel: #171a21;
+            --panel-2: #1e222b;
+            --border: #2a2f3a;
+            --text: #e6e8ec;
+            --muted: #8a93a3;
+            --accent: #4f8cff;
+            --ok: #3fb950;
+            --err: #f85149;
+            --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            margin: 0;
+            height: 100%
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 32px 28px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, .4);
+        }
+
+        .card h1 {
+            font-size: 20px;
+            margin: 0 0 6px;
+            font-weight: 600
+        }
+
+        .card p.sub {
+            color: var(--muted);
+            font-size: 13px;
+            margin: 0 0 24px
+        }
+
+        .field {
+            margin-bottom: 16px
+        }
+
+        .field label {
+            display: block;
+            font-size: 11px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            margin-bottom: 6px
+        }
+
+        .field input {
+            width: 100%;
+            background: var(--panel-2);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 11px 13px;
+            font: inherit;
+            font-size: 14px;
+        }
+
+        .field input:focus {
+            outline: none;
+            border-color: var(--accent)
+        }
+
+        .row {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px
+        }
+
+        button {
+            flex: 1;
+            background: var(--accent);
+            color: white;
+            border: 0;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: filter .12s;
+        }
+
+        button:hover {
+            filter: brightness(1.1)
+        }
+
+        button:disabled {
+            opacity: .6;
+            cursor: wait
+        }
+
+        button.ghost {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--border)
+        }
+
+        .msg {
+            margin-top: 16px;
+            padding: 11px 13px;
+            border-radius: 8px;
+            font-size: 13px;
+            display: none;
+            word-break: break-word;
+        }
+
+        .msg.ok {
+            background: rgba(63, 185, 80, .12);
+            color: #7ee787;
+            border: 1px solid rgba(63, 185, 80, .3);
+            display: block
+        }
+
+        .msg.err {
+            background: rgba(248, 81, 73, .12);
+            color: #ff8a80;
+            border: 1px solid rgba(248, 81, 73, .3);
+            display: block
+        }
+
+        .msg code {
+            font-family: var(--mono);
+            font-size: 12px
+        }
+
+        .server {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 20px;
+            font-size: 12px;
+            color: var(--muted)
+        }
+
+        .server input {
+            flex: 1;
+            background: var(--panel-2);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 6px 9px;
+            font-family: var(--mono);
+            font-size: 12px
+        }
+
+        .pulse {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--muted)
+        }
+
+        .pulse.ok {
+            background: var(--ok);
+            box-shadow: 0 0 8px var(--ok)
+        }
+
+        .pulse.err {
+            background: var(--err);
+            box-shadow: 0 0 8px var(--err)
+        }
+
+        .hint {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 6px;
+            line-height: 1.4
+        }
+    </style>
+</head>
+
+<body>
+    <form class="card" id="loginForm">
+        <h1>Nolbir</h1>
+        <p class="sub">Kullanıcı oturumu aç</p>
+
+        <div class="server">
+            <span class="pulse" id="pulse" title="Sunucu durumu"></span>
+            <input type="text" id="baseUrl" value="http://localhost:3000">
+        </div>
+
+        <div class="field">
+            <label for="email">E-posta</label>
+            <input type="email" id="email" placeholder="user@example.com" required autocomplete="username">
+        </div>
+        <div class="field">
+            <label for="password">Parola</label>
+            <input type="password" id="password" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+
+        <div class="row">
+            <button type="submit" id="btnLogin">Giriş Yap</button>
+            <button type="button" class="ghost" id="btnRegister">Kayıt Ol</button>
+        </div>
+
+        <div class="msg" id="msg"></div>
+
+        <div class="hint">
+            Bu form <code>POST /api/v1/auth/login</code>'a gider. Başarılıysa token
+            tarayıcının <code>localStorage</code>'ında saklanır ve
+            <a href="/test/dashboard.html" style="color:var(--accent)">dashboard</a>'a yönlendirir.
+        </div>
+    </form>
+
+    <script>
+        const baseUrl = document.getElementById('baseUrl');
+        baseUrl.value = localStorage.getItem('nolbir.baseUrl') || 'http://localhost:3000';
+        baseUrl.addEventListener('change', () => {
+            localStorage.setItem('nolbir.baseUrl', baseUrl.value.trim().replace(/\/+$/, ''));
+            ping();
+        });
+
+        const msg = document.getElementById('msg');
+        function show(kind, html) {
+            msg.className = 'msg ' + kind;
+            msg.innerHTML = html;
+        }
+
+        async function post(path, body) {
+            const base = baseUrl.value.trim().replace(/\/+$/, '');
+            const res = await fetch(base + path, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body),
+                signal: AbortSignal.timeout(15000),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+            return data;
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btnLogin');
+            btn.disabled = true; btn.textContent = 'Giriş yapılıyor…';
+            msg.className = 'msg';
+            try {
+                const data = await post('/api/v1/auth/login', {
+                    email: document.getElementById('email').value.trim(),
+                    password: document.getElementById('password').value,
+                });
+                if (!data.ok) throw new Error(data.error || 'Giriş başarısız');
+                localStorage.setItem('nolbir.token', data.token);
+                localStorage.setItem('nolbir.user', JSON.stringify(data.user));
+                localStorage.setItem('nolbir.session_id', data.session_id);
+                localStorage.setItem('nolbir.expires_at', data.expires_at);
+                show('ok', `✓ Giriş başarılı. <code>jti=${(data.token.split('.')[1] || '').slice(0, 20)}…</code><br>Yönlendiriliyor…`);
+                setTimeout(() => location.href = '/test/dashboard.html', 900);
+            } catch (err) {
+                show('err', '✗ ' + err.message);
+            } finally {
+                btn.disabled = false; btn.textContent = 'Giriş Yap';
+            }
+        });
+
+        document.getElementById('btnRegister').addEventListener('click', async () => {
+            const email = prompt('E-posta:'); if (!email) return;
+            const password = prompt('Parola (en az 8 karakter):'); if (!password) return;
+            const userName = prompt('Kullanıcı adı (opsiyonel):') || undefined;
+            try {
+                const data = await post('/api/v1/auth/register', {
+                    email: email.trim(), password, user_name: userName,
+                });
+                if (!data.ok) throw new Error(data.error);
+                show('ok', `✓ Kayıt başarılı: <code>id=${data.user.id}</code> — şimdi giriş yapabilirsin.`);
+            } catch (err) {
+                show('err', '✗ ' + err.message);
+            }
+        });
+
+        // Sağlık kontrolü
+        async function ping() {
+            const base = baseUrl.value.trim().replace(/\/+$/, '');
+            const p = document.getElementById('pulse');
+            try {
+                const r = await fetch(base + '/health', { signal: AbortSignal.timeout(3000) });
+                p.className = 'pulse ' + (r.ok ? 'ok' : 'err');
+            } catch { p.className = 'pulse err'; }
+        }
+        ping(); setInterval(ping, 10000);
+    </script>
+</body>
+
+</html>

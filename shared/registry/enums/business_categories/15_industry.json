@@ -1,0 +1,253 @@
+{
+  "groups": [
+    {
+      "code": 3600,
+      "key": "INDUSTRIAL_MANUFACTURING",
+      "name": "Sanayi ve Üretim",
+      "kind": "PHYSICAL_GOODS",
+      "licenses": [
+        "MANUFACTURING"
+      ]
+    },
+    {
+      "code": 3700,
+      "key": "ENERGY_MINING",
+      "name": "Enerji, Altyapı ve Madencilik",
+      "kind": "SERVICE",
+      "licenses": [
+        "ENERGY_UTILITIES",
+        "MINING_QUARRY"
+      ]
+    },
+    {
+      "code": 3800,
+      "key": "CONSTRUCTION",
+      "name": "İnşaat ve Yapı",
+      "kind": "SERVICE",
+      "licenses": [
+        "CONSTRUCTION_CONTRACTOR",
+        "ARCHITECTURE_ENGINEERING",
+        "WHOLESALE_DISTRIBUTION",
+        "GENERAL_RETAIL"
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "code": 3601,
+      "key": "TEXTILE_GARMENT_PRODUCTION",
+      "name": "Tekstil ve Konfeksiyon Üretimi",
+      "group": "INDUSTRIAL_MANUFACTURING"
+    },
+    {
+      "code": 3602,
+      "key": "FURNITURE_PRODUCTION",
+      "name": "Mobilya Üretimi",
+      "group": "INDUSTRIAL_MANUFACTURING"
+    },
+    {
+      "code": 3603,
+      "key": "METAL_MACHINERY",
+      "name": "Metal ve Makine İmalatı",
+      "group": "INDUSTRIAL_MANUFACTURING"
+    },
+    {
+      "code": 3604,
+      "key": "ELECTRONICS_MANUFACTURING",
+      "name": "Elektronik Üretimi",
+      "group": "INDUSTRIAL_MANUFACTURING"
+    },
+    {
+      "code": 3605,
+      "key": "PLASTICS_CHEMICALS",
+      "name": "Plastik ve Kimya",
+      "group": "INDUSTRIAL_MANUFACTURING"
+    },
+    {
+      "code": 3606,
+      "key": "AUTOMOTIVE_PARTS_MANUFACTURING",
+      "name": "Otomotiv Yan Sanayi",
+      "group": "INDUSTRIAL_MANUFACTURING"
+    },
+    {
+      "code": 3607,
+      "key": "CONSTRUCTION_MATERIALS_MANUFACTURING",
+      "name": "Yapı Malzemesi Üretimi",
+      "group": "INDUSTRIAL_MANUFACTURING"
+    },
+    {
+      "code": 3608,
+      "key": "PACKAGING_PRINTING",
+      "name": "Ambalaj ve Baskı",
+      "group": "INDUSTRIAL_MANUFACTURING"
+    },
+    {
+      "code": 3609,
+      "key": "CUSTOM_ORDER_PRODUCTION",
+      "name": "Özel Sipariş Üretim",
+      "group": "INDUSTRIAL_MANUFACTURING"
+    },
+    {
+      "code": 3610,
+      "key": "CONTRACT_MANUFACTURING",
+      "name": "Fason Üretim",
+      "group": "INDUSTRIAL_MANUFACTURING"
+    },
+    {
+      "code": 3611,
+      "key": "INDUSTRIAL_MACHINERY_SALE",
+      "name": "Sanayi Makinesi Satışı",
+      "group": "INDUSTRIAL_MANUFACTURING"
+    },
+    {
+      "code": 3699,
+      "key": "INDUSTRIAL_MANUFACTURING_OTHER",
+      "name": "Diğer – Sanayi ve Üretim",
+      "group": "INDUSTRIAL_MANUFACTURING"
+    },
+    {
+      "code": 3701,
+      "key": "ELECTRICITY_SUPPLY",
+      "name": "Elektrik Tedariği",
+      "group": "ENERGY_MINING"
+    },
+    {
+      "code": 3702,
+      "key": "NATURAL_GAS_FUEL",
+      "name": "Doğalgaz ve Akaryakıt Tedariği",
+      "group": "ENERGY_MINING"
+    },
+    {
+      "code": 3703,
+      "key": "FUEL_STATION",
+      "name": "Akaryakıt İstasyonu",
+      "group": "ENERGY_MINING"
+    },
+    {
+      "code": 3704,
+      "key": "SOLAR_RENEWABLE_INSTALL",
+      "name": "Güneş ve Yenilenebilir Enerji Kurulumu",
+      "group": "ENERGY_MINING"
+    },
+    {
+      "code": 3705,
+      "key": "WATER_SUPPLY_UTILITY",
+      "name": "Su Hizmetleri",
+      "group": "ENERGY_MINING"
+    },
+    {
+      "code": 3706,
+      "key": "WASTE_RECYCLING",
+      "name": "Atık ve Geri Dönüşüm",
+      "group": "ENERGY_MINING"
+    },
+    {
+      "code": 3707,
+      "key": "EV_CHARGING",
+      "name": "Elektrikli Araç Şarj",
+      "group": "ENERGY_MINING"
+    },
+    {
+      "code": 3708,
+      "key": "MINING_METALS",
+      "name": "Metal Madenciliği",
+      "group": "ENERGY_MINING"
+    },
+    {
+      "code": 3709,
+      "key": "QUARRY_AGGREGATES",
+      "name": "Taş Ocağı ve Agrega",
+      "group": "ENERGY_MINING"
+    },
+    {
+      "code": 3799,
+      "key": "ENERGY_MINING_OTHER",
+      "name": "Diğer – Enerji, Altyapı ve Madencilik",
+      "group": "ENERGY_MINING"
+    },
+    {
+      "code": 3801,
+      "key": "BUILDING_CONSTRUCTION",
+      "name": "Bina İnşaatı",
+      "group": "CONSTRUCTION"
+    },
+    {
+      "code": 3802,
+      "key": "RENOVATION_FITOUT",
+      "name": "Tadilat ve İç Mekan Uygulama",
+      "group": "CONSTRUCTION"
+    },
+    {
+      "code": 3803,
+      "key": "INFRASTRUCTURE_ROAD",
+      "name": "Altyapı ve Yol",
+      "group": "CONSTRUCTION"
+    },
+    {
+      "code": 3804,
+      "key": "MEP_INSTALLATION",
+      "name": "Elektrik, Tesisat ve İklimlendirme Kurulumu",
+      "group": "CONSTRUCTION"
+    },
+    {
+      "code": 3805,
+      "key": "ARCHITECTURE_DESIGN",
+      "name": "Mimari Tasarım",
+      "group": "CONSTRUCTION"
+    },
+    {
+      "code": 3806,
+      "key": "ENGINEERING_SURVEY",
+      "name": "Mühendislik ve Etüt",
+      "group": "CONSTRUCTION"
+    },
+    {
+      "code": 3807,
+      "key": "PROJECT_MANAGEMENT_SUPERVISION",
+      "name": "Proje Yönetimi ve Denetim",
+      "group": "CONSTRUCTION"
+    },
+    {
+      "code": 3808,
+      "key": "CONSTRUCTION_EQUIPMENT_RENTAL",
+      "name": "İş Makinesi Kiralama",
+      "group": "CONSTRUCTION"
+    },
+    {
+      "code": 3809,
+      "key": "CONSTRUCTION_MATERIALS_RETAIL",
+      "name": "Yapı Malzemesi Satışı",
+      "group": "CONSTRUCTION"
+    },
+    {
+      "code": 3810,
+      "key": "HAND_POWER_TOOLS",
+      "name": "El ve Güç Aletleri",
+      "group": "CONSTRUCTION"
+    },
+    {
+      "code": 3811,
+      "key": "PAINT_FLOORING_FINISHES",
+      "name": "Boya ve Zemin Kaplama",
+      "group": "CONSTRUCTION"
+    },
+    {
+      "code": 3812,
+      "key": "SANITARY_PLUMBING_MATERIALS",
+      "name": "Sıhhi Tesisat Malzemesi",
+      "group": "CONSTRUCTION"
+    },
+    {
+      "code": 3813,
+      "key": "INTERIOR_DESIGN",
+      "name": "İç Mimarlık",
+      "group": "CONSTRUCTION"
+    },
+    {
+      "code": 3899,
+      "key": "CONSTRUCTION_OTHER",
+      "name": "Diğer – İnşaat ve Yapı",
+      "group": "CONSTRUCTION"
+    }
+  ]
+}

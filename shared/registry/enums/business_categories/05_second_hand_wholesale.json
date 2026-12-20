@@ -1,0 +1,152 @@
+{
+  "groups": [
+    {
+      "code": 1200,
+      "key": "SECOND_HAND_AUCTION",
+      "name": "İkinci El ve Açık Artırma",
+      "kind": "PHYSICAL_GOODS",
+      "licenses": [
+        "SECOND_HAND_GOODS",
+        "AUCTION_HOUSE"
+      ]
+    },
+    {
+      "code": 1300,
+      "key": "WHOLESALE_B2B",
+      "name": "Toptan ve B2B",
+      "kind": "PHYSICAL_GOODS",
+      "licenses": [
+        "WHOLESALE_DISTRIBUTION"
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "code": 1201,
+      "key": "USED_ELECTRONICS",
+      "name": "İkinci El Elektronik",
+      "group": "SECOND_HAND_AUCTION"
+    },
+    {
+      "code": 1202,
+      "key": "USED_FURNITURE_HOME",
+      "name": "İkinci El Mobilya ve Ev Eşyası",
+      "group": "SECOND_HAND_AUCTION"
+    },
+    {
+      "code": 1203,
+      "key": "USED_CLOTHING",
+      "name": "İkinci El Giyim",
+      "group": "SECOND_HAND_AUCTION"
+    },
+    {
+      "code": 1204,
+      "key": "USED_BOOKS_MEDIA",
+      "name": "İkinci El Kitap ve Medya",
+      "group": "SECOND_HAND_AUCTION"
+    },
+    {
+      "code": 1205,
+      "key": "USED_SPORTS_EQUIPMENT",
+      "name": "İkinci El Spor Ekipmanı",
+      "group": "SECOND_HAND_AUCTION"
+    },
+    {
+      "code": 1206,
+      "key": "ANTIQUES_COLLECTIBLES",
+      "name": "Antika ve Koleksiyon",
+      "group": "SECOND_HAND_AUCTION"
+    },
+    {
+      "code": 1207,
+      "key": "ART_AUCTION",
+      "name": "Sanat Eseri Açık Artırması",
+      "group": "SECOND_HAND_AUCTION"
+    },
+    {
+      "code": 1208,
+      "key": "GENERAL_AUCTION",
+      "name": "Genel Açık Artırma",
+      "group": "SECOND_HAND_AUCTION"
+    },
+    {
+      "code": 1209,
+      "key": "VEHICLE_AUCTION",
+      "name": "Araç Açık Artırması",
+      "group": "SECOND_HAND_AUCTION"
+    },
+    {
+      "code": 1299,
+      "key": "SECOND_HAND_AUCTION_OTHER",
+      "name": "Diğer – İkinci El ve Açık Artırma",
+      "group": "SECOND_HAND_AUCTION"
+    },
+    {
+      "code": 1301,
+      "key": "WHOLESALE_FOOD",
+      "name": "Toptan Gıda",
+      "group": "WHOLESALE_B2B"
+    },
+    {
+      "code": 1302,
+      "key": "WHOLESALE_TEXTILE",
+      "name": "Toptan Tekstil",
+      "group": "WHOLESALE_B2B"
+    },
+    {
+      "code": 1303,
+      "key": "WHOLESALE_ELECTRONICS",
+      "name": "Toptan Elektronik",
+      "group": "WHOLESALE_B2B"
+    },
+    {
+      "code": 1304,
+      "key": "WHOLESALE_CONSTRUCTION_MATERIALS",
+      "name": "Toptan Yapı Malzemesi",
+      "group": "WHOLESALE_B2B"
+    },
+    {
+      "code": 1305,
+      "key": "WHOLESALE_AGRI_INPUTS",
+      "name": "Toptan Tarım Girdisi",
+      "group": "WHOLESALE_B2B"
+    },
+    {
+      "code": 1306,
+      "key": "WHOLESALE_CHEMICALS",
+      "name": "Toptan Kimyasal",
+      "group": "WHOLESALE_B2B"
+    },
+    {
+      "code": 1307,
+      "key": "WHOLESALE_MEDICAL",
+      "name": "Toptan Tıbbi Ürün",
+      "group": "WHOLESALE_B2B",
+      "restricted": true
+    },
+    {
+      "code": 1308,
+      "key": "INDUSTRIAL_SUPPLIES",
+      "name": "Endüstriyel Malzeme",
+      "group": "WHOLESALE_B2B"
+    },
+    {
+      "code": 1309,
+      "key": "PACKAGING_MATERIALS",
+      "name": "Ambalaj Malzemeleri",
+      "group": "WHOLESALE_B2B"
+    },
+    {
+      "code": 1310,
+      "key": "RAW_MATERIALS_TRADE",
+      "name": "Hammadde Ticareti",
+      "group": "WHOLESALE_B2B"
+    },
+    {
+      "code": 1399,
+      "key": "WHOLESALE_B2B_OTHER",
+      "name": "Diğer – Toptan ve B2B",
+      "group": "WHOLESALE_B2B"
+    }
+  ]
+}

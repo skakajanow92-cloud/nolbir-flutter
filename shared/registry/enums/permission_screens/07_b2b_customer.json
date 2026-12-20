@@ -1,0 +1,293 @@
+{
+  "modules": [
+    {
+      "code": 1500,
+      "key": "B2B_CONSORTIUM",
+      "name": "B2B ve Konsorsiyum",
+      "audience": "INSTITUTION",
+      "required_licenses_any": []
+    },
+    {
+      "code": 1600,
+      "key": "CUSTOMER_SERVICE",
+      "name": "Müşteri Hizmetleri",
+      "audience": "INSTITUTION",
+      "required_licenses_any": []
+    }
+  ],
+  "permissions": [
+    {
+      "code": 1501,
+      "key": "B2B_AGREEMENT_VIEW",
+      "name": "B2B anlaşmalarını görüntüle",
+      "module": "B2B_CONSORTIUM",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/b2b/agreements"
+    },
+    {
+      "code": 1502,
+      "key": "B2B_AGREEMENT_MANAGE",
+      "name": "B2B anlaşması yönet",
+      "module": "B2B_CONSORTIUM",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/b2b/agreements/edit"
+    },
+    {
+      "code": 1503,
+      "key": "DISTRIBUTOR_MANAGE",
+      "name": "Distribütör ilişkisi yönet",
+      "module": "B2B_CONSORTIUM",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/b2b/distributors"
+    },
+    {
+      "code": 1504,
+      "key": "CONSORTIUM_VIEW",
+      "name": "Konsorsiyumu görüntüle",
+      "module": "B2B_CONSORTIUM",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/consortium"
+    },
+    {
+      "code": 1505,
+      "key": "CONSORTIUM_MANAGE",
+      "name": "Konsorsiyum üyeliğini yönet",
+      "module": "B2B_CONSORTIUM",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/consortium/members"
+    },
+    {
+      "code": 1506,
+      "key": "RESOURCE_POOL_MANAGE",
+      "name": "Kaynak havuzu yönet",
+      "module": "B2B_CONSORTIUM",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/consortium/pools"
+    },
+    {
+      "code": 1507,
+      "key": "RESOURCE_USAGE_REQUEST",
+      "name": "Havuz kaynağı kullanım talebi",
+      "module": "B2B_CONSORTIUM",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/consortium/usage"
+    },
+    {
+      "code": 1601,
+      "key": "DISPUTE_VIEW",
+      "name": "İtiraz ve iade taleplerini görüntüle",
+      "module": "CUSTOMER_SERVICE",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/support/disputes"
+    },
+    {
+      "code": 1602,
+      "key": "DISPUTE_RESPOND",
+      "name": "İtirazlara yanıt ver",
+      "module": "CUSTOMER_SERVICE",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/support/disputes/respond"
+    },
+    {
+      "code": 1603,
+      "key": "REFUND_APPROVE",
+      "name": "İade onayla",
+      "module": "CUSTOMER_SERVICE",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": true,
+      "primary_screen": "/inst/support/refunds"
+    },
+    {
+      "code": 1604,
+      "key": "COMPLAINT_VIEW",
+      "name": "Şikayetleri görüntüle",
+      "module": "CUSTOMER_SERVICE",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/support/complaints"
+    },
+    {
+      "code": 1605,
+      "key": "COMPLAINT_RESPOND",
+      "name": "Şikayete yanıt ver",
+      "module": "CUSTOMER_SERVICE",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/support/complaints/respond"
+    },
+    {
+      "code": 1606,
+      "key": "RATING_VIEW",
+      "name": "Değerlendirmeleri görüntüle",
+      "module": "CUSTOMER_SERVICE",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/support/ratings"
+    },
+    {
+      "code": 1607,
+      "key": "RATING_REPLY",
+      "name": "Değerlendirmeye yanıt ver",
+      "module": "CUSTOMER_SERVICE",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/support/ratings"
+    }
+  ],
+  "screens": [
+    {
+      "code": 1501,
+      "route": "/inst/b2b/agreements",
+      "name": "B2B Anlaşmaları",
+      "module": "B2B_CONSORTIUM",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "B2B_AGREEMENT_VIEW"
+      ]
+    },
+    {
+      "code": 1502,
+      "route": "/inst/b2b/agreements/edit",
+      "name": "Anlaşma Düzenle",
+      "module": "B2B_CONSORTIUM",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "B2B_AGREEMENT_MANAGE"
+      ]
+    },
+    {
+      "code": 1503,
+      "route": "/inst/b2b/distributors",
+      "name": "Distribütörler",
+      "module": "B2B_CONSORTIUM",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "DISTRIBUTOR_MANAGE"
+      ]
+    },
+    {
+      "code": 1504,
+      "route": "/inst/consortium",
+      "name": "Konsorsiyum",
+      "module": "B2B_CONSORTIUM",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "CONSORTIUM_VIEW"
+      ]
+    },
+    {
+      "code": 1505,
+      "route": "/inst/consortium/members",
+      "name": "Konsorsiyum Üyeliği",
+      "module": "B2B_CONSORTIUM",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "CONSORTIUM_MANAGE"
+      ]
+    },
+    {
+      "code": 1506,
+      "route": "/inst/consortium/pools",
+      "name": "Kaynak Havuzları",
+      "module": "B2B_CONSORTIUM",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "RESOURCE_POOL_MANAGE"
+      ]
+    },
+    {
+      "code": 1507,
+      "route": "/inst/consortium/usage",
+      "name": "Kaynak Kullanımı",
+      "module": "B2B_CONSORTIUM",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "RESOURCE_USAGE_REQUEST"
+      ]
+    },
+    {
+      "code": 1601,
+      "route": "/inst/support/disputes",
+      "name": "İtiraz ve İadeler",
+      "module": "CUSTOMER_SERVICE",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "DISPUTE_VIEW"
+      ]
+    },
+    {
+      "code": 1602,
+      "route": "/inst/support/disputes/respond",
+      "name": "İtiraza Yanıt",
+      "module": "CUSTOMER_SERVICE",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "DISPUTE_RESPOND"
+      ]
+    },
+    {
+      "code": 1603,
+      "route": "/inst/support/refunds",
+      "name": "İade Onayı",
+      "module": "CUSTOMER_SERVICE",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "REFUND_APPROVE"
+      ]
+    },
+    {
+      "code": 1604,
+      "route": "/inst/support/complaints",
+      "name": "Şikayetler",
+      "module": "CUSTOMER_SERVICE",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "COMPLAINT_VIEW"
+      ]
+    },
+    {
+      "code": 1605,
+      "route": "/inst/support/complaints/respond",
+      "name": "Şikayete Yanıt",
+      "module": "CUSTOMER_SERVICE",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "COMPLAINT_RESPOND"
+      ]
+    },
+    {
+      "code": 1606,
+      "route": "/inst/support/ratings",
+      "name": "Değerlendirmeler",
+      "module": "CUSTOMER_SERVICE",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "RATING_VIEW",
+        "RATING_REPLY"
+      ]
+    }
+  ]
+}

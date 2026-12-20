@@ -1,0 +1,159 @@
+{
+  "groups": [
+    {
+      "code": 4000,
+      "key": "SOFTWARE_TECH",
+      "name": "Yazılım ve Teknoloji",
+      "kind": "DIGITAL_CONTENT",
+      "licenses": [
+        "SOFTWARE_SAAS",
+        "IT_SERVICES"
+      ]
+    },
+    {
+      "code": 4100,
+      "key": "HOSTING_TELECOM_IOT",
+      "name": "Barındırma, Telekom ve IoT",
+      "kind": "SUBSCRIPTION",
+      "licenses": [
+        "HOSTING_CLOUD_RESOURCES",
+        "TELECOM",
+        "IOT_SMART_DEVICES"
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "code": 4001,
+      "key": "SAAS_SUBSCRIPTION",
+      "name": "SaaS Aboneliği",
+      "group": "SOFTWARE_TECH"
+    },
+    {
+      "code": 4002,
+      "key": "SOFTWARE_LICENSE",
+      "name": "Yazılım Lisansı",
+      "group": "SOFTWARE_TECH"
+    },
+    {
+      "code": 4003,
+      "key": "MOBILE_APP",
+      "name": "Mobil Uygulama",
+      "group": "SOFTWARE_TECH"
+    },
+    {
+      "code": 4004,
+      "key": "CUSTOM_SOFTWARE_DEVELOPMENT",
+      "name": "Özel Yazılım Geliştirme",
+      "group": "SOFTWARE_TECH"
+    },
+    {
+      "code": 4005,
+      "key": "WEB_DESIGN_DEV",
+      "name": "Web Tasarım ve Geliştirme",
+      "group": "SOFTWARE_TECH"
+    },
+    {
+      "code": 4006,
+      "key": "DATA_AI_ANALYTICS",
+      "name": "Veri, Yapay Zeka ve Analitik",
+      "group": "SOFTWARE_TECH"
+    },
+    {
+      "code": 4007,
+      "key": "CYBERSECURITY_SERVICE",
+      "name": "Siber Güvenlik",
+      "group": "SOFTWARE_TECH"
+    },
+    {
+      "code": 4008,
+      "key": "IT_SUPPORT_MANAGED",
+      "name": "BT Destek ve Yönetilen Hizmet",
+      "group": "SOFTWARE_TECH"
+    },
+    {
+      "code": 4009,
+      "key": "ERP_CRM",
+      "name": "ERP ve CRM",
+      "group": "SOFTWARE_TECH"
+    },
+    {
+      "code": 4010,
+      "key": "DIGITAL_ASSETS_TEMPLATES",
+      "name": "Dijital Varlık ve Şablon",
+      "group": "SOFTWARE_TECH"
+    },
+    {
+      "code": 4099,
+      "key": "SOFTWARE_TECH_OTHER",
+      "name": "Diğer – Yazılım ve Teknoloji",
+      "group": "SOFTWARE_TECH"
+    },
+    {
+      "code": 4101,
+      "key": "CLOUD_COMPUTE",
+      "name": "Bulut İşlem Kaynağı",
+      "group": "HOSTING_TELECOM_IOT"
+    },
+    {
+      "code": 4102,
+      "key": "STORAGE_BACKUP",
+      "name": "Depolama ve Yedekleme",
+      "group": "HOSTING_TELECOM_IOT"
+    },
+    {
+      "code": 4103,
+      "key": "DOMAIN_HOSTING",
+      "name": "Alan Adı ve Web Barındırma",
+      "group": "HOSTING_TELECOM_IOT"
+    },
+    {
+      "code": 4104,
+      "key": "CDN_NETWORK",
+      "name": "CDN ve Ağ Hizmeti",
+      "group": "HOSTING_TELECOM_IOT"
+    },
+    {
+      "code": 4105,
+      "key": "MOBILE_PLAN",
+      "name": "Mobil Hat ve Tarife",
+      "group": "HOSTING_TELECOM_IOT"
+    },
+    {
+      "code": 4106,
+      "key": "INTERNET_SERVICE",
+      "name": "İnternet Hizmeti",
+      "group": "HOSTING_TELECOM_IOT"
+    },
+    {
+      "code": 4107,
+      "key": "VOIP_MESSAGING",
+      "name": "Sesli ve Mesajlaşma Hizmeti",
+      "group": "HOSTING_TELECOM_IOT"
+    },
+    {
+      "code": 4108,
+      "key": "IOT_PLATFORM_SUBSCRIPTION",
+      "name": "IoT Platform Aboneliği",
+      "group": "HOSTING_TELECOM_IOT"
+    },
+    {
+      "code": 4109,
+      "key": "SMART_BUILDING_SERVICE",
+      "name": "Akıllı Bina Hizmeti",
+      "group": "HOSTING_TELECOM_IOT"
+    },
+    {
+      "code": 4110,
+      "key": "VEHICLE_TELEMATICS",
+      "name": "Akıllı Araç ve Filo Takibi",
+      "group": "HOSTING_TELECOM_IOT"
+    },
+    {
+      "code": 4199,
+      "key": "HOSTING_TELECOM_IOT_OTHER",
+      "name": "Diğer – Barındırma, Telekom ve IoT",
+      "group": "HOSTING_TELECOM_IOT"
+    }
+  ]
+}

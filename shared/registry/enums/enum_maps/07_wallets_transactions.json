@@ -1,0 +1,96 @@
+{
+  "enums": {
+    "wallet_type": {
+      "0": "USER",
+      "1": "INSTITUTION",
+      "2": "WORKER"
+    },
+    "wallet_status": {
+      "0": "ACTIVE",
+      "1": "PENDING_CLOSURE",
+      "2": "CLOSED",
+      "3": "FROZEN"
+    },
+    "wallet_closure_reason": {
+      "0": "USER_REQUEST",
+      "1": "INSTITUTION_CLOSURE",
+      "2": "CURRENCY_DEACTIVATED",
+      "3": "COMPLIANCE_ACTION",
+      "4": "INACTIVITY",
+      "5": "GDPR_ERASURE",
+      "6": "WORKER_POSITION_ENDED"
+    },
+    "transaction_type": {
+      "0": "TRANSFER",
+      "1": "VOUCHER_DEPOSIT",
+      "2": "BANK_DEPOSIT",
+      "3": "WITHDRAWAL",
+      "4": "ORDER_PAYMENT",
+      "5": "ESCROW_RELEASE",
+      "6": "REFUND",
+      "7": "PAYROLL_PAYMENT",
+      "8": "PROFIT_DISTRIBUTION_PAYOUT",
+      "9": "EXIT_SETTLEMENT_PAYOUT",
+      "10": "EXIT_WALLET_SWEEP",
+      "11": "CLOSURE_DISTRIBUTION",
+      "12": "CURRENCY_CONVERSION_DEBIT",
+      "13": "CURRENCY_CONVERSION_CREDIT",
+      "14": "SUBSCRIPTION_CHARGE",
+      "15": "INSURANCE_PREMIUM",
+      "16": "INSURANCE_CLAIM_PAYOUT",
+      "17": "B2B_SETTLEMENT",
+      "18": "BETTING_PAYOUT",
+      "19": "COMMISSION_DEDUCTION",
+      "20": "CAPITAL_CONTRIBUTION",
+      "21": "EXIT_SWEEP_ADJUSTMENT"
+    },
+    "transaction_status": {
+      "0": "PENDING",
+      "1": "COMPLETED",
+      "2": "FAILED",
+      "3": "REVERSED",
+      "4": "CANCELLED"
+    },
+    "wallet_hold_purpose": {
+      "0": "ORDER",
+      "1": "BID",
+      "2": "RESERVATION",
+      "3": "WITHDRAWAL",
+      "4": "PARTNER_CONTRIBUTION",
+      "5": "FORMATION_CONTRIBUTION"
+    },
+    "wallet_hold_status": {
+      "0": "ACTIVE",
+      "1": "RELEASED",
+      "2": "CAPTURED",
+      "3": "EXPIRED"
+    },
+    "escrow_status": {
+      "0": "HELD",
+      "1": "RELEASED",
+      "2": "REFUNDED",
+      "3": "DISPUTED",
+      "4": "EXPIRED"
+    }
+  },
+  "columns": {
+    "wallets.wallet_type": "wallet_type",
+    "transactions.sender_wallet_type": "wallet_type",
+    "transactions.receiver_wallet_type": "wallet_type",
+    "currency_conversions.from_wallet_type": "wallet_type",
+    "currency_conversions.to_wallet_type": "wallet_type",
+    "institution_exit_wallet_sweeps.source_wallet_type": "wallet_type",
+    "institution_exit_wallet_sweeps.destination_wallet_type": "wallet_type",
+    "withdrawal_requests.wallet_type": "wallet_type",
+    "saas_active_subscriptions.payment_wallet_type": "wallet_type",
+    "hosting_resource_subscriptions.payment_wallet_type": "wallet_type",
+    "insurance_policies.payment_wallet_type": "wallet_type",
+    "wallets.wallet_status": "wallet_status",
+    "wallets.closure_reason": "wallet_closure_reason",
+    "transactions.tx_type": "transaction_type",
+    "system_commissions.tx_type": "transaction_type",
+    "transactions.transaction_status": "transaction_status",
+    "wallet_holds.purpose": "wallet_hold_purpose",
+    "escrow_records.escrow_status": "escrow_status"
+  }
+}

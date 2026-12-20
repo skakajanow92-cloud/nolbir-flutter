@@ -1,1 +1,0 @@
-/usr/bin/c++ -O3 -DNDEBUG CMakeFiles/ts_demo.dir/examples/ts_demo.cpp.o -o ts_demo  liblitedb.a /usr/lib/x86_64-linux-gnu/libsqlite3.so 

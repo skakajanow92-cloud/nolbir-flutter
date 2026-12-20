@@ -1,1 +1,0 @@
-/usr/bin/c++ -O3 -DNDEBUG "CMakeFiles/litedb-cli.dir/src/cli/main_cli.cpp.o" -o litedb-cli 

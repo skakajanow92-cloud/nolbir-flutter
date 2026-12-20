@@ -1,0 +1,262 @@
+{
+  "modules": [
+    {
+      "code": 1700,
+      "key": "PROMOTIONS",
+      "name": "Promosyon ve Bildirim",
+      "audience": "INSTITUTION",
+      "required_licenses_any": []
+    },
+    {
+      "code": 1800,
+      "key": "GOVERNANCE",
+      "name": "Ortaklık ve Yönetişim",
+      "audience": "INSTITUTION",
+      "required_licenses_any": []
+    }
+  ],
+  "permissions": [
+    {
+      "code": 1701,
+      "key": "PROMOTION_VIEW",
+      "name": "Kampanyaları görüntüle",
+      "module": "PROMOTIONS",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/promotions"
+    },
+    {
+      "code": 1702,
+      "key": "PROMOTION_MANAGE",
+      "name": "Kampanya yönet",
+      "module": "PROMOTIONS",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/promotions/edit"
+    },
+    {
+      "code": 1703,
+      "key": "NOTIFICATION_CAMPAIGN_SEND",
+      "name": "Müşterilere bildirim gönder",
+      "module": "PROMOTIONS",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/notifications/send"
+    },
+    {
+      "code": 1704,
+      "key": "PRIVILEGE_VIEW",
+      "name": "Kurum imtiyazlarını görüntüle",
+      "module": "PROMOTIONS",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/privileges"
+    },
+    {
+      "code": 1801,
+      "key": "SHAREHOLDER_VIEW",
+      "name": "Ortakları görüntüle",
+      "module": "GOVERNANCE",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/governance/shareholders"
+    },
+    {
+      "code": 1802,
+      "key": "PARTNER_APPLICATION_REVIEW",
+      "name": "Ortaklık başvurularını değerlendir",
+      "module": "GOVERNANCE",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/governance/applications"
+    },
+    {
+      "code": 1803,
+      "key": "PARTNER_EXIT_MANAGE",
+      "name": "Ortak çıkış sürecini yönet",
+      "module": "GOVERNANCE",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/governance/exits"
+    },
+    {
+      "code": 1804,
+      "key": "CAPITAL_CONTRIBUTION_MANAGE",
+      "name": "Sermaye katkısını yönet",
+      "module": "GOVERNANCE",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/governance/contributions"
+    },
+    {
+      "code": 1805,
+      "key": "PROFIT_DISTRIBUTION_VIEW",
+      "name": "Kâr dağıtımını görüntüle",
+      "module": "GOVERNANCE",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/governance/profit"
+    },
+    {
+      "code": 1806,
+      "key": "PROFIT_DISTRIBUTION_PROPOSE",
+      "name": "Kâr dağıtımı öner",
+      "module": "GOVERNANCE",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/governance/profit/propose"
+    },
+    {
+      "code": 1807,
+      "key": "CLOSURE_REQUEST",
+      "name": "Kurum kapatma talebi başlat",
+      "module": "GOVERNANCE",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/governance/closure"
+    },
+    {
+      "code": 1808,
+      "key": "BOARD_APPROVALS_VIEW",
+      "name": "Onay kuyruğunu görüntüle",
+      "module": "GOVERNANCE",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/governance/approvals"
+    }
+  ],
+  "screens": [
+    {
+      "code": 1701,
+      "route": "/inst/promotions",
+      "name": "Kampanyalar",
+      "module": "PROMOTIONS",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "PROMOTION_VIEW"
+      ]
+    },
+    {
+      "code": 1702,
+      "route": "/inst/promotions/edit",
+      "name": "Kampanya Düzenle",
+      "module": "PROMOTIONS",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "PROMOTION_MANAGE"
+      ]
+    },
+    {
+      "code": 1703,
+      "route": "/inst/notifications/send",
+      "name": "Bildirim Gönder",
+      "module": "PROMOTIONS",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "NOTIFICATION_CAMPAIGN_SEND"
+      ]
+    },
+    {
+      "code": 1704,
+      "route": "/inst/privileges",
+      "name": "İmtiyazlar",
+      "module": "PROMOTIONS",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "PRIVILEGE_VIEW"
+      ]
+    },
+    {
+      "code": 1801,
+      "route": "/inst/governance/shareholders",
+      "name": "Ortaklar",
+      "module": "GOVERNANCE",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "SHAREHOLDER_VIEW"
+      ]
+    },
+    {
+      "code": 1802,
+      "route": "/inst/governance/applications",
+      "name": "Ortaklık Başvuruları",
+      "module": "GOVERNANCE",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "PARTNER_APPLICATION_REVIEW"
+      ]
+    },
+    {
+      "code": 1803,
+      "route": "/inst/governance/exits",
+      "name": "Ortak Çıkışları",
+      "module": "GOVERNANCE",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "PARTNER_EXIT_MANAGE"
+      ]
+    },
+    {
+      "code": 1804,
+      "route": "/inst/governance/contributions",
+      "name": "Sermaye Katkıları",
+      "module": "GOVERNANCE",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "CAPITAL_CONTRIBUTION_MANAGE"
+      ]
+    },
+    {
+      "code": 1805,
+      "route": "/inst/governance/profit",
+      "name": "Kâr Dağıtımları",
+      "module": "GOVERNANCE",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "PROFIT_DISTRIBUTION_VIEW"
+      ]
+    },
+    {
+      "code": 1806,
+      "route": "/inst/governance/profit/propose",
+      "name": "Kâr Dağıtımı Öner",
+      "module": "GOVERNANCE",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "PROFIT_DISTRIBUTION_PROPOSE"
+      ]
+    },
+    {
+      "code": 1807,
+      "route": "/inst/governance/closure",
+      "name": "Kurum Kapatma",
+      "module": "GOVERNANCE",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "CLOSURE_REQUEST"
+      ]
+    },
+    {
+      "code": 1808,
+      "route": "/inst/governance/approvals",
+      "name": "Onay Kuyruğu",
+      "module": "GOVERNANCE",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "BOARD_APPROVALS_VIEW"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "standardTopics": [
+    "nolbir/+/+/commands",
+    "nolbir/+/+/status",
+    "nolbir/system/alerts",
+    "nolbir/aeropay/tx/#"
+  ],
+  "lastWill": {
+    "topic": "nolbir/system/server/status",
+    "payload": "offline"
+  }
+}

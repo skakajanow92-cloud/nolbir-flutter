@@ -1,2 +1,0 @@
-/usr/bin/ar qc liblitedb.a CMakeFiles/litedb.dir/src/core/Database.cpp.o CMakeFiles/litedb.dir/src/core/Statement.cpp.o CMakeFiles/litedb.dir/src/doc/DocumentStore.cpp.o CMakeFiles/litedb.dir/src/graph/GraphStore.cpp.o CMakeFiles/litedb.dir/src/ts/TimeSeriesStore.cpp.o CMakeFiles/litedb.dir/src/cache/CacheStore.cpp.o
-/usr/bin/ranlib liblitedb.a

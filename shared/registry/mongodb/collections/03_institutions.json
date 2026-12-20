@@ -1,0 +1,293 @@
+{
+  "collections": [
+    {
+      "name": "institutions",
+      "table": "institutions",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [
+        "suspension_reason",
+        "suspended_by_user_id"
+      ],
+      "indexes": [
+        {
+          "name": "uq_institutions_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_institutions_tax",
+          "key": {
+            "countryCode": 1,
+            "taxNumber": 1
+          }
+        },
+        {
+          "name": "ix_institutions_compliance",
+          "key": {
+            "complianceStatus": 1,
+            "isActive": 1
+          }
+        }
+      ]
+    },
+     {
+      "name": "license_types",
+      "table": "license_types",
+      "key": {
+        "license_type": "licenseType"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_license_types_type",
+          "key": {
+            "licenseType": 1
+          },
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "institution_licenses",
+      "table": "institution_licenses",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_il_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_il_institution_status",
+          "key": {
+            "institutionId": 1,
+            "licenseStatus": 1
+          }
+        },
+        {
+          "name": "ix_il_type_country_status",
+          "key": {
+            "licenseType": 1,
+            "countryCode": 1,
+            "licenseStatus": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "institution_shareholders",
+      "table": "institution_shareholders",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_ish_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_ish_active",
+          "key": {
+            "institutionId": 1,
+            "userId": 1
+          },
+          "unique": true,
+          "partialFilterExpression": {
+            "isActive": true
+          }
+        },
+        {
+          "name": "ix_ish_user",
+          "key": {
+            "userId": 1,
+            "isActive": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "institution_branches",
+      "table": "institution_branches",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "computed": {
+        "location": "GeoJSON Point { type: 'Point', coordinates: [longitude, latitude] }; latitude veya longitude NULL ise alan hiç yazılmaz"
+      },
+      "indexes": [
+        {
+          "name": "uq_branch_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_branch_code",
+          "key": {
+            "institutionId": 1,
+            "branchCode": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_branch_institution",
+          "key": {
+            "institutionId": 1,
+            "isActive": 1
+          }
+        },
+        {
+          "name": "ix_branch_geo",
+          "key": {
+            "location": "2dsphere"
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_branch_type",
+          "key": {
+            "institutionId": 1,
+            "branchType": 1,
+            "isActive": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "worker_institution_positions",
+      "table": "worker_institution_positions",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [
+        "monthly_salary",
+        "commission_rate",
+        "terminated_by_user_id",
+        "termination_reason"
+      ],
+      "indexes": [
+        {
+          "name": "uq_wip_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_wip_user",
+          "key": {
+            "userId": 1,
+            "isActive": 1
+          }
+        },
+        {
+          "name": "ix_wip_institution",
+          "key": {
+            "institutionId": 1,
+            "isActive": 1
+          }
+        },
+        {
+          "name": "ix_wip_branch",
+          "key": {
+            "branchId": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_wip_department",
+          "key": {
+            "departmentId": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_wip_work_mode",
+          "key": {
+            "institutionId": 1,
+            "workMode": 1,
+            "isActive": 1
+          }
+        },
+        {
+          "name": "ix_wip_job_title",
+          "key": {
+            "institutionId": 1,
+            "jobTitle": 1
+          },
+          "sparse": true
+        }
+      ]
+    },
+    {
+      "name": "institution_departments",
+      "table": "institution_departments",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_dept_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_dept_institution_branch_code",
+          "key": {
+            "institutionId": 1,
+            "branchId": 1,
+            "departmentCode": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_dept_institution",
+          "key": {
+            "institutionId": 1,
+            "isActive": 1
+          }
+        },
+        {
+          "name": "ix_dept_branch",
+          "key": {
+            "branchId": 1,
+            "isActive": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_dept_parent",
+          "key": {
+            "parentDepartmentId": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_dept_manager",
+          "key": {
+            "managerUserId": 1
+          },
+          "sparse": true
+        }
+      ]
+    }
+  ]
+}

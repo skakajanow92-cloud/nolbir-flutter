@@ -1,0 +1,137 @@
+{
+  "collections": [
+    {
+      "name": "ratings",
+      "table": "ratings",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "conditionalExclude": [
+        {
+          "when": {
+            "is_anonymous": true
+          },
+          "exclude": [
+            "evaluator_user_id",
+            "evaluator_institution_id"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "uq_ratings_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_ratings_target_user",
+          "key": {
+            "targetUserId": 1,
+            "createdAt": -1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_ratings_target_institution",
+          "key": {
+            "targetInstitutionId": 1,
+            "createdAt": -1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_ratings_category_status",
+          "key": {
+            "categoryCode": 1,
+            "ratingStatus": 1
+          }
+        },
+        {
+          "name": "ix_ratings_tx",
+          "key": {
+            "referenceTransactionId": 1
+          },
+          "sparse": true
+        }
+      ]
+    },
+    {
+      "name": "user_domain_reputations",
+      "table": "user_domain_reputations",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_udr_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_udr_user_category",
+          "key": {
+            "userId": 1,
+            "categoryCode": 1
+          },
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "worker_domain_reputations",
+      "table": "worker_domain_reputations",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_wdr_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_wdr_user_category",
+          "key": {
+            "userId": 1,
+            "categoryCode": 1
+          },
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "institution_domain_reputations",
+      "table": "institution_domain_reputations",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_idrp_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_idrp_institution_category",
+          "key": {
+            "institutionId": 1,
+            "categoryCode": 1
+          },
+          "unique": true
+        }
+      ]
+    }
+  ]
+}

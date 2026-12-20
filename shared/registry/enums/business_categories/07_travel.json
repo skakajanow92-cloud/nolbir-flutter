@@ -1,0 +1,276 @@
+{
+  "groups": [
+    {
+      "code": 1600,
+      "key": "LODGING",
+      "name": "Konaklama",
+      "kind": "BOOKING",
+      "licenses": [
+        "HOTEL_LODGING"
+      ]
+    },
+    {
+      "code": 1700,
+      "key": "TRAVEL_TOURISM",
+      "name": "Seyahat ve Turizm",
+      "kind": "BOOKING",
+      "licenses": [
+        "TRAVEL_AGENCY",
+        "TOUR_OPERATOR"
+      ]
+    },
+    {
+      "code": 1800,
+      "key": "TICKETING",
+      "name": "Bilet",
+      "kind": "TICKET",
+      "licenses": [
+        "TICKETING",
+        "CINEMA",
+        "THEATER_PERFORMING_ARTS",
+        "PASSENGER_TRANSPORT"
+      ]
+    },
+    {
+      "code": 1900,
+      "key": "PASSENGER_TRANSPORT",
+      "name": "Yolcu Taşımacılığı",
+      "kind": "SERVICE",
+      "licenses": [
+        "PASSENGER_TRANSPORT",
+        "TAXI_RIDE_HAILING",
+        "VEHICLE_RENTAL"
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "code": 1601,
+      "key": "HOTEL_ROOM",
+      "name": "Otel Odası",
+      "group": "LODGING"
+    },
+    {
+      "code": 1602,
+      "key": "HOSTEL",
+      "name": "Pansiyon ve Hostel",
+      "group": "LODGING"
+    },
+    {
+      "code": 1603,
+      "key": "SHORT_STAY_APARTMENT",
+      "name": "Kısa Dönem Daire Kiralama",
+      "group": "LODGING"
+    },
+    {
+      "code": 1604,
+      "key": "VILLA_HOLIDAY_HOME",
+      "name": "Villa ve Tatil Evi",
+      "group": "LODGING"
+    },
+    {
+      "code": 1605,
+      "key": "CAMPING_GLAMPING",
+      "name": "Kamp ve Glamping",
+      "group": "LODGING"
+    },
+    {
+      "code": 1606,
+      "key": "RESORT_ALL_INCLUSIVE",
+      "name": "Resort ve Her Şey Dahil",
+      "group": "LODGING"
+    },
+    {
+      "code": 1607,
+      "key": "BED_AND_BREAKFAST",
+      "name": "Butik Konaklama ve Kahvaltı",
+      "group": "LODGING"
+    },
+    {
+      "code": 1699,
+      "key": "LODGING_OTHER",
+      "name": "Diğer – Konaklama",
+      "group": "LODGING"
+    },
+    {
+      "code": 1701,
+      "key": "PACKAGE_TOUR",
+      "name": "Paket Tur",
+      "group": "TRAVEL_TOURISM"
+    },
+    {
+      "code": 1702,
+      "key": "DAY_TOUR_EXCURSION",
+      "name": "Günübirlik Tur",
+      "group": "TRAVEL_TOURISM"
+    },
+    {
+      "code": 1703,
+      "key": "BUNDLED_FLIGHT_HOTEL",
+      "name": "Uçak + Otel Paketi",
+      "group": "TRAVEL_TOURISM"
+    },
+    {
+      "code": 1704,
+      "key": "VISA_TRAVEL_DOCS",
+      "name": "Vize ve Seyahat Evrakı",
+      "group": "TRAVEL_TOURISM"
+    },
+    {
+      "code": 1705,
+      "key": "CRUISE",
+      "name": "Kruvaziyer",
+      "group": "TRAVEL_TOURISM"
+    },
+    {
+      "code": 1706,
+      "key": "RELIGIOUS_TOUR",
+      "name": "İnanç Turizmi",
+      "group": "TRAVEL_TOURISM"
+    },
+    {
+      "code": 1707,
+      "key": "MEDICAL_TOURISM",
+      "name": "Sağlık Turizmi",
+      "group": "TRAVEL_TOURISM"
+    },
+    {
+      "code": 1708,
+      "key": "TOUR_GUIDE_SERVICE",
+      "name": "Rehberlik",
+      "group": "TRAVEL_TOURISM"
+    },
+    {
+      "code": 1709,
+      "key": "ADVENTURE_ACTIVITY",
+      "name": "Macera ve Aktivite",
+      "group": "TRAVEL_TOURISM"
+    },
+    {
+      "code": 1799,
+      "key": "TRAVEL_TOURISM_OTHER",
+      "name": "Diğer – Seyahat ve Turizm",
+      "group": "TRAVEL_TOURISM"
+    },
+    {
+      "code": 1801,
+      "key": "BUS_TICKET",
+      "name": "Otobüs Bileti",
+      "group": "TICKETING"
+    },
+    {
+      "code": 1802,
+      "key": "TRAIN_TICKET",
+      "name": "Tren Bileti",
+      "group": "TICKETING"
+    },
+    {
+      "code": 1803,
+      "key": "AIR_TICKET",
+      "name": "Uçak Bileti",
+      "group": "TICKETING"
+    },
+    {
+      "code": 1804,
+      "key": "FERRY_TICKET",
+      "name": "Feribot ve Deniz Bileti",
+      "group": "TICKETING"
+    },
+    {
+      "code": 1805,
+      "key": "CONCERT_TICKET",
+      "name": "Konser Bileti",
+      "group": "TICKETING"
+    },
+    {
+      "code": 1806,
+      "key": "SPORTS_EVENT_TICKET",
+      "name": "Spor Müsabaka Bileti",
+      "group": "TICKETING"
+    },
+    {
+      "code": 1807,
+      "key": "CINEMA_TICKET",
+      "name": "Sinema Bileti",
+      "group": "TICKETING"
+    },
+    {
+      "code": 1808,
+      "key": "THEATER_TICKET",
+      "name": "Tiyatro Bileti",
+      "group": "TICKETING"
+    },
+    {
+      "code": 1809,
+      "key": "MUSEUM_ATTRACTION_TICKET",
+      "name": "Müze ve Gezi Yeri Bileti",
+      "group": "TICKETING"
+    },
+    {
+      "code": 1810,
+      "key": "FESTIVAL_EXPO_TICKET",
+      "name": "Festival ve Fuar Bileti",
+      "group": "TICKETING"
+    },
+    {
+      "code": 1899,
+      "key": "TICKETING_OTHER",
+      "name": "Diğer – Bilet",
+      "group": "TICKETING"
+    },
+    {
+      "code": 1901,
+      "key": "TAXI_RIDE",
+      "name": "Taksi ve Araç Çağırma",
+      "group": "PASSENGER_TRANSPORT"
+    },
+    {
+      "code": 1902,
+      "key": "INTERCITY_RIDE_SHARING",
+      "name": "Şehirlerarası Yolculuk Paylaşımı",
+      "group": "PASSENGER_TRANSPORT"
+    },
+    {
+      "code": 1903,
+      "key": "BUS_CHARTER",
+      "name": "Otobüs ve Midibüs Kiralama",
+      "group": "PASSENGER_TRANSPORT"
+    },
+    {
+      "code": 1904,
+      "key": "AIRPORT_TRANSFER",
+      "name": "Havalimanı Transfer",
+      "group": "PASSENGER_TRANSPORT"
+    },
+    {
+      "code": 1905,
+      "key": "CAR_RENTAL",
+      "name": "Araç Kiralama",
+      "group": "PASSENGER_TRANSPORT"
+    },
+    {
+      "code": 1906,
+      "key": "CHAUFFEUR_SERVICE",
+      "name": "Şoförlü Araç",
+      "group": "PASSENGER_TRANSPORT"
+    },
+    {
+      "code": 1907,
+      "key": "MICROMOBILITY_SHARING",
+      "name": "Scooter ve Bisiklet Paylaşımı",
+      "group": "PASSENGER_TRANSPORT"
+    },
+    {
+      "code": 1908,
+      "key": "STAFF_SCHOOL_SHUTTLE",
+      "name": "Personel ve Okul Servisi",
+      "group": "PASSENGER_TRANSPORT"
+    },
+    {
+      "code": 1999,
+      "key": "PASSENGER_TRANSPORT_OTHER",
+      "name": "Diğer – Yolcu Taşımacılığı",
+      "group": "PASSENGER_TRANSPORT"
+    }
+  ]
+}

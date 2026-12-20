@@ -1,0 +1,44 @@
+{
+  "enums": {
+    "privilege_tier_code": {
+      "0": "FEATURED_ELIGIBLE",
+      "1": "PRIORITY_SUPPORT",
+      "2": "RELAXED_REVIEW_WINDOW"
+    },
+    "privilege_basis": {
+      "0": "AVERAGE_SCORE",
+      "1": "TRANSACTION_VOLUME",
+      "2": "COMPLIANCE_SCORE"
+    },
+    "user_badge_level": {
+      "0": "STANDARD",
+      "1": "TRUSTED_BUYER",
+      "2": "VIP_CUSTOMER"
+    },
+    "worker_badge_level": {
+      "0": "STANDARD",
+      "1": "TRUSTED_WORKER",
+      "2": "TOP_PERFORMER"
+    },
+    "rating_party_type": {
+      "0": "USER",
+      "1": "WORKER",
+      "2": "INSTITUTION"
+    },
+    "rating_status": {
+      "0": "PENDING",
+      "1": "ACTIVE",
+      "2": "HIDDEN"
+    }
+  },
+  "columns": {
+    "institution_privilege_tiers.tier_code": "privilege_tier_code",
+    "institution_privilege_tiers.basis": "privilege_basis",
+    "user_domain_reputations.badge_level": "user_badge_level",
+    "promotions.required_user_badge_level": "user_badge_level",
+    "worker_domain_reputations.badge_level": "worker_badge_level",
+    "ratings.evaluator_type": "rating_party_type",
+    "ratings.target_type": "rating_party_type",
+    "ratings.rating_status": "rating_status"
+  }
+}

@@ -1,0 +1,276 @@
+{
+  "collections": [
+    {
+      "name": "real_world_account_movements",
+      "table": "real_world_account_movements",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [
+        "counterparty_account"
+      ],
+      "indexes": [
+        {
+          "name": "uq_rwam_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_rwam_bank_ref",
+          "key": {
+            "realWorldAccountId": 1,
+            "bankReference": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_rwam_account_date",
+          "key": {
+            "realWorldAccountId": 1,
+            "valueDate": -1
+          }
+        },
+        {
+          "name": "ix_rwam_status",
+          "key": {
+            "movementStatus": 1,
+            "createdAt": -1
+          }
+        }
+      ]
+    },
+    {
+      "name": "institution_deposit_requests",
+      "table": "institution_deposit_requests",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [
+        "verified_by_user_id",
+        "approved_by_user_id"
+      ],
+      "indexes": [
+        {
+          "name": "uq_idr_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_idr_reference",
+          "key": {
+            "referenceCode": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_idr_institution_status",
+          "key": {
+            "institutionId": 1,
+            "depositRequestStatus": 1
+          }
+        },
+        {
+          "name": "ix_idr_requester",
+          "key": {
+            "requestedByUserId": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_idr_movement",
+          "key": {
+            "movementId": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_idr_expiry",
+          "key": {
+            "expiresAt": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "reserve_reconciliations",
+      "table": "reserve_reconciliations",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [
+        "performed_by_user_id",
+        "approved_by_user_id"
+      ],
+      "indexes": [
+        {
+          "name": "uq_rr_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_rr_account_date",
+          "key": {
+            "realWorldAccountId": 1,
+            "asOfDate": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_rr_status",
+          "key": {
+            "reconciliationStatus": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "financial_requests",
+      "table": "financial_requests",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [
+        "request_details",
+        "processed_by_user_id"
+      ],
+      "indexes": [
+        {
+          "name": "uq_fr_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_fr_user",
+          "key": {
+            "userId": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_fr_status",
+          "key": {
+            "financialRequestStatus": 1,
+            "createdAt": -1
+          }
+        }
+      ]
+    },
+    {
+      "name": "withdrawal_requests",
+      "table": "withdrawal_requests",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [
+        "verification_code_hash",
+        "qr_data"
+      ],
+      "indexes": [
+        {
+          "name": "uq_wr_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_wr_user",
+          "key": {
+            "userId": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_wr_agent",
+          "key": {
+            "assignedInstitutionId": 1,
+            "withdrawalStatus": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "uq_wr_open_per_wallet",
+          "key": {
+            "userId": 1,
+            "walletId": 1
+          },
+          "unique": true,
+          "partialFilterExpression": {
+            "withdrawalStatus": {
+              "$lt": 5
+            }
+          }
+        },
+        {
+          "name": "ix_wr_status_expiry",
+          "key": {
+            "withdrawalStatus": 1,
+            "expiresAt": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "cash_outflow_slips",
+      "table": "cash_outflow_slips",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_cos_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_cos_institution_number",
+          "key": {
+            "institutionId": 1,
+            "slipNumber": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_cash_outflow_per_request",
+          "key": {
+            "withdrawalRequestId": 1
+          },
+          "unique": true,
+          "partialFilterExpression": {
+            "withdrawalRequestId": {
+              "$type": "string"
+            },
+            "cashOutflowSlipStatus": {
+              "$lt": 2
+            }
+          }
+        },
+        {
+          "name": "ix_cos_recipient",
+          "key": {
+            "recipientUserId": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_cos_institution_time",
+          "key": {
+            "institutionId": 1,
+            "createdAt": -1
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "enums": {
+    "media_category": {
+      "0": "IDENTITY_DOCUMENT",
+      "1": "INCORPORATION_DOCUMENT",
+      "2": "PERMIT_DOCUMENT",
+      "3": "BANK_DOCUMENT",
+      "4": "CONTRACT_DOCUMENT",
+      "5": "TAX_DOCUMENT",
+      "6": "ASSET_DOCUMENT",
+      "7": "LEGAL_DOCUMENT",
+      "8": "EVIDENCE",
+      "9": "VERIFICATION_RECORDING",
+      "10": "LISTING_MEDIA",
+      "11": "DIGITAL_CONTENT",
+      "12": "CERTIFICATE",
+      "13": "INSURANCE_DOCUMENT",
+      "14": "CUSTOMS_DOCUMENT",
+      "15": "OTHER",
+      "20": "SOCIAL_REEL",
+      "21": "SOCIAL_PHOTO_POST",
+      "22": "SOCIAL_STORY",
+      "23": "PROFILE_PHOTO",
+      "24": "DIRECT_MESSAGE",
+      "25": "SECOND_HAND_LISTING_MEDIA",
+      "26": "DATING_GALLERY",
+      "27": "CHANNEL_VIDEO"
+    },
+    "media_visibility": {
+      "0": "PRIVATE",
+      "1": "PUBLIC"
+    },
+    "media_status": {
+      "0": "UPLOADING",
+      "1": "ACTIVE",
+      "2": "QUARANTINED",
+      "3": "DELETED",
+      "4": "HARD_DELETED"
+    },
+    "transcoding_status": {
+      "0": "PENDING",
+      "1": "PROCESSING",
+      "2": "DONE",
+      "3": "FAILED",
+      "4": "NOT_REQUIRED"
+    },
+    "scan_result": {
+      "0": "PENDING",
+      "1": "CLEAN",
+      "2": "INFECTED",
+      "3": "ERROR"
+    },
+    "minio_bucket": {
+      "0": "media-quarantine",
+      "1": "media-private",
+      "2": "media-public",
+      "3": "media-hls",
+      "4": "media-thumbnails"
+    },
+    "mime_type": {
+      "0": "image/jpeg",
+      "1": "image/png",
+      "2": "image/webp",
+      "3": "video/mp4",
+      "4": "application/pdf",
+      "5": "image/gif",
+      "6": "audio/mpeg",
+      "7": "video/webm",
+      "8": "application/zip",
+      "9": "text/csv",
+      "10": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    },
+    "media_purpose": {
+      "0": "POST_MEDIA",
+      "1": "STORY_MEDIA",
+      "2": "DM_ATTACHMENT",
+      "3": "PROFILE_AVATAR",
+      "4": "LISTING_COVER",
+      "5": "LISTING_GALLERY",
+      "6": "LISTING_VIDEO",
+      "7": "LISTING_DOCUMENT",
+      "8": "DATING_GALLERY_PHOTO",
+      "9": "CHANNEL_VIDEO_CONTENT"
+    }
+  },
+  "columns": {
+    "media_assets.category": "media_category",
+    "media_assets.visibility": "media_visibility",
+    "media_assets.media_status": "media_status",
+    "media_assets.transcoding_status": "transcoding_status",
+    "media_assets.scan_result": "scan_result",
+    "media_assets.minio_bucket": "minio_bucket",
+    "media_assets.mime_type": "mime_type",
+    "media_assets.purpose": "media_purpose"
+  }
+}

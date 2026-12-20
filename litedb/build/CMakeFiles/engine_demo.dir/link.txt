@@ -1,1 +1,0 @@
-/usr/bin/c++ -O3 -DNDEBUG CMakeFiles/engine_demo.dir/examples/engine_demo.cpp.o -o engine_demo  liblitedb.a /usr/lib/x86_64-linux-gnu/libsqlite3.so 

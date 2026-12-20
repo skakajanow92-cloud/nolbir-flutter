@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>ping</title>
+</head>
+
+<body style="background:#111;color:#eee;font-family:sans-serif;padding:20px">
+    <h1>JS çalışıyor</h1>
+    <div id="out">yükleniyor…</div>
+    <script>
+        document.getElementById("out").textContent = "script çalıştı: " + new Date().toISOString();
+        fetch("http://localhost:3000/health")
+            .then(r => r.json())
+            .then(d => { document.getElementById("out").textContent += " | health: " + JSON.stringify(d); })
+            .catch(e => { document.getElementById("out").textContent += " | health HATA: " + e.message; });
+    </script>
+</body>
+
+</html>

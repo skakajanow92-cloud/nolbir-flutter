@@ -1,0 +1,106 @@
+{
+  "collections": [
+    {
+      "name": "marketplace_orders",
+      "table": "marketplace_orders",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_orders_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_orders_number",
+          "key": {
+            "orderNumber": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_orders_customer",
+          "key": {
+            "customerUserId": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_orders_institution",
+          "key": {
+            "sellerInstitutionId": 1,
+            "orderStatus": 1,
+            "createdAt": -1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_orders_seller_user",
+          "key": {
+            "sellerUserId": 1,
+            "orderStatus": 1,
+            "createdAt": -1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_orders_branch",
+          "key": {
+            "branchId": 1,
+            "orderStatus": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_orders_pos_session",
+          "key": {
+            "posSessionId": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_orders_assigned",
+          "key": {
+            "assignedUserId": 1,
+            "orderStatus": 1
+          },
+          "sparse": true
+        }
+      ]
+    },
+    {
+      "name": "order_items",
+      "table": "order_items",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_oi_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_oi_order",
+          "key": {
+            "orderId": 1
+          }
+        },
+        {
+          "name": "ix_oi_listing",
+          "key": {
+            "listingId": 1,
+            "createdAt": -1
+          }
+        }
+      ]
+    }
+  ]
+}

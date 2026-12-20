@@ -1,0 +1,73 @@
+{
+  "collections": [
+    {
+      "name": "pos_sessions",
+      "table": "pos_sessions",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_pos_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_pos_open_per_worker",
+          "key": {
+            "branchId": 1,
+            "openedByUserId": 1,
+            "currency": 1
+          },
+          "unique": true,
+          "partialFilterExpression": {
+            "posSessionStatus": 0
+          }
+        },
+        {
+          "name": "ix_pos_branch_status",
+          "key": {
+            "branchId": 1,
+            "posSessionStatus": 1,
+            "openedAt": -1
+          }
+        }
+      ]
+    },
+    {
+      "name": "pos_cash_movements",
+      "table": "pos_cash_movements",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_pcm_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_pcm_session",
+          "key": {
+            "posSessionId": 1,
+            "createdAt": 1
+          }
+        },
+        {
+          "name": "ix_pcm_reference",
+          "key": {
+            "referenceType": 1,
+            "referenceId": 1
+          },
+          "sparse": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,277 @@
+{
+  "collections": [
+    {
+      "name": "government_tax_authorities",
+      "table": "government_tax_authorities",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [
+        "official_iban_or_account_no"
+      ],
+      "indexes": [
+        {
+          "name": "uq_gta_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_gta_country_active",
+          "key": {
+            "countryCode": 1,
+            "isActive": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "tax_rates_and_rules",
+      "table": "tax_rates_and_rules",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_tax_rules_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_tax_rules_lookup",
+          "key": {
+            "countryCode": 1,
+            "taxType": 1,
+            "isActive": 1,
+            "effectiveFrom": -1
+          }
+        }
+      ]
+    },
+    {
+      "name": "licensed_banks",
+      "table": "licensed_banks",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_licensed_bank_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_licensed_bank_code",
+          "key": {
+            "countryCode": 1,
+            "bankLicenseNumber": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_licensed_bank_country_active",
+          "key": {
+            "countryCode": 1,
+            "isActive": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "partner_banks",
+      "table": "partner_banks",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_pb_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_pb_institution",
+          "key": {
+            "contractingInstitutionId": 1,
+            "partnerBankStatus": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "real_world_accounts",
+      "table": "real_world_accounts",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [
+        "iban_or_account_no"
+      ],
+      "indexes": [
+        {
+          "name": "uq_rwa_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_rwa_code",
+          "key": {
+            "accountCode": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_rwa_inst",
+          "key": {
+            "ownerInstitutionId": 1,
+            "isActive": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_rwa_user",
+          "key": {
+            "ownerUserId": 1,
+            "isActive": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_rwa_role_currency",
+          "key": {
+            "accountRole": 1,
+            "currency": 1,
+            "isActive": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "chart_of_accounts",
+      "table": "chart_of_accounts",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_coa_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_coa_institution_code",
+          "key": {
+            "institutionId": 1,
+            "accountCode": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_coa_category_active",
+          "key": {
+            "institutionId": 1,
+            "accountCategory": 1,
+            "isActive": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "journal_entries",
+      "table": "journal_entries",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_je_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_je_institution_number",
+          "key": {
+            "institutionId": 1,
+            "entryNumber": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_je_traceId",
+          "key": {
+            "traceId": 1
+          }
+        },
+        {
+          "name": "ix_je_reference",
+          "key": {
+            "referenceType": 1,
+            "referenceId": 1
+          }
+        },
+        {
+          "name": "ix_je_institution_createdAt",
+          "key": {
+            "institutionId": 1,
+            "createdAt": -1
+          }
+        }
+      ]
+    },
+    {
+      "name": "journal_entry_lines",
+      "table": "journal_entry_lines",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_jel_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_jel_account_statement",
+          "key": {
+            "accountId": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_jel_entry",
+          "key": {
+            "journalEntryId": 1
+          }
+        },
+        {
+          "name": "ix_jel_institution_createdAt",
+          "key": {
+            "institutionId": 1,
+            "createdAt": -1
+          }
+        }
+      ]
+    }
+  ]
+}

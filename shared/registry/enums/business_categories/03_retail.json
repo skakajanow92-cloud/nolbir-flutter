@@ -1,0 +1,319 @@
+{
+  "groups": [
+    {
+      "code": 700,
+      "key": "FASHION_PERSONAL_GOODS",
+      "name": "Moda ve Kişisel Ürünler",
+      "kind": "PHYSICAL_GOODS",
+      "licenses": [
+        "FASHION_TEXTILE_RETAIL",
+        "GENERAL_RETAIL"
+      ]
+    },
+    {
+      "code": 800,
+      "key": "ELECTRONICS_APPLIANCES",
+      "name": "Elektronik ve Beyaz Eşya",
+      "kind": "PHYSICAL_GOODS",
+      "licenses": [
+        "ELECTRONICS_RETAIL"
+      ]
+    },
+    {
+      "code": 900,
+      "key": "HOME_FURNITURE",
+      "name": "Ev, Mobilya ve Dekorasyon",
+      "kind": "PHYSICAL_GOODS",
+      "licenses": [
+        "FURNITURE_HOME_GOODS"
+      ]
+    },
+    {
+      "code": 1100,
+      "key": "JEWELRY_LUXURY",
+      "name": "Kuyumculuk ve Lüks",
+      "kind": "PHYSICAL_GOODS",
+      "licenses": [
+        "JEWELRY_PRECIOUS_METALS"
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "code": 701,
+      "key": "WOMENS_CLOTHING",
+      "name": "Kadın Giyim",
+      "group": "FASHION_PERSONAL_GOODS"
+    },
+    {
+      "code": 702,
+      "key": "MENS_CLOTHING",
+      "name": "Erkek Giyim",
+      "group": "FASHION_PERSONAL_GOODS"
+    },
+    {
+      "code": 703,
+      "key": "KIDS_CLOTHING",
+      "name": "Çocuk Giyim",
+      "group": "FASHION_PERSONAL_GOODS"
+    },
+    {
+      "code": 704,
+      "key": "SHOES",
+      "name": "Ayakkabı",
+      "group": "FASHION_PERSONAL_GOODS"
+    },
+    {
+      "code": 705,
+      "key": "BAGS_ACCESSORIES",
+      "name": "Çanta ve Aksesuar",
+      "group": "FASHION_PERSONAL_GOODS"
+    },
+    {
+      "code": 706,
+      "key": "UNDERWEAR_SLEEPWEAR",
+      "name": "İç Giyim ve Ev Giyim",
+      "group": "FASHION_PERSONAL_GOODS"
+    },
+    {
+      "code": 707,
+      "key": "SPORTSWEAR",
+      "name": "Spor Giyim",
+      "group": "FASHION_PERSONAL_GOODS"
+    },
+    {
+      "code": 708,
+      "key": "WORKWEAR_UNIFORM",
+      "name": "İş Giyimi ve Üniforma",
+      "group": "FASHION_PERSONAL_GOODS"
+    },
+    {
+      "code": 709,
+      "key": "EYEWEAR",
+      "name": "Gözlük",
+      "group": "FASHION_PERSONAL_GOODS"
+    },
+    {
+      "code": 710,
+      "key": "FABRIC_BY_METER",
+      "name": "Kumaş ve Metraj Ürünleri",
+      "group": "FASHION_PERSONAL_GOODS"
+    },
+    {
+      "code": 799,
+      "key": "FASHION_PERSONAL_GOODS_OTHER",
+      "name": "Diğer – Moda ve Kişisel Ürünler",
+      "group": "FASHION_PERSONAL_GOODS"
+    },
+    {
+      "code": 801,
+      "key": "PHONES_TABLETS",
+      "name": "Telefon ve Tablet",
+      "group": "ELECTRONICS_APPLIANCES"
+    },
+    {
+      "code": 802,
+      "key": "COMPUTERS_LAPTOPS",
+      "name": "Bilgisayar ve Dizüstü",
+      "group": "ELECTRONICS_APPLIANCES"
+    },
+    {
+      "code": 803,
+      "key": "COMPUTER_PERIPHERALS",
+      "name": "Bilgisayar Çevre Birimleri",
+      "group": "ELECTRONICS_APPLIANCES"
+    },
+    {
+      "code": 804,
+      "key": "TV_AUDIO_VIDEO",
+      "name": "TV, Ses ve Görüntü",
+      "group": "ELECTRONICS_APPLIANCES"
+    },
+    {
+      "code": 805,
+      "key": "WHITE_GOODS",
+      "name": "Beyaz Eşya",
+      "group": "ELECTRONICS_APPLIANCES"
+    },
+    {
+      "code": 806,
+      "key": "SMALL_APPLIANCES",
+      "name": "Küçük Ev Aletleri",
+      "group": "ELECTRONICS_APPLIANCES"
+    },
+    {
+      "code": 807,
+      "key": "CAMERAS",
+      "name": "Kamera ve Fotoğraf",
+      "group": "ELECTRONICS_APPLIANCES"
+    },
+    {
+      "code": 808,
+      "key": "GAMING_HARDWARE",
+      "name": "Oyun Konsolu ve Donanımı",
+      "group": "ELECTRONICS_APPLIANCES"
+    },
+    {
+      "code": 809,
+      "key": "SMART_HOME_DEVICES",
+      "name": "Akıllı Ev Cihazları",
+      "group": "ELECTRONICS_APPLIANCES"
+    },
+    {
+      "code": 810,
+      "key": "WEARABLES",
+      "name": "Giyilebilir Teknoloji",
+      "group": "ELECTRONICS_APPLIANCES"
+    },
+    {
+      "code": 811,
+      "key": "NETWORK_EQUIPMENT",
+      "name": "Ağ Ekipmanları",
+      "group": "ELECTRONICS_APPLIANCES"
+    },
+    {
+      "code": 812,
+      "key": "ELECTRONIC_COMPONENTS",
+      "name": "Elektronik Komponent",
+      "group": "ELECTRONICS_APPLIANCES"
+    },
+    {
+      "code": 813,
+      "key": "ELECTRONICS_ACCESSORIES",
+      "name": "Elektronik Aksesuar",
+      "group": "ELECTRONICS_APPLIANCES"
+    },
+    {
+      "code": 899,
+      "key": "ELECTRONICS_APPLIANCES_OTHER",
+      "name": "Diğer – Elektronik ve Beyaz Eşya",
+      "group": "ELECTRONICS_APPLIANCES"
+    },
+    {
+      "code": 901,
+      "key": "LIVING_ROOM_FURNITURE",
+      "name": "Oturma Odası Mobilyası",
+      "group": "HOME_FURNITURE"
+    },
+    {
+      "code": 902,
+      "key": "BEDROOM_FURNITURE",
+      "name": "Yatak Odası Mobilyası",
+      "group": "HOME_FURNITURE"
+    },
+    {
+      "code": 903,
+      "key": "KITCHEN_DINING_FURNITURE",
+      "name": "Mutfak ve Yemek Odası Mobilyası",
+      "group": "HOME_FURNITURE"
+    },
+    {
+      "code": 904,
+      "key": "OFFICE_FURNITURE",
+      "name": "Ofis Mobilyası",
+      "group": "HOME_FURNITURE"
+    },
+    {
+      "code": 905,
+      "key": "OUTDOOR_GARDEN_FURNITURE",
+      "name": "Bahçe Mobilyası",
+      "group": "HOME_FURNITURE"
+    },
+    {
+      "code": 906,
+      "key": "HOME_TEXTILES",
+      "name": "Ev Tekstili",
+      "group": "HOME_FURNITURE"
+    },
+    {
+      "code": 907,
+      "key": "CARPETS_RUGS",
+      "name": "Halı ve Kilim",
+      "group": "HOME_FURNITURE"
+    },
+    {
+      "code": 908,
+      "key": "LIGHTING",
+      "name": "Aydınlatma",
+      "group": "HOME_FURNITURE"
+    },
+    {
+      "code": 909,
+      "key": "KITCHENWARE",
+      "name": "Mutfak Gereçleri",
+      "group": "HOME_FURNITURE"
+    },
+    {
+      "code": 910,
+      "key": "HOME_DECOR",
+      "name": "Ev Dekorasyonu",
+      "group": "HOME_FURNITURE"
+    },
+    {
+      "code": 911,
+      "key": "GARDEN_PLANTS_SEEDS",
+      "name": "Bahçe, Bitki ve Tohum",
+      "group": "HOME_FURNITURE"
+    },
+    {
+      "code": 912,
+      "key": "CUSTOM_MADE_FURNITURE",
+      "name": "Özel Sipariş Mobilya",
+      "group": "HOME_FURNITURE"
+    },
+    {
+      "code": 999,
+      "key": "HOME_FURNITURE_OTHER",
+      "name": "Diğer – Ev, Mobilya ve Dekorasyon",
+      "group": "HOME_FURNITURE"
+    },
+    {
+      "code": 1101,
+      "key": "GOLD_JEWELRY",
+      "name": "Altın Takı",
+      "group": "JEWELRY_LUXURY"
+    },
+    {
+      "code": 1102,
+      "key": "SILVER_JEWELRY",
+      "name": "Gümüş Takı",
+      "group": "JEWELRY_LUXURY"
+    },
+    {
+      "code": 1103,
+      "key": "GEMSTONES_DIAMONDS",
+      "name": "Değerli Taş ve Elmas",
+      "group": "JEWELRY_LUXURY"
+    },
+    {
+      "code": 1104,
+      "key": "LUXURY_WATCHES",
+      "name": "Lüks Saat",
+      "group": "JEWELRY_LUXURY"
+    },
+    {
+      "code": 1105,
+      "key": "BULLION_COINS",
+      "name": "Külçe ve Sikke",
+      "group": "JEWELRY_LUXURY"
+    },
+    {
+      "code": 1106,
+      "key": "LUXURY_ACCESSORIES",
+      "name": "Lüks Aksesuar",
+      "group": "JEWELRY_LUXURY"
+    },
+    {
+      "code": 1107,
+      "key": "JEWELRY_REPAIR_APPRAISAL",
+      "name": "Takı Tamir ve Ekspertiz",
+      "group": "JEWELRY_LUXURY"
+    },
+    {
+      "code": 1199,
+      "key": "JEWELRY_LUXURY_OTHER",
+      "name": "Diğer – Kuyumculuk ve Lüks",
+      "group": "JEWELRY_LUXURY"
+    }
+  ]
+}

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="utf-8">
+    <title>Nolbir — Oturum Paneli</title>
+    <style>
+        :root {
+            --bg: #0f1115;
+            --panel: #171a21;
+            --panel-2: #1e222b;
+            --border: #2a2f3a;
+            --text: #e6e8ec;
+            --muted: #8a93a3;
+            --accent: #4f8cff;
+            --ok: #3fb950;
+            --err: #f85149;
+            --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        html,
+        body {
+            margin: 0;
+            min-height: 100%
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            padding: 24px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 20px;
+            margin: 0 0 4px
+        }
+
+        .sub {
+            color: var(--muted);
+            font-size: 13px;
+            margin: 0 0 20px
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .card h2 {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: .8px;
+            color: var(--muted);
+            margin: 0 0 12px;
+            font-weight: 600
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px
+        }
+
+        .kv {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px
+        }
+
+        .kv:last-child {
+            border-bottom: 0
+        }
+
+        .kv .k {
+            color: var(--muted)
+        }
+
+        .kv .v {
+            font-family: var(--mono);
+            font-size: 12px;
+            word-break: break-all;
+            text-align: right;
+            max-width: 70%
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 12px
+        }
+
+        button {
+            background: var(--accent);
+            color: #fff;
+            border: 0;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            filter: brightness(1.1)
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: not-allowed
+        }
+
+        button.ghost {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--border)
+        }
+
+        button.danger {
+            background: var(--err)
+        }
+
+        pre {
+            background: #0b0d11;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px;
+            font-family: var(--mono);
+            font-size: 12px;
+            overflow: auto;
+            max-height: 320px;
+            margin: 0;
+        }
+
+        .empty {
+            color: var(--muted);
+            text-align: center;
+            padding: 20px;
+            font-style: italic
+        }
+
+        .badge {
+            display: inline-block;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(63, 185, 80, .15);
+            color: #7ee787;
+            border: 1px solid rgba(63, 185, 80, .3)
+        }
+
+        .badge.off {
+            background: rgba(248, 81, 73, .15);
+            color: #ff8a80;
+            border-color: rgba(248, 81, 73, .3)
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 12px 18px;
+            border-radius: 8px;
+            background: #1a3b23;
+            color: #7ee787;
+            border: 1px solid #2a5a35;
+            font-size: 13px;
+            z-index: 9999;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, .4);
+            max-width: 360px;
+        }
+
+        .toast.err {
+            background: #3b1a1a;
+            color: #ff8a80;
+            border-color: #5a2a2a
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Oturum Paneli</h1>
+    <p class="sub">Bu sayfa, giriş yaptığın JWT ile korumalı endpoint'leri çağırır.</p>
+
+    <div class="card">
+        <h2>Mevcut Oturum</h2>
+        <div id="currentUser" class="empty">Yükleniyor…</div>
+        <div class="actions">
+            <button id="btnMe">/auth/me (touch)</button>
+            <button id="btnSessions" class="ghost">Oturumları Listele</button>
+            <button id="btnLogout" class="danger">Çıkış Yap</button>
+            <button id="btnLogoutAll" class="danger">Tüm Cihazlardan Çık</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Yanıt</h2>
+        <pre id="output" class="empty">Bir endpoint çağır.</pre>
+    </div>
+
+    <script>
+        const $ = (id) => document.getElementById(id);
+        const output = $('output');
+        const currentUser = $('currentUser');
+
+        const baseUrl = () => (localStorage.getItem('nolbir.baseUrl') || 'http://localhost:3000').replace(/\/+$/, '');
+        const token = () => localStorage.getItem('nolbir.token') || '';
+
+        // Token yoksa login sayfasına at
+        if (!token()) location.href = '/test/login.html';
+
+        function pretty(v) { return typeof v === 'string' ? v : JSON.stringify(v, null, 2); }
+        function toast(msg, kind = 'ok') {
+            const t = document.createElement('div');
+            t.className = 'toast' + (kind === 'err' ? ' err' : '');
+            t.textContent = msg;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 3000);
+        }
+        function show(v, isErr = false) {
+            output.classList.remove('empty');
+            output.textContent = pretty(v);
+            output.style.color = isErr ? 'var(--err)' : 'var(--text)';
+        }
+
+        async function call(path, opts = {}) {
+            const res = await fetch(baseUrl() + path, {
+                ...opts,
+                headers: {
+                    'Accept': 'application/json',
+                    'Authorization': 'Bearer ' + token(),
+                    ...(opts.headers || {}),
+                },
+                signal: AbortSignal.timeout(15000),
+            });
+            const text = await res.text();
+            let data;
+            try { data = JSON.parse(text); } catch { data = text; }
+            if (!res.ok) {
+                show({ status: res.status, error: data }, true);
+                if (res.status === 401) {
+                    toast('Oturum geçersiz, login sayfasına dönülüyor', 'err');
+                    setTimeout(() => location.href = '/test/login.html', 1200);
+                }
+                throw new Error(`HTTP ${res.status}`);
+            }
+            show(data);
+            return data;
+        }
+
+        async function loadUser() {
+            try {
+                const data = await call('/api/v1/auth/me');
+                const user = data.user || {};
+                currentUser.classList.remove('empty');
+                currentUser.innerHTML = `
+      <div class="kv"><span class="k">user_id</span><span class="v">${user.id}</span></div>
+      <div class="kv"><span class="k">email</span><span class="v">${user.email || '-'}</span></div>
+      <div class="kv"><span class="k">jti</span><span class="v">${user.jti || '-'}</span></div>
+      <div class="kv"><span class="k">session_id</span><span class="v">${localStorage.getItem('nolbir.session_id') || '-'}</span></div>
+      <div class="kv"><span class="k">expires_at</span><span class="v">${localStorage.getItem('nolbir.expires_at') || '-'}</span></div>
+      <div class="kv"><span class="k">durum</span><span class="v"><span class="badge">aktif</span></span></div>
+    `;
+            } catch (e) {
+                currentUser.innerHTML = `<div class="kv"><span class="k">Durum</span><span class="v"><span class="badge off">geçersiz</span></span></div>`;
+            }
+        }
+
+        $('btnMe').onclick = () => call('/api/v1/auth/me').catch(() => { });
+        $('btnSessions').onclick = () => call('/api/v1/auth/sessions').catch(() => { });
+        $('btnLogout').onclick = async () => {
+            try { await call('/api/v1/auth/logout', { method: 'POST' }); }
+            finally {
+                localStorage.removeItem('nolbir.token');
+                localStorage.removeItem('nolbir.user');
+                localStorage.removeItem('nolbir.session_id');
+                toast('Çıkış yapıldı');
+                setTimeout(() => location.href = '/test/login.html', 700);
+            }
+        };
+        $('btnLogoutAll').onclick = async () => {
+            try {
+                const r = await call('/api/v1/auth/logout-all', { method: 'POST' });
+                toast(`Diğer ${r.revoked_other_sessions} oturum kapatıldı`);
+            } catch { }
+        };
+
+        loadUser();
+    </script>
+</body>
+
+</html>

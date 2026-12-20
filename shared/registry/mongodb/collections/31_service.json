@@ -1,0 +1,65 @@
+{
+  "collections": [
+    {
+      "name": "service_engagement_details",
+      "table": "service_engagement_details",
+      "key": {
+        "order_item_id": "orderItemId"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_sed_orderItemId",
+          "key": {
+            "orderItemId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_sed_listing",
+          "key": {
+            "listingId": 1
+          }
+        },
+        {
+          "name": "ix_sed_status_end",
+          "key": {
+            "serviceEngagementDetailStatus": 1,
+            "targetEndDate": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "service_engagement_milestones",
+      "table": "service_engagement_milestones",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_sem_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_sem_order_item",
+          "key": {
+            "orderItemId": 1,
+            "dueDate": 1
+          }
+        },
+        {
+          "name": "ix_sem_status",
+          "key": {
+            "serviceEngagementMilestoneStatus": 1,
+            "dueDate": 1
+          }
+        }
+      ]
+    }
+  ]
+}

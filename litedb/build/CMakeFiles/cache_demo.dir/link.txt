@@ -1,1 +1,0 @@
-/usr/bin/c++ -O3 -DNDEBUG CMakeFiles/cache_demo.dir/examples/cache_demo.cpp.o -o cache_demo  liblitedb.a /usr/lib/x86_64-linux-gnu/libsqlite3.so 

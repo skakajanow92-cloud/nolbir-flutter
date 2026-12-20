@@ -1,0 +1,29 @@
+{
+  "version": 2,
+  "parts": [
+    "enum_maps/01_core.json",
+    "enum_maps/02_sync_system.json",
+    "enum_maps/03_approvals.json",
+    "enum_maps/04_media.json",
+    "enum_maps/05_institutions.json",
+    "enum_maps/06_finance_tax.json",
+    "enum_maps/07_wallets_transactions.json",
+    "enum_maps/08_payroll_profit_voucher.json",
+    "enum_maps/09_verification.json",
+    "enum_maps/10_hr_positions.json",
+    "enum_maps/11_legal_disputes.json",
+    "enum_maps/12_promotions_consortium.json",
+    "enum_maps/13_reputation.json",
+    "enum_maps/14_sla_platform.json",
+    "enum_maps/15_notifications_complaints.json",
+    "enum_maps/16_moderation.json",
+    "enum_maps/17_listings.json",
+    "enum_maps/18_stock_production.json",
+    "enum_maps/19_marketplace_saas.json",
+    "enum_maps/20_social_dm_channels.json",
+    "enum_maps/21_assets_settlements_closure.json",
+    "enum_maps/22_insurance.json",
+    "enum_maps/23_business_category.json",
+    "enum_maps/24_worker_permission_key.json"
+  ]
+}

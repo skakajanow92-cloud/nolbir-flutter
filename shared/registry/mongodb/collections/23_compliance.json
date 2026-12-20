@@ -1,0 +1,67 @@
+{
+  "collections": [
+    {
+      "name": "institution_operating_rules",
+      "table": "institution_operating_rules",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_ior_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_ior_rule",
+          "key": {
+            "categoryCode": 1,
+            "ruleKey": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_ior_lookup",
+          "key": {
+            "categoryCode": 1,
+            "isActive": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "institution_compliance_checks",
+      "table": "institution_compliance_checks",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_icc_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_icc_institution",
+          "key": {
+            "institutionId": 1,
+            "checkedAt": -1
+          }
+        },
+        {
+          "name": "ix_icc_result",
+          "key": {
+            "checkResult": 1,
+            "checkedAt": -1
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,448 @@
+{
+  "collections": [
+    {
+      "name": "raw_materials",
+      "table": "raw_materials",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_rawmat_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_rawmat_code",
+          "key": {
+            "institutionId": 1,
+            "materialCode": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_rawmat_active",
+          "key": {
+            "institutionId": 1,
+            "isActive": 1
+          }
+        },
+        {
+          "name": "ix_rawmat_supplier",
+          "key": {
+            "defaultSupplierInstitutionId": 1
+          },
+          "sparse": true
+        }
+      ]
+    },
+    {
+      "name": "raw_material_branch_stock",
+      "table": "raw_material_branch_stock",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_rmbs_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_rmbs",
+          "key": {
+            "rawMaterialId": 1,
+            "branchId": 1,
+            "lotNo": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_rmbs_branch",
+          "key": {
+            "branchId": 1
+          }
+        },
+        {
+          "name": "ix_rmbs_expiry",
+          "key": {
+            "expiryDate": 1
+          },
+          "sparse": true
+        }
+      ]
+    },
+    {
+      "name": "raw_material_movements",
+      "table": "raw_material_movements",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_rmm_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_rmm_material_branch",
+          "key": {
+            "rawMaterialId": 1,
+            "branchId": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_rmm_reference",
+          "key": {
+            "referenceType": 1,
+            "referenceId": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_rmm_production_run",
+          "key": {
+            "productionRunId": 1
+          },
+          "sparse": true
+        }
+      ]
+    },
+    {
+      "name": "production_recipes",
+      "table": "production_recipes",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_recipes_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_recipe_listing_version",
+          "key": {
+            "listingId": 1,
+            "version": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_active_recipe_per_listing",
+          "key": {
+            "listingId": 1
+          },
+          "unique": true,
+          "partialFilterExpression": {
+            "isActive": true
+          }
+        },
+        {
+          "name": "ix_recipes_institution",
+          "key": {
+            "institutionId": 1,
+            "isActive": 1
+          }
+        },
+        {
+          "name": "ix_recipes_effective",
+          "key": {
+            "listingId": 1,
+            "effectiveFrom": -1
+          }
+        }
+      ]
+    },
+    {
+      "name": "production_recipe_components",
+      "table": "production_recipe_components",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_prc_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_recipe_component",
+          "key": {
+            "recipeId": 1,
+            "rawMaterialId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_prc_material",
+          "key": {
+            "rawMaterialId": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "production_schedules",
+      "table": "production_schedules",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_psched_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_psched_recipe",
+          "key": {
+            "recipeId": 1
+          }
+        },
+        {
+          "name": "ix_psched_branch",
+          "key": {
+            "branchId": 1
+          }
+        },
+        {
+          "name": "ix_psched_due",
+          "key": {
+            "nextRunAt": 1
+          },
+          "partialFilterExpression": {
+            "isActive": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "production_runs",
+      "table": "production_runs",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_prun_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_recipe_batch_number",
+          "key": {
+            "recipeId": 1,
+            "batchNumber": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_prun_branch_status",
+          "key": {
+            "branchId": 1,
+            "productionRunStatus": 1
+          }
+        },
+        {
+          "name": "ix_prun_schedule",
+          "key": {
+            "scheduleId": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_prun_institution_time",
+          "key": {
+            "institutionId": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_prod_runs_order_item",
+          "key": {
+            "orderItemId": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_prod_runs_type",
+          "key": {
+            "institutionId": 1,
+            "productionType": 1,
+            "productionRunStatus": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "production_run_consumptions",
+      "table": "production_run_consumptions",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_prcons_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_run_consumption_material",
+          "key": {
+            "productionRunId": 1,
+            "rawMaterialId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_prcons_material",
+          "key": {
+            "rawMaterialId": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "custom_production_details",
+      "table": "custom_production_details",
+      "key": {
+        "order_item_id": "orderItemId"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_cpd_orderItemId",
+          "key": {
+            "orderItemId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_cpd_run",
+          "key": {
+            "productionRunId": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_cpd_status",
+          "key": {
+            "customProductionDetailStatus": 1,
+            "estimatedCompletionDate": 1
+          }
+        },
+        {
+          "name": "ix_cpd_listing",
+          "key": {
+            "listingId": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "work_centers",
+      "table": "work_centers",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_wc_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_wc_code",
+          "key": {
+            "institutionId": 1,
+            "workCenterCode": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_wc_institution",
+          "key": {
+            "institutionId": 1,
+            "isActive": 1
+          }
+        },
+        {
+          "name": "ix_wc_branch",
+          "key": {
+            "branchId": 1,
+            "isActive": 1
+          },
+          "sparse": true
+        }
+      ]
+    },
+    {
+      "name": "production_operations",
+      "table": "production_operations",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_prod_op_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_prod_op_seq",
+          "key": {
+            "productionRunId": 1,
+            "operationSequence": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_prod_op_work_center",
+          "key": {
+            "workCenterId": 1,
+            "operationStatus": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_prod_op_status",
+          "key": {
+            "operationStatus": 1
+          }
+        }
+      ]
+    }
+  ]
+}

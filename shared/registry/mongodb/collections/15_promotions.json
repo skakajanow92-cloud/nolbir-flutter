@@ -1,0 +1,93 @@
+{
+  "collections": [
+    {
+      "name": "promotions",
+      "table": "promotions",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_promo_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_promo_code",
+          "key": {
+            "campaignCode": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_promo_active_window",
+          "key": {
+            "isActive": 1,
+            "promotionStartsAt": 1,
+            "promotionExpiresAt": 1
+          }
+        },
+        {
+          "name": "ix_promo_issuer",
+          "key": {
+            "issuerInstitutionId": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_promo_targets",
+          "key": {
+            "targetInstitutionIds": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "promotion_redemptions",
+      "table": "promotion_redemptions",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_pr_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_pr_promo_user",
+          "key": {
+            "promotionId": 1,
+            "userId": 1
+          }
+        },
+        {
+          "name": "ix_pr_user_time",
+          "key": {
+            "userId": 1,
+            "usedAt": -1
+          }
+        },
+        {
+          "name": "ix_pr_institution_time",
+          "key": {
+            "redeemedInstitutionId": 1,
+            "usedAt": -1
+          }
+        },
+        {
+          "name": "ix_pr_tx",
+          "key": {
+            "transactionId": 1
+          }
+        }
+      ]
+    }
+  ]
+}

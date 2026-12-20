@@ -1,2 +1,0 @@
-/usr/bin/ar qc liblitedb_server.a CMakeFiles/litedb_server.dir/src/server/HttpServer.cpp.o CMakeFiles/litedb_server.dir/src/server/Api.cpp.o
-/usr/bin/ranlib liblitedb_server.a

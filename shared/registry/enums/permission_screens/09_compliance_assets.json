@@ -1,0 +1,242 @@
+{
+  "modules": [
+    {
+      "code": 1900,
+      "key": "COMPLIANCE_LEGAL",
+      "name": "Uyum ve Sözleşmeler",
+      "audience": "INSTITUTION",
+      "required_licenses_any": []
+    },
+    {
+      "code": 2000,
+      "key": "ASSETS",
+      "name": "Varlık Yönetimi",
+      "audience": "INSTITUTION",
+      "required_licenses_any": []
+    }
+  ],
+  "permissions": [
+    {
+      "code": 1901,
+      "key": "PERMIT_VIEW",
+      "name": "İzin ve ruhsatları görüntüle",
+      "module": "COMPLIANCE_LEGAL",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/compliance/permits"
+    },
+    {
+      "code": 1902,
+      "key": "PERMIT_MANAGE",
+      "name": "İzin ve ruhsat yönet",
+      "module": "COMPLIANCE_LEGAL",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/compliance/permits/edit"
+    },
+    {
+      "code": 1903,
+      "key": "COMPLIANCE_VIEW",
+      "name": "Uyum kontrollerini görüntüle",
+      "module": "COMPLIANCE_LEGAL",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/compliance/checks"
+    },
+    {
+      "code": 1904,
+      "key": "CONTRACT_VIEW",
+      "name": "Sözleşmeleri görüntüle",
+      "module": "COMPLIANCE_LEGAL",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/contracts"
+    },
+    {
+      "code": 1905,
+      "key": "CONTRACT_SIGN",
+      "name": "Kurum adına sözleşme imzala",
+      "module": "COMPLIANCE_LEGAL",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/contracts/sign"
+    },
+    {
+      "code": 1906,
+      "key": "LICENSE_VIEW",
+      "name": "Lisansları görüntüle",
+      "module": "COMPLIANCE_LEGAL",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/licenses"
+    },
+    {
+      "code": 1907,
+      "key": "SLA_VIEW",
+      "name": "SLA metriklerini görüntüle",
+      "module": "COMPLIANCE_LEGAL",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/sla"
+    },
+    {
+      "code": 2001,
+      "key": "ASSET_VIEW",
+      "name": "Maddi varlıkları görüntüle",
+      "module": "ASSETS",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/assets"
+    },
+    {
+      "code": 2002,
+      "key": "ASSET_MANAGE",
+      "name": "Maddi varlık yönet",
+      "module": "ASSETS",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/assets/edit"
+    },
+    {
+      "code": 2003,
+      "key": "VALUATION_MANAGE",
+      "name": "Değerleme kaydı gir",
+      "module": "ASSETS",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/assets/valuations"
+    },
+    {
+      "code": 2004,
+      "key": "ASSET_DOCUMENT_MANAGE",
+      "name": "Varlık belgelerini yönet",
+      "module": "ASSETS",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/assets/documents"
+    }
+  ],
+  "screens": [
+    {
+      "code": 1901,
+      "route": "/inst/compliance/permits",
+      "name": "İzinler ve Ruhsatlar",
+      "module": "COMPLIANCE_LEGAL",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "PERMIT_VIEW"
+      ]
+    },
+    {
+      "code": 1902,
+      "route": "/inst/compliance/permits/edit",
+      "name": "İzin Yükle ve Düzenle",
+      "module": "COMPLIANCE_LEGAL",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "PERMIT_MANAGE"
+      ]
+    },
+    {
+      "code": 1903,
+      "route": "/inst/compliance/checks",
+      "name": "Uyum Kontrolleri",
+      "module": "COMPLIANCE_LEGAL",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "COMPLIANCE_VIEW"
+      ]
+    },
+    {
+      "code": 1904,
+      "route": "/inst/contracts",
+      "name": "Sözleşmeler",
+      "module": "COMPLIANCE_LEGAL",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "CONTRACT_VIEW"
+      ]
+    },
+    {
+      "code": 1905,
+      "route": "/inst/contracts/sign",
+      "name": "Sözleşme İmzala",
+      "module": "COMPLIANCE_LEGAL",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "CONTRACT_SIGN"
+      ]
+    },
+    {
+      "code": 1906,
+      "route": "/inst/licenses",
+      "name": "Lisanslar",
+      "module": "COMPLIANCE_LEGAL",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "LICENSE_VIEW"
+      ]
+    },
+    {
+      "code": 1907,
+      "route": "/inst/sla",
+      "name": "SLA Performansı",
+      "module": "COMPLIANCE_LEGAL",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "SLA_VIEW"
+      ]
+    },
+    {
+      "code": 2001,
+      "route": "/inst/assets",
+      "name": "Varlıklar",
+      "module": "ASSETS",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "ASSET_VIEW"
+      ]
+    },
+    {
+      "code": 2002,
+      "route": "/inst/assets/edit",
+      "name": "Varlık Düzenle",
+      "module": "ASSETS",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "ASSET_MANAGE"
+      ]
+    },
+    {
+      "code": 2003,
+      "route": "/inst/assets/valuations",
+      "name": "Değerlemeler",
+      "module": "ASSETS",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "VALUATION_MANAGE"
+      ]
+    },
+    {
+      "code": 2004,
+      "route": "/inst/assets/documents",
+      "name": "Varlık Belgeleri",
+      "module": "ASSETS",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "ASSET_DOCUMENT_MANAGE"
+      ]
+    }
+  ]
+}

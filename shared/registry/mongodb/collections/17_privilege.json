@@ -1,0 +1,77 @@
+{
+  "collections": [
+    {
+      "name": "institution_privilege_tiers",
+      "table": "institution_privilege_tiers",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_ipt_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_ipt_category_tier",
+          "key": {
+            "categoryCode": 1,
+            "tierCode": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_ipt_lookup",
+          "key": {
+            "categoryCode": 1,
+            "isActive": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "institution_privilege_grants",
+      "table": "institution_privilege_grants",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_ipg_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_ipg_current",
+          "key": {
+            "institutionId": 1,
+            "tierId": 1
+          },
+          "unique": true,
+          "partialFilterExpression": {
+            "isCurrent": true
+          }
+        },
+        {
+          "name": "ix_ipg_institution",
+          "key": {
+            "institutionId": 1,
+            "isCurrent": 1
+          }
+        },
+        {
+          "name": "ix_ipg_tier",
+          "key": {
+            "tierId": 1
+          }
+        }
+      ]
+    }
+  ]
+}

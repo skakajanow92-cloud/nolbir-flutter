@@ -1,0 +1,58 @@
+{
+  "enums": {
+    "content_report_reason": {
+      "0": "SPAM",
+      "1": "HARASSMENT",
+      "2": "HATE_SPEECH",
+      "3": "VIOLENCE",
+      "4": "NUDITY",
+      "5": "FALSE_INFORMATION",
+      "6": "COPYRIGHT",
+      "7": "OTHER"
+    },
+    "content_report_status": {
+      "0": "PENDING",
+      "1": "REVIEWED_VALID",
+      "2": "REVIEWED_INVALID",
+      "3": "AUTO_DISMISSED"
+    },
+    "content_report_target_type": {
+      "0": "POST",
+      "1": "COMMENT",
+      "2": "USER",
+      "3": "STORY",
+      "4": "DM_MESSAGE"
+    },
+    "moderation_action_type": {
+      "0": "POST_HIDDEN",
+      "1": "POST_DELETED",
+      "2": "POST_RESTORED",
+      "3": "COMMENT_HIDDEN",
+      "4": "COMMENT_DELETED",
+      "5": "COMMENT_RESTORED",
+      "6": "USER_WARNED",
+      "7": "USER_SUSPENDED",
+      "8": "USER_BANNED",
+      "9": "USER_UNBANNED",
+      "10": "STORY_HIDDEN",
+      "11": "DM_REVIEWED"
+    },
+    "user_ban_type": {
+      "0": "TEMPORARY",
+      "1": "PERMANENT"
+    },
+    "user_ban_status": {
+      "0": "ACTIVE",
+      "1": "EXPIRED",
+      "2": "REVOKED"
+    }
+  },
+  "columns": {
+    "content_reports.reason_code": "content_report_reason",
+    "content_reports.report_status": "content_report_status",
+    "content_reports.target_type": "content_report_target_type",
+    "moderation_actions.action_type": "moderation_action_type",
+    "user_bans.ban_type": "user_ban_type",
+    "user_bans.ban_status": "user_ban_status"
+  }
+}

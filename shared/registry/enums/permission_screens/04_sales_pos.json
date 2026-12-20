@@ -1,0 +1,313 @@
+{
+  "modules": [
+    {
+      "code": 800,
+      "key": "SALES_POS",
+      "name": "Kasa ve Satış",
+      "audience": "INSTITUTION",
+      "required_licenses_any": []
+    },
+    {
+      "code": 900,
+      "key": "LISTINGS_CATALOG",
+      "name": "İlan ve Katalog",
+      "audience": "INSTITUTION",
+      "required_licenses_any": []
+    }
+  ],
+  "permissions": [
+    {
+      "code": 801,
+      "key": "POS_SESSION_OPEN",
+      "name": "Kasa oturumu aç",
+      "module": "SALES_POS",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/pos/open"
+    },
+    {
+      "code": 802,
+      "key": "POS_SESSION_CLOSE",
+      "name": "Kasa oturumu kapat",
+      "module": "SALES_POS",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/pos/close"
+    },
+    {
+      "code": 803,
+      "key": "POS_SALE_CREATE",
+      "name": "Kasadan satış yap",
+      "module": "SALES_POS",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/pos/sale"
+    },
+    {
+      "code": 804,
+      "key": "POS_REFUND_EXECUTE",
+      "name": "Kasadan iade yap",
+      "module": "SALES_POS",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/pos/refund"
+    },
+    {
+      "code": 805,
+      "key": "POS_CASH_MOVEMENT_MANAGE",
+      "name": "Kasa nakit hareketi gir",
+      "module": "SALES_POS",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/pos/cash"
+    },
+    {
+      "code": 806,
+      "key": "POS_SESSIONS_REVIEW",
+      "name": "Tüm kasa oturumlarını incele",
+      "module": "SALES_POS",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/pos/review"
+    },
+    {
+      "code": 807,
+      "key": "CUSTOMER_QR_VERIFY",
+      "name": "Müşteri QR doğrula",
+      "module": "SALES_POS",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/pos/verify-qr"
+    },
+    {
+      "code": 808,
+      "key": "VOUCHER_SELL",
+      "name": "Kupon sat",
+      "module": "SALES_POS",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/pos/voucher-sale"
+    },
+    {
+      "code": 901,
+      "key": "LISTING_VIEW",
+      "name": "İlanları görüntüle",
+      "module": "LISTINGS_CATALOG",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/listings"
+    },
+    {
+      "code": 902,
+      "key": "LISTING_CREATE",
+      "name": "İlan oluştur",
+      "module": "LISTINGS_CATALOG",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/listings/new"
+    },
+    {
+      "code": 903,
+      "key": "LISTING_EDIT",
+      "name": "İlan düzenle",
+      "module": "LISTINGS_CATALOG",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/listings/edit"
+    },
+    {
+      "code": 904,
+      "key": "LISTING_PUBLISH",
+      "name": "İlanı incelemeye gönder",
+      "module": "LISTINGS_CATALOG",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/listings/status"
+    },
+    {
+      "code": 905,
+      "key": "LISTING_DEACTIVATE",
+      "name": "İlanı pasife al",
+      "module": "LISTINGS_CATALOG",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/listings/status"
+    },
+    {
+      "code": 906,
+      "key": "PRICE_MANAGE",
+      "name": "Fiyat yönet",
+      "module": "LISTINGS_CATALOG",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/listings/pricing"
+    },
+    {
+      "code": 907,
+      "key": "LISTING_MEDIA_MANAGE",
+      "name": "İlan görsel ve belgelerini yönet",
+      "module": "LISTINGS_CATALOG",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/listings/media"
+    }
+  ],
+  "screens": [
+    {
+      "code": 801,
+      "route": "/inst/pos/open",
+      "name": "Kasa Aç",
+      "module": "SALES_POS",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "POS_SESSION_OPEN"
+      ]
+    },
+    {
+      "code": 802,
+      "route": "/inst/pos/sale",
+      "name": "Satış Ekranı",
+      "module": "SALES_POS",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "POS_SALE_CREATE"
+      ]
+    },
+    {
+      "code": 803,
+      "route": "/inst/pos/refund",
+      "name": "İade",
+      "module": "SALES_POS",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "POS_REFUND_EXECUTE"
+      ]
+    },
+    {
+      "code": 804,
+      "route": "/inst/pos/cash",
+      "name": "Kasa Nakit Hareketleri",
+      "module": "SALES_POS",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "POS_CASH_MOVEMENT_MANAGE"
+      ]
+    },
+    {
+      "code": 805,
+      "route": "/inst/pos/close",
+      "name": "Kasa Kapat",
+      "module": "SALES_POS",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "POS_SESSION_CLOSE"
+      ]
+    },
+    {
+      "code": 806,
+      "route": "/inst/pos/review",
+      "name": "Kasa Oturumları",
+      "module": "SALES_POS",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "POS_SESSIONS_REVIEW"
+      ]
+    },
+    {
+      "code": 807,
+      "route": "/inst/pos/verify-qr",
+      "name": "QR Doğrula",
+      "module": "SALES_POS",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "CUSTOMER_QR_VERIFY"
+      ]
+    },
+    {
+      "code": 808,
+      "route": "/inst/pos/voucher-sale",
+      "name": "Kupon Satışı",
+      "module": "SALES_POS",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "VOUCHER_SELL"
+      ]
+    },
+    {
+      "code": 901,
+      "route": "/inst/listings",
+      "name": "İlanlar",
+      "module": "LISTINGS_CATALOG",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "LISTING_VIEW"
+      ]
+    },
+    {
+      "code": 902,
+      "route": "/inst/listings/new",
+      "name": "Yeni İlan",
+      "module": "LISTINGS_CATALOG",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "LISTING_CREATE"
+      ]
+    },
+    {
+      "code": 903,
+      "route": "/inst/listings/edit",
+      "name": "İlan Düzenle",
+      "module": "LISTINGS_CATALOG",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "LISTING_EDIT"
+      ]
+    },
+    {
+      "code": 904,
+      "route": "/inst/listings/status",
+      "name": "İlan Durumu",
+      "module": "LISTINGS_CATALOG",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "LISTING_PUBLISH",
+        "LISTING_DEACTIVATE"
+      ]
+    },
+    {
+      "code": 905,
+      "route": "/inst/listings/pricing",
+      "name": "Fiyatlandırma",
+      "module": "LISTINGS_CATALOG",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "PRICE_MANAGE"
+      ]
+    },
+    {
+      "code": 906,
+      "route": "/inst/listings/media",
+      "name": "İlan Medyası",
+      "module": "LISTINGS_CATALOG",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "LISTING_MEDIA_MANAGE"
+      ]
+    }
+  ]
+}

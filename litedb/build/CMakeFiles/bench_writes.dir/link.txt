@@ -1,1 +1,0 @@
-/usr/bin/c++ -O3 -DNDEBUG CMakeFiles/bench_writes.dir/tests/bench_writes.cpp.o -o bench_writes  liblitedb_server.a liblitedb.a /usr/lib/x86_64-linux-gnu/libsqlite3.so 

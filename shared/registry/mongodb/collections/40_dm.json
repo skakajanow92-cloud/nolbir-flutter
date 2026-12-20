@@ -1,0 +1,117 @@
+{
+  "collections": [
+    {
+      "name": "direct_message_threads",
+      "table": "direct_message_threads",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "notes": "Tür bazlı DM. threadType: 0=GENERAL,1=LISTING_NEGOTIATION,2=COLD_DM,3=FRIEND_DM. relatedListingId sadece type=1 için.",
+      "indexes": [
+        {
+          "name": "uq_dmt_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_dmt_user_a",
+          "key": {
+            "userAId": 1,
+            "threadType": 1,
+            "lastMessageAt": -1
+          }
+        },
+        {
+          "name": "ix_dmt_user_b",
+          "key": {
+            "userBId": 1,
+            "threadType": 1,
+            "lastMessageAt": -1
+          }
+        },
+        {
+          "name": "uq_dmt_pair_type",
+          "key": {
+            "userAId": 1,
+            "userBId": 1,
+            "threadType": 1
+          },
+          "unique": true,
+          "partialFilterExpression": {
+            "threadType": {
+              "$ne": 1
+            }
+          }
+        },
+        {
+          "name": "uq_dmt_pair_listing",
+          "key": {
+            "userAId": 1,
+            "userBId": 1,
+            "relatedListingId": 1
+          },
+          "unique": true,
+          "partialFilterExpression": {
+            "threadType": 1,
+            "relatedListingId": {
+              "$type": "string"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "direct_messages",
+      "table": "direct_messages",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "notes": "expiresAt TTL (30 gün); mesaj metni görünür (DM içeriği).",
+      "indexes": [
+        {
+          "name": "uq_dm_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_dm_thread_time",
+          "key": {
+            "threadId": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_dm_sender",
+          "key": {
+            "senderUserId": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_dm_media",
+          "key": {
+            "mediaAssetId": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_dm_expiry",
+          "key": {
+            "expiresAt": 1
+          },
+          "partialFilterExpression": {
+            "expiresAt": {
+              "$type": "date"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

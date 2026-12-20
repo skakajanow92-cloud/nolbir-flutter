@@ -3,7 +3,8 @@
   "vhost": "/",
   "retry": {
     "ttlMs": 30000,
-    "maxAttempts": 5
+    "maxAttempts": 5,
+    "exhaustedAction": "attempt_count maxAttempts'e ulaşınca tüketici mesajı varsayılan exchange üzerinden doğrudan sync.<t>.dlq (iş kuyruklarında work.<w>.dlq) kuyruğuna yayınlar; sync_outbox.sync_outbox_status hata durumuna çekilir, last_error ve attempt_count güncellenir."
   },
   "exchanges": [
     {
@@ -64,24 +65,81 @@
     "operation",
     "occurredAt"
   ],
+  "messageBody": "sync_outbox.payload (JSON). Header eşlemesi: outboxId=id, aggregateType=aggregate_type, aggregateId=aggregate_id, operation=operation, occurredAt=created_at.",
+  "perWorkTarget": {
+    "queue": {
+      "name": "work.<w>",
+      "durable": true,
+      "args": {
+        "x-dead-letter-exchange": "nolbir.retry",
+        "x-dead-letter-routing-key": "work.<w>.retry"
+      },
+      "binding": {
+        "exchange": "nolbir.sync",
+        "routingKey": "<workTargets.binding>"
+      }
+    },
+    "retryQueue": {
+      "name": "work.<w>.retry",
+      "durable": true,
+      "args": {
+        "x-message-ttl": 30000,
+        "x-dead-letter-exchange": "",
+        "x-dead-letter-routing-key": "work.<w>"
+      },
+      "binding": {
+        "exchange": "nolbir.retry",
+        "routingKey": "work.<w>.retry"
+      }
+    },
+    "dlq": {
+      "name": "work.<w>.dlq",
+      "durable": true,
+      "args": {},
+      "note": "Elle incelenir, tüketici yok."
+    }
+  },
   "workTargets": [
     {
       "name": "media_scan",
       "queue": "work.media_scan",
-      "binding": "media_scan.media_assets.insert"
+      "binding": "media_scan.media_assets.insert",
+      "notes": "ClamAV tarama (Python worker). scan_result Postgres'e yazılır; temiz değilse promote edilmez, karantinada kalır."
     },
     {
       "name": "media_transcode",
       "queue": "work.media_transcode",
-      "binding": "media_transcode.media_assets.insert"
+      "bindings": [
+        "media_transcode.media_assets.insert",
+        "media_transcode.media_assets.update"
+      ],
+      "notes": "INSERT: yeni dosya HLS'e çevrilir. UPDATE: media_status 0→1 geçişinde de kuyruğa girer (transcoding_status PENDING→PROCESSING→DONE). Video değilse worker hemen 'not required' yazar."
+    },
+    {
+      "name": "media_promote",
+      "queue": "work.media_promote",
+      "bindings": [
+        "media_promote.media_assets.update"
+      ],
+      "notes": "media_scan temiz çıktıktan sonra (scan_result=1 → media_status 0→1) dosya karantinadan public/private'a taşınır. media_assets UPDATE binding'i üzerinden tetiklenir; ayrıca media_scan worker'ı da doğrudan work.media_promote kuyruğuna mesaj atabilir."
     },
     {
       "name": "ai_analysis",
       "queue": "work.ai_analysis",
       "bindings": [
         "ai_analysis.approvals.insert",
-        "ai_analysis.complaints.insert"
-      ]
+        "ai_analysis.complaints.insert",
+        "ai_analysis.user_profile_photo_verifications.insert"
+      ],
+      "notes": "user_profile_photo_verifications.insert: yüz karşılaştırma (kimlik belgesi ↔ profil fotoğrafı). Sonuç Postgres'e yazılır (verification_status, ai_match_score)."
+    },
+    {
+      "name": "voucher_pdf",
+      "queue": "work.voucher_pdf",
+      "bindings": [
+        "voucher_pdf.vouchers.insert"
+      ],
+      "notes": "Kupon partisi onaylanınca PDF üretir, MinIO'ya yükler. finance_routes.js tarafından doğrudan publishRaw ile tetiklenir."
     }
   ]
 }

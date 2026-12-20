@@ -1,0 +1,84 @@
+{
+  "collections": [
+    {
+      "name": "education_program_details",
+      "table": "education_program_details",
+      "key": {
+        "listing_id": "listingId"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_epd_listingId",
+          "key": {
+            "listingId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_epd_type",
+          "key": {
+            "programType": 1
+          }
+        },
+        {
+          "name": "ix_epd_instructor",
+          "key": {
+            "instructorUserId": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_epd_institution",
+          "key": {
+            "institutionId": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "education_enrollments",
+      "table": "education_enrollments",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_ee_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_ee_order_item",
+          "key": {
+            "orderItemId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_enrollment_active",
+          "key": {
+            "listingId": 1,
+            "userId": 1
+          },
+          "unique": true,
+          "partialFilterExpression": {
+            "enrollmentStatus": {
+              "$lt": 3
+            }
+          }
+        },
+        {
+          "name": "ix_ee_user",
+          "key": {
+            "userId": 1,
+            "enrollmentStatus": 1
+          }
+        }
+      ]
+    }
+  ]
+}

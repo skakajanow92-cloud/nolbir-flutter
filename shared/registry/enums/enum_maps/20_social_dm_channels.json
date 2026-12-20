@@ -1,0 +1,102 @@
+{
+  "enums": {
+    "social_post_type": {
+      "0": "REEL",
+      "1": "PHOTO_POST"
+    },
+    "social_post_visibility": {
+      "0": "PUBLIC",
+      "1": "FOLLOWERS_ONLY",
+      "2": "PRIVATE"
+    },
+    "social_post_status": {
+      "0": "DRAFT",
+      "1": "PUBLISHED",
+      "2": "HIDDEN_BY_MODERATOR",
+      "3": "DELETED_BY_USER",
+      "4": "DELETED_BY_MODERATOR"
+    },
+    "story_status": {
+      "0": "PUBLISHED",
+      "1": "EXPIRED",
+      "2": "DELETED_BY_USER"
+    },
+    "dm_message_type": {
+      "0": "TEXT",
+      "1": "FILE",
+      "2": "IMAGE",
+      "3": "VIDEO",
+      "4": "AUDIO"
+    },
+    "dm_thread_status": {
+      "0": "ACTIVE",
+      "1": "ARCHIVED",
+      "2": "BLOCKED"
+    },
+    "dm_thread_type": {
+      "0": "GENERAL",
+      "1": "LISTING_NEGOTIATION",
+      "2": "COLD_DM",
+      "3": "FRIEND_DM"
+    },
+    "profile_photo_verification_status": {
+      "0": "PENDING",
+      "1": "MATCHED",
+      "2": "REJECTED",
+      "3": "MANUAL_REVIEW"
+    },
+    "gallery_slot_status": {
+      "0": "ACTIVE",
+      "1": "HIDDEN",
+      "2": "DELETED"
+    },
+    "follow_status": {
+      "0": "ACTIVE",
+      "1": "BLOCKED",
+      "2": "MUTED"
+    },
+    "swipe_action": {
+      "0": "LIKE",
+      "1": "PASS"
+    },
+    "friendship_status": {
+      "0": "ACTIVE",
+      "1": "BLOCKED",
+      "2": "ENDED"
+    },
+    "comment_status": {
+      "0": "ACTIVE",
+      "1": "DELETED_BY_USER",
+      "2": "HIDDEN_BY_MODERATOR"
+    },
+    "channel_video_status": {
+      "0": "DRAFT",
+      "1": "PUBLISHED",
+      "2": "HIDDEN_BY_MODERATOR",
+      "3": "DELETED_BY_OWNER",
+      "4": "DELETED_BY_MODERATOR"
+    },
+    "playlist_visibility": {
+      "0": "PUBLIC",
+      "1": "UNLISTED",
+      "2": "PRIVATE"
+    }
+  },
+  "columns": {
+    "social_posts.post_type": "social_post_type",
+    "social_posts.visibility": "social_post_visibility",
+    "social_posts.post_status": "social_post_status",
+    "social_stories.story_status": "story_status",
+    "direct_message_threads.thread_status": "dm_thread_status",
+    "direct_messages.message_type": "dm_message_type",
+    "direct_message_threads.thread_type": "dm_thread_type",
+    "user_profile_photo_verifications.verification_status": "profile_photo_verification_status",
+    "user_gallery_photos.slot_status": "gallery_slot_status",
+    "user_follows.follow_status": "follow_status",
+    "friendship_swipes.action": "swipe_action",
+    "friendships.status": "friendship_status",
+    "social_post_comments.comment_status": "comment_status",
+    "channel_videos.video_status": "channel_video_status",
+    "channel_playlists.playlist_visibility": "playlist_visibility"
+  }
+}

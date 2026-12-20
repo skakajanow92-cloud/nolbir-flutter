@@ -1,0 +1,252 @@
+{
+  "collections": [
+    {
+      "name": "wallets",
+      "table": "wallets",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [
+        "balance"
+      ],
+      "indexes": [
+        {
+          "name": "uq_wallets_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_wallets_number",
+          "key": {
+            "walletNumber": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_wallets_user",
+          "key": {
+            "userId": 1,
+            "currency": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_wallets_institution",
+          "key": {
+            "institutionId": 1,
+            "currency": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_wallets_type_status",
+          "key": {
+            "walletType": 1,
+            "walletStatus": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "transactions",
+      "table": "transactions",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "notes": "Postgres PK (id, created_at) bileşik; outbox aggregate_id yalnızca id'dir (UUID, tekil).",
+      "indexes": [
+        {
+          "name": "uq_tx_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_tx_traceId",
+          "key": {
+            "traceId": 1
+          }
+        },
+        {
+          "name": "ix_tx_sender",
+          "key": {
+            "senderWalletId": 1,
+            "createdAt": -1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_tx_receiver",
+          "key": {
+            "receiverWalletId": 1,
+            "createdAt": -1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_tx_user",
+          "key": {
+            "initiatedByUserId": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_tx_type_status",
+          "key": {
+            "txType": 1,
+            "transactionStatus": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "escrow_records",
+      "table": "escrow_records",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "notes": "Postgres PK (id, created_at) bileşik; outbox aggregate_id yalnızca id'dir (UUID).",
+      "indexes": [
+        {
+          "name": "uq_escrow_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_escrow_payer",
+          "key": {
+            "payerWalletId": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_escrow_payee",
+          "key": {
+            "payeeWalletId": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_escrow_tx",
+          "key": {
+            "transactionId": 1
+          }
+        },
+        {
+          "name": "ix_escrow_status_expiry",
+          "key": {
+            "escrowStatus": 1,
+            "expiresAt": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "system_commissions",
+      "table": "system_commissions",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [
+        "updated_by_user_id"
+      ],
+      "indexes": [
+        {
+          "name": "uq_sc_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_sc_scope",
+          "key": {
+            "currency": 1,
+            "userType": 1,
+            "txType": 1
+          },
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "commission_rules",
+      "table": "commission_rules",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_cr_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_cr_lookup",
+          "key": {
+            "categoryCode": 1,
+            "actorType": 1,
+            "isActive": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "transaction_commissions",
+      "table": "transaction_commissions",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_tc_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_tc_tx",
+          "key": {
+            "transactionId": 1
+          }
+        },
+        {
+          "name": "ix_tc_user",
+          "key": {
+            "chargedUserId": 1,
+            "createdAt": -1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_tc_institution",
+          "key": {
+            "chargedInstitutionId": 1,
+            "createdAt": -1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_tc_wallet",
+          "key": {
+            "systemWalletId": 1,
+            "createdAt": -1
+          },
+          "sparse": true
+        }
+      ]
+    }
+  ]
+}

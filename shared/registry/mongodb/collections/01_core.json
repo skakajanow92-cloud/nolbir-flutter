@@ -1,0 +1,218 @@
+{
+  "collections": [
+    {
+      "name": "user_profiles",
+      "table": "users",
+      "key": {
+        "id": "userId"
+      },
+      "exclude": [
+        "password_hash",
+        "digital_pin",
+        "provisioning_status",
+        "provisioning_error",
+        "birth_date"
+      ],
+      "extra": {
+        "profile": "object"
+      },
+      "indexes": [
+        {
+          "name": "uq_user_profiles_userId",
+          "key": {
+            "userId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_user_profiles_email",
+          "key": {
+            "email": 1
+          },
+          "unique": true,
+          "collation": {
+            "locale": "en",
+            "strength": 2
+          }
+        },
+        {
+          "name": "ix_user_profiles_userName",
+          "key": {
+            "userName": 1
+          },
+          "sparse": true,
+          "collation": {
+            "locale": "en",
+            "strength": 2
+          }
+        }
+      ]
+    },
+    {
+      "name": "supported_currencies",
+      "table": "supported_currencies",
+      "key": {
+        "currency_code": "currencyCode"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_supported_currencies_code",
+          "key": {
+            "currencyCode": 1
+          },
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "workers",
+      "table": "workers",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_workers_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_workers_userId",
+          "key": {
+            "userId": 1
+          },
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "media_assets",
+      "table": "media_assets",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "notes": "TTL ve kategori-purpose ayrımı için expiresAt/purpose/deletedAt/purgeAfter senkronize edilir; MinIO objectKey görünür ve güvenlidir.",
+      "indexes": [
+        {
+          "name": "uq_media_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_media_owner",
+          "key": {
+            "ownerUserId": 1,
+            "category": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_media_entity",
+          "key": {
+            "entityType": 1,
+            "entityId": 1
+          }
+        },
+        {
+          "name": "ix_media_status",
+          "key": {
+            "mediaStatus": 1,
+            "category": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_media_purpose",
+          "key": {
+            "category": 1,
+            "purpose": 1,
+            "mediaStatus": 1
+          }
+        },
+        {
+          "name": "ix_media_expiry",
+          "key": {
+            "expiresAt": 1
+          },
+          "partialFilterExpression": {
+            "mediaStatus": {
+              "$in": [
+                0,
+                1
+              ]
+            },
+            "expiresAt": {
+              "$type": "date"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "system_feature_flags",
+      "table": "system_feature_flags",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [
+        "updated_by_user_id"
+      ],
+      "indexes": [
+        {
+          "name": "uq_sff_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_sff_key",
+          "key": {
+            "featureKey": 1
+          },
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "category_country_rules",
+      "table": "category_country_rules",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_ccr_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_ccr_rule",
+          "key": {
+            "categoryCode": 1,
+            "countryCode": 1,
+            "effectiveFrom": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_ccr_lookup",
+          "key": {
+            "categoryCode": 1,
+            "countryCode": 1
+          }
+        }
+      ]
+    }
+  ]
+}

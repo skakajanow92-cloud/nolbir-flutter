@@ -1,0 +1,68 @@
+{
+  "enums": {
+    "insurance_subject_type": {
+      "0": "PERSON",
+      "1": "ASSET",
+      "2": "ORDER_ITEM",
+      "3": "INSTITUTION"
+    },
+    "insurance_policy_status": {
+      "0": "PENDING_FIRST_PREMIUM",
+      "1": "ACTIVE",
+      "2": "PAST_DUE",
+      "3": "CANCELLED",
+      "4": "EXPIRED"
+    },
+    "beneficiary_relationship": {
+      "0": "SPOUSE",
+      "1": "CHILD",
+      "2": "PARENT",
+      "3": "OTHER"
+    },
+    "premium_payment_status": {
+      "0": "PENDING",
+      "1": "PAID",
+      "2": "OVERDUE",
+      "3": "CANCELLED"
+    },
+    "claim_status": {
+      "0": "REPORTED",
+      "1": "UNDER_REVIEW",
+      "2": "APPROVED",
+      "3": "PARTIALLY_APPROVED",
+      "4": "REJECTED",
+      "5": "PAID",
+      "6": "APPEALED"
+    },
+    "claim_evidence_type": {
+      "0": "PHOTO",
+      "1": "INCIDENT_REPORT",
+      "2": "MEDICAL_REPORT",
+      "3": "INVOICE",
+      "4": "APPRAISAL"
+    },
+    "claim_adjudication_decision": {
+      "0": "UNDER_REVIEW",
+      "1": "APPROVED",
+      "2": "PARTIALLY_APPROVED",
+      "3": "REJECTED",
+      "4": "ADDITIONAL_DOCUMENTS_REQUESTED"
+    },
+    "claim_payout_status": {
+      "0": "PENDING_APPROVAL",
+      "1": "PAID",
+      "2": "CANCELLED"
+    }
+  },
+  "columns": {
+    "insurance_product_details.insured_subject_type": "insurance_subject_type",
+    "insurance_policies.insured_subject_type": "insurance_subject_type",
+    "insurance_policies.insurance_policy_status": "insurance_policy_status",
+    "insurance_policy_beneficiaries.relationship_type": "beneficiary_relationship",
+    "insurance_premium_payments.insurance_premium_payment_status": "premium_payment_status",
+    "insurance_claims.insurance_claim_status": "claim_status",
+    "insurance_claim_evidence.evidence_type": "claim_evidence_type",
+    "insurance_claim_adjudications.decision": "claim_adjudication_decision",
+    "insurance_claim_payouts.insurance_claim_payout_status": "claim_payout_status"
+  }
+}

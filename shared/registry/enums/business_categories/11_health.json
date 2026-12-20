@@ -1,0 +1,244 @@
+{
+  "groups": [
+    {
+      "code": 2600,
+      "key": "HEALTHCARE_SERVICES",
+      "name": "Sağlık Hizmetleri",
+      "kind": "BOOKING",
+      "licenses": [
+        "HOSPITAL",
+        "HEALTH_CENTER_CLINIC",
+        "DENTAL_CARE",
+        "DIAGNOSTIC_LAB"
+      ]
+    },
+    {
+      "code": 2700,
+      "key": "PHARMACY_MEDICAL_SUPPLIES",
+      "name": "Eczane ve Tıbbi Ürünler",
+      "kind": "PHYSICAL_GOODS",
+      "licenses": [
+        "PHARMACY",
+        "MEDICAL_DEVICES"
+      ]
+    },
+    {
+      "code": 2800,
+      "key": "VETERINARY_PET",
+      "name": "Veterinerlik ve Evcil Hayvan",
+      "kind": "SERVICE",
+      "licenses": [
+        "VETERINARY",
+        "GENERAL_RETAIL"
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "code": 2601,
+      "key": "INPATIENT_HOSPITAL",
+      "name": "Yatarak Tedavi",
+      "group": "HEALTHCARE_SERVICES"
+    },
+    {
+      "code": 2602,
+      "key": "OUTPATIENT_CONSULTATION",
+      "name": "Poliklinik Muayene",
+      "group": "HEALTHCARE_SERVICES"
+    },
+    {
+      "code": 2603,
+      "key": "EMERGENCY_AMBULANCE",
+      "name": "Acil ve Ambulans",
+      "group": "HEALTHCARE_SERVICES"
+    },
+    {
+      "code": 2604,
+      "key": "SURGERY_PROCEDURE",
+      "name": "Cerrahi ve Girişim",
+      "group": "HEALTHCARE_SERVICES"
+    },
+    {
+      "code": 2605,
+      "key": "DENTAL_TREATMENT",
+      "name": "Diş Tedavisi",
+      "group": "HEALTHCARE_SERVICES"
+    },
+    {
+      "code": 2606,
+      "key": "LAB_TESTS",
+      "name": "Laboratuvar Tetkik",
+      "group": "HEALTHCARE_SERVICES"
+    },
+    {
+      "code": 2607,
+      "key": "RADIOLOGY_IMAGING",
+      "name": "Radyoloji ve Görüntüleme",
+      "group": "HEALTHCARE_SERVICES"
+    },
+    {
+      "code": 2608,
+      "key": "PHYSIOTHERAPY_REHAB",
+      "name": "Fizik Tedavi ve Rehabilitasyon",
+      "group": "HEALTHCARE_SERVICES"
+    },
+    {
+      "code": 2609,
+      "key": "MENTAL_HEALTH_COUNSELING",
+      "name": "Ruh Sağlığı ve Danışmanlık",
+      "group": "HEALTHCARE_SERVICES"
+    },
+    {
+      "code": 2610,
+      "key": "HOME_HEALTHCARE",
+      "name": "Evde Sağlık",
+      "group": "HEALTHCARE_SERVICES"
+    },
+    {
+      "code": 2611,
+      "key": "TELEMEDICINE",
+      "name": "Uzaktan Sağlık",
+      "group": "HEALTHCARE_SERVICES"
+    },
+    {
+      "code": 2612,
+      "key": "VACCINATION_PREVENTIVE",
+      "name": "Aşı ve Koruyucu Sağlık",
+      "group": "HEALTHCARE_SERVICES"
+    },
+    {
+      "code": 2613,
+      "key": "ELDERLY_CARE_NURSING",
+      "name": "Yaşlı Bakımı ve Hemşirelik",
+      "group": "HEALTHCARE_SERVICES"
+    },
+    {
+      "code": 2614,
+      "key": "OPTICAL_EYE_CARE",
+      "name": "Göz Sağlığı",
+      "group": "HEALTHCARE_SERVICES"
+    },
+    {
+      "code": 2615,
+      "key": "ALTERNATIVE_MEDICINE",
+      "name": "Tamamlayıcı ve Alternatif Tıp",
+      "group": "HEALTHCARE_SERVICES"
+    },
+    {
+      "code": 2699,
+      "key": "HEALTHCARE_SERVICES_OTHER",
+      "name": "Diğer – Sağlık Hizmetleri",
+      "group": "HEALTHCARE_SERVICES"
+    },
+    {
+      "code": 2701,
+      "key": "PRESCRIPTION_MEDICINE",
+      "name": "Reçeteli İlaç",
+      "group": "PHARMACY_MEDICAL_SUPPLIES",
+      "restricted": true
+    },
+    {
+      "code": 2702,
+      "key": "OTC_MEDICINE",
+      "name": "Reçetesiz İlaç",
+      "group": "PHARMACY_MEDICAL_SUPPLIES"
+    },
+    {
+      "code": 2703,
+      "key": "SUPPLEMENTS_VITAMINS",
+      "name": "Vitamin ve Takviye",
+      "group": "PHARMACY_MEDICAL_SUPPLIES"
+    },
+    {
+      "code": 2704,
+      "key": "HOME_MEDICAL_DEVICES",
+      "name": "Evde Kullanım Tıbbi Cihaz",
+      "group": "PHARMACY_MEDICAL_SUPPLIES"
+    },
+    {
+      "code": 2705,
+      "key": "MEDICAL_CONSUMABLES",
+      "name": "Tıbbi Sarf Malzeme",
+      "group": "PHARMACY_MEDICAL_SUPPLIES"
+    },
+    {
+      "code": 2706,
+      "key": "ORTHOPEDIC_PROSTHETICS",
+      "name": "Ortopedi ve Protez",
+      "group": "PHARMACY_MEDICAL_SUPPLIES"
+    },
+    {
+      "code": 2707,
+      "key": "DERMOCOSMETICS",
+      "name": "Dermokozmetik",
+      "group": "PHARMACY_MEDICAL_SUPPLIES"
+    },
+    {
+      "code": 2708,
+      "key": "HEALTH_MONITORING_DEVICES",
+      "name": "Sağlık İzleme Cihazları",
+      "group": "PHARMACY_MEDICAL_SUPPLIES"
+    },
+    {
+      "code": 2709,
+      "key": "HOSPITAL_EQUIPMENT_B2B",
+      "name": "Hastane Ekipmanı (B2B)",
+      "group": "PHARMACY_MEDICAL_SUPPLIES"
+    },
+    {
+      "code": 2799,
+      "key": "PHARMACY_MEDICAL_SUPPLIES_OTHER",
+      "name": "Diğer – Eczane ve Tıbbi Ürünler",
+      "group": "PHARMACY_MEDICAL_SUPPLIES"
+    },
+    {
+      "code": 2801,
+      "key": "VET_CLINIC_SERVICE",
+      "name": "Veteriner Klinik Hizmeti",
+      "group": "VETERINARY_PET"
+    },
+    {
+      "code": 2802,
+      "key": "PET_MEDICINE",
+      "name": "Evcil Hayvan İlacı",
+      "group": "VETERINARY_PET"
+    },
+    {
+      "code": 2803,
+      "key": "PET_FOOD",
+      "name": "Evcil Hayvan Maması",
+      "group": "VETERINARY_PET"
+    },
+    {
+      "code": 2804,
+      "key": "PET_ACCESSORIES",
+      "name": "Evcil Hayvan Aksesuarı",
+      "group": "VETERINARY_PET"
+    },
+    {
+      "code": 2805,
+      "key": "PET_GROOMING_BOARDING",
+      "name": "Bakım ve Pansiyon",
+      "group": "VETERINARY_PET"
+    },
+    {
+      "code": 2806,
+      "key": "PET_ADOPTION_BREEDING",
+      "name": "Evcil Hayvan Satış ve Sahiplendirme",
+      "group": "VETERINARY_PET",
+      "restricted": true
+    },
+    {
+      "code": 2807,
+      "key": "LIVESTOCK_VET",
+      "name": "Çiftlik Hayvanı Veterinerliği",
+      "group": "VETERINARY_PET"
+    },
+    {
+      "code": 2899,
+      "key": "VETERINARY_PET_OTHER",
+      "name": "Diğer – Veterinerlik ve Evcil Hayvan",
+      "group": "VETERINARY_PET"
+    }
+  ]
+}

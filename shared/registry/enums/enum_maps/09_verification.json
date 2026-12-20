@@ -1,0 +1,76 @@
+{
+  "enums": {
+    "document_type": {
+      "0": "PASSPORT",
+      "1": "NATIONAL_ID",
+      "2": "RESIDENCE_PERMIT",
+      "3": "CITIZENSHIP_CERTIFICATE"
+    },
+    "verification_level": {
+      "0": "A1_EMAIL",
+      "1": "A2_PHONE",
+      "2": "B1_LOCAL_DOCUMENT",
+      "3": "B2_GLOBAL_DOCUMENT",
+      "4": "C1_ADVANCED"
+    },
+    "verification_level_status": {
+      "0": "VALID",
+      "1": "EXPIRED",
+      "2": "REVOKED"
+    },
+    "verification_method": {
+      "0": "IN_PERSON",
+      "1": "LIVE_CALL"
+    },
+    "identity_session_status": {
+      "0": "SCHEDULED",
+      "1": "COMPLETED",
+      "2": "CANCELLED",
+      "3": "NO_SHOW"
+    },
+    "verification_operation": {
+      "0": "WALLET_OPENING",
+      "1": "TRANSFER",
+      "2": "WITHDRAWAL",
+      "3": "CURRENCY_CONVERSION",
+      "4": "INSTITUTION_FORMATION",
+      "5": "BRANCH_OPENING",
+      "6": "PARTNER_ADMISSION",
+      "7": "EMPLOYMENT",
+      "8": "BANK_ACCOUNT_LINKING",
+      "9": "LISTING_PUBLISH",
+      "10": "STORY_UPLOAD",
+      "11": "FILE_UPLOAD",
+      "12": "RATING_WITH_MEDIA",
+      "13": "MARKETPLACE_PURCHASE",
+      "14": "BOOKING_RESERVATION",
+      "15": "TICKET_PURCHASE_DOMESTIC",
+      "16": "TICKET_PURCHASE_INTERNATIONAL",
+      "17": "VISA_APPLICATION",
+      "18": "INSURANCE_PURCHASE",
+      "19": "BETTING_PARTICIPATION",
+      "20": "CONTENT_ACCESS",
+      "21": "HIGH_VALUE_TRANSFER"
+    },
+    "verification_channel": {
+      "0": "EMAIL",
+      "1": "SMS",
+      "2": "IN_PERSON",
+      "3": "LIVE_CALL"
+    }
+  },
+  "columns": {
+    "user_country_documents.document_type": "document_type",
+    "identity_verification_sessions.target_verification_tier": "verification_level",
+    "user_verification_levels.verification_level": "verification_level",
+    "verification_requirements.required_level": "verification_level",
+    "category_country_rules.min_seller_verification_level": "verification_level",
+    "category_country_rules.min_buyer_verification_level": "verification_level",
+    "user_verification_levels.level_status": "verification_level_status",
+    "identity_verification_sessions.verification_method": "verification_method",
+    "identity_verification_sessions.session_status": "identity_session_status",
+    "verification_requirements.operation_type": "verification_operation",
+    "email_verifications.channel": "verification_channel",
+    "phone_verifications.channel": "verification_channel"
+  }
+}

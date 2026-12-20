@@ -1,0 +1,95 @@
+{
+  "enums": {
+    "listing_status": {
+      "0": "PENDING_REVIEW",
+      "1": "PUBLISHED",
+      "2": "REJECTED",
+      "3": "PAUSED",
+      "4": "SOLD_OUT",
+      "5": "ARCHIVED"
+    },
+    "item_condition": {
+      "0": "NEW",
+      "1": "SECOND_HAND",
+      "2": "REFURBISHED"
+    },
+    "private_seller_status": {
+      "0": "ACTIVE",
+      "1": "LIMITED",
+      "2": "SUSPENDED",
+      "3": "REDIRECTED_TO_BUSINESS"
+    },
+    "listing_media_role": {
+      "0": "GALLERY",
+      "1": "COVER",
+      "2": "DOCUMENT"
+    },
+    "property_type": {
+      "0": "APARTMENT",
+      "1": "VILLA",
+      "2": "LAND",
+      "3": "COMMERCIAL"
+    },
+    "real_estate_listing_kind": {
+      "0": "FOR_SALE",
+      "1": "FOR_RENT"
+    },
+    "title_deed_status": {
+      "0": "CLEAN",
+      "1": "MORTGAGED",
+      "2": "DISPUTED"
+    },
+    "financial_instrument_type": {
+      "0": "DEPOSIT",
+      "1": "FUND",
+      "2": "BOND",
+      "3": "CREDIT_PRODUCT"
+    },
+    "betting_market_type": {
+      "0": "MATCH_RESULT",
+      "1": "OVER_UNDER",
+      "2": "HANDICAP",
+      "3": "OUTRIGHT_WINNER"
+    },
+    "content_type": {
+      "0": "VIDEO",
+      "1": "AUDIO",
+      "2": "EBOOK",
+      "3": "IMAGE",
+      "4": "OTHER"
+    },
+    "content_usage_license": {
+      "0": "VIEW_ONLY",
+      "1": "DOWNLOAD",
+      "2": "COMMERCIAL_USE"
+    },
+    "content_rights_scope": {
+      "0": "GLOBAL",
+      "1": "LISTED_COUNTRIES_ONLY",
+      "2": "EXCLUDING_LISTED_COUNTRIES"
+    },
+     "second_hand_listing_status": {
+      "0": "DRAFT",
+      "1": "PUBLISHED",
+      "2": "SOLD",
+      "3": "REMOVED_BY_USER",
+      "4": "REMOVED_BY_MODERATOR",
+      "5": "EXPIRED"
+    }
+  },
+  "columns": {
+    "listings.listing_status": "listing_status",
+    "listings.item_condition": "item_condition",
+    "private_seller_profiles.seller_status": "private_seller_status",
+    "listing_media.media_role": "listing_media_role",
+    "real_estate_listing_details.property_type": "property_type",
+    "real_estate_listing_details.listing_kind": "real_estate_listing_kind",
+    "real_estate_listing_details.title_deed_status": "title_deed_status",
+    "financial_instrument_details.instrument_type": "financial_instrument_type",
+    "betting_market_details.market_type": "betting_market_type",
+    "content_listing_details.content_type": "content_type",
+    "content_listing_details.usage_license_type": "content_usage_license",
+    "content_listing_details.rights_scope": "content_rights_scope",
+    "second_hand_listings.listing_status": "second_hand_listing_status"
+  }
+}

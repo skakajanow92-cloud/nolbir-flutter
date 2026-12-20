@@ -1,0 +1,330 @@
+{
+    "groups": [
+        {
+            "code": 100,
+            "key": "BANKING_CREDIT",
+            "name": "Bankacılık ve Kredi",
+            "kind": "FINANCIAL",
+            "licenses": [
+                "BANKING",
+                "LENDING_LEASING"
+            ]
+        },
+        {
+            "code": 200,
+            "key": "PAYMENTS_FX",
+            "name": "Ödeme ve Döviz",
+            "kind": "FINANCIAL",
+            "licenses": [
+                "PAYMENT_SERVICES",
+                "CURRENCY_EXCHANGE_OFFICE",
+                "CASH_AGENT",
+                "BANKING"
+            ]
+        },
+        {
+            "code": 300,
+            "key": "INVESTMENT_WEALTH",
+            "name": "Yatırım ve Varlık Yönetimi",
+            "kind": "FINANCIAL",
+            "licenses": [
+                "INVESTMENT_PORTFOLIO_MANAGEMENT",
+                "BANKING"
+            ]
+        },
+        {
+            "code": 400,
+            "key": "INSURANCE",
+            "name": "Sigorta",
+            "kind": "FINANCIAL",
+            "licenses": [
+                "INSURANCE_PROVIDER",
+                "INSURANCE_AGENCY"
+            ]
+        }
+    ],
+    "categories": [
+        {
+            "code": 101,
+            "key": "DEMAND_DEPOSIT",
+            "name": "Vadesiz Mevduat",
+            "group": "BANKING_CREDIT"
+        },
+        {
+            "code": 102,
+            "key": "TERM_DEPOSIT",
+            "name": "Vadeli Mevduat",
+            "group": "BANKING_CREDIT"
+        },
+        {
+            "code": 103,
+            "key": "SAVINGS_ACCOUNT",
+            "name": "Tasarruf Hesabı",
+            "group": "BANKING_CREDIT"
+        },
+        {
+            "code": 104,
+            "key": "CONSUMER_LOAN",
+            "name": "İhtiyaç Kredisi",
+            "group": "BANKING_CREDIT"
+        },
+        {
+            "code": 105,
+            "key": "MORTGAGE_LOAN",
+            "name": "Konut Kredisi",
+            "group": "BANKING_CREDIT"
+        },
+        {
+            "code": 106,
+            "key": "VEHICLE_LOAN",
+            "name": "Taşıt Kredisi",
+            "group": "BANKING_CREDIT"
+        },
+        {
+            "code": 107,
+            "key": "BUSINESS_LOAN",
+            "name": "Ticari Kredi",
+            "group": "BANKING_CREDIT"
+        },
+        {
+            "code": 108,
+            "key": "MICROCREDIT",
+            "name": "Mikro Kredi",
+            "group": "BANKING_CREDIT"
+        },
+        {
+            "code": 109,
+            "key": "CREDIT_CARD",
+            "name": "Kredi Kartı",
+            "group": "BANKING_CREDIT"
+        },
+        {
+            "code": 110,
+            "key": "FINANCE_LEASING",
+            "name": "Finansal Kiralama",
+            "group": "BANKING_CREDIT"
+        },
+        {
+            "code": 111,
+            "key": "FACTORING",
+            "name": "Faktoring",
+            "group": "BANKING_CREDIT"
+        },
+        {
+            "code": 112,
+            "key": "GUARANTEE_LETTER_OF_CREDIT",
+            "name": "Teminat Mektubu ve Akreditif",
+            "group": "BANKING_CREDIT"
+        },
+        {
+            "code": 113,
+            "key": "SAFE_DEPOSIT_BOX",
+            "name": "Kiralık Kasa",
+            "group": "BANKING_CREDIT"
+        },
+        {
+            "code": 199,
+            "key": "BANKING_CREDIT_OTHER",
+            "name": "Diğer – Bankacılık ve Kredi",
+            "group": "BANKING_CREDIT"
+        },
+        {
+            "code": 201,
+            "key": "E_MONEY_WALLET",
+            "name": "Elektronik Para ve Cüzdan",
+            "group": "PAYMENTS_FX"
+        },
+        {
+            "code": 202,
+            "key": "MONEY_TRANSFER_DOMESTIC",
+            "name": "Yurt İçi Para Transferi",
+            "group": "PAYMENTS_FX"
+        },
+        {
+            "code": 203,
+            "key": "MONEY_TRANSFER_INTERNATIONAL",
+            "name": "Uluslararası Para Transferi",
+            "group": "PAYMENTS_FX"
+        },
+        {
+            "code": 204,
+            "key": "BILL_PAYMENT",
+            "name": "Fatura ve Aidat Ödeme",
+            "group": "PAYMENTS_FX"
+        },
+        {
+            "code": 205,
+            "key": "MERCHANT_ACQUIRING",
+            "name": "Üye İşyeri Ödeme Alma",
+            "group": "PAYMENTS_FX"
+        },
+        {
+            "code": 206,
+            "key": "CASH_WITHDRAWAL_AGENT",
+            "name": "Nakit Çıkış (Ajan)",
+            "group": "PAYMENTS_FX"
+        },
+        {
+            "code": 207,
+            "key": "CASH_DEPOSIT_AGENT",
+            "name": "Nakit Giriş (Ajan)",
+            "group": "PAYMENTS_FX"
+        },
+        {
+            "code": 208,
+            "key": "CURRENCY_EXCHANGE",
+            "name": "Döviz Alım Satım",
+            "group": "PAYMENTS_FX"
+        },
+        {
+            "code": 209,
+            "key": "PREPAID_VOUCHER",
+            "name": "Ön Ödemeli Kupon",
+            "group": "PAYMENTS_FX"
+        },
+        {
+            "code": 299,
+            "key": "PAYMENTS_FX_OTHER",
+            "name": "Diğer – Ödeme ve Döviz",
+            "group": "PAYMENTS_FX"
+        },
+        {
+            "code": 301,
+            "key": "MUTUAL_FUND",
+            "name": "Yatırım Fonu",
+            "group": "INVESTMENT_WEALTH"
+        },
+        {
+            "code": 302,
+            "key": "EQUITIES_BROKERAGE",
+            "name": "Hisse Senedi Aracılığı",
+            "group": "INVESTMENT_WEALTH"
+        },
+        {
+            "code": 303,
+            "key": "BONDS_SUKUK",
+            "name": "Tahvil ve Sukuk",
+            "group": "INVESTMENT_WEALTH"
+        },
+        {
+            "code": 304,
+            "key": "PRECIOUS_METAL_INVESTMENT",
+            "name": "Değerli Maden Yatırımı",
+            "group": "INVESTMENT_WEALTH"
+        },
+        {
+            "code": 305,
+            "key": "PORTFOLIO_MANAGEMENT",
+            "name": "Portföy Yönetimi",
+            "group": "INVESTMENT_WEALTH"
+        },
+        {
+            "code": 306,
+            "key": "PENSION_RETIREMENT",
+            "name": "Emeklilik Planı",
+            "group": "INVESTMENT_WEALTH"
+        },
+        {
+            "code": 307,
+            "key": "CROWDFUNDING_EQUITY",
+            "name": "Kitle Fonlaması (Ortaklık)",
+            "group": "INVESTMENT_WEALTH"
+        },
+        {
+            "code": 308,
+            "key": "PRIVATE_EQUITY_VENTURE",
+            "name": "Girişim ve Özel Sermaye",
+            "group": "INVESTMENT_WEALTH"
+        },
+        {
+            "code": 309,
+            "key": "INVESTMENT_ADVISORY",
+            "name": "Yatırım Danışmanlığı",
+            "group": "INVESTMENT_WEALTH"
+        },
+        {
+            "code": 399,
+            "key": "INVESTMENT_WEALTH_OTHER",
+            "name": "Diğer – Yatırım ve Varlık Yönetimi",
+            "group": "INVESTMENT_WEALTH"
+        },
+        {
+            "code": 401,
+            "key": "LIFE_INSURANCE",
+            "name": "Hayat Sigortası",
+            "group": "INSURANCE"
+        },
+        {
+            "code": 402,
+            "key": "HEALTH_INSURANCE",
+            "name": "Sağlık Sigortası",
+            "group": "INSURANCE"
+        },
+        {
+            "code": 403,
+            "key": "ACCIDENT_INSURANCE",
+            "name": "Kaza Sigortası",
+            "group": "INSURANCE"
+        },
+        {
+            "code": 404,
+            "key": "MOTOR_INSURANCE",
+            "name": "Araç Sigortası",
+            "group": "INSURANCE"
+        },
+        {
+            "code": 405,
+            "key": "HOME_PROPERTY_INSURANCE",
+            "name": "Konut ve Mülk Sigortası",
+            "group": "INSURANCE"
+        },
+        {
+            "code": 406,
+            "key": "TRAVEL_INSURANCE",
+            "name": "Seyahat Sigortası",
+            "group": "INSURANCE"
+        },
+        {
+            "code": 407,
+            "key": "LIABILITY_INSURANCE",
+            "name": "Sorumluluk Sigortası",
+            "group": "INSURANCE"
+        },
+        {
+            "code": 408,
+            "key": "BUSINESS_PROPERTY_INSURANCE",
+            "name": "İşyeri Sigortası",
+            "group": "INSURANCE"
+        },
+        {
+            "code": 409,
+            "key": "CARGO_INSURANCE",
+            "name": "Nakliyat Sigortası",
+            "group": "INSURANCE"
+        },
+        {
+            "code": 410,
+            "key": "AGRI_INSURANCE",
+            "name": "Tarım Sigortası",
+            "group": "INSURANCE"
+        },
+        {
+            "code": 411,
+            "key": "PURCHASE_PROTECTION",
+            "name": "Alışveriş ve Rezervasyon Koruması",
+            "group": "INSURANCE"
+        },
+        {
+            "code": 412,
+            "key": "INSURANCE_BROKERAGE",
+            "name": "Sigorta Aracılığı",
+            "group": "INSURANCE"
+        },
+        {
+            "code": 499,
+            "key": "INSURANCE_OTHER",
+            "name": "Diğer – Sigorta",
+            "group": "INSURANCE"
+        }
+    ]
+}

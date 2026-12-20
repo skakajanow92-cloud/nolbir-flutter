@@ -1,0 +1,160 @@
+{
+  "groups": [
+    {
+      "code": 3100,
+      "key": "EDUCATION_FORMAL",
+      "name": "Örgün Eğitim",
+      "kind": "SERVICE",
+      "licenses": [
+        "SCHOOL_K12",
+        "HIGHER_EDUCATION",
+        "VOCATIONAL_TRAINING"
+      ]
+    },
+    {
+      "code": 3200,
+      "key": "EDUCATION_NONFORMAL",
+      "name": "Yaygın ve Çevrimiçi Eğitim",
+      "kind": "SERVICE",
+      "licenses": [
+        "COURSES_TUTORING",
+        "ONLINE_EDUCATION",
+        "VOCATIONAL_TRAINING"
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "code": 3101,
+      "key": "KINDERGARTEN_PRESCHOOL",
+      "name": "Anaokulu ve Okul Öncesi",
+      "group": "EDUCATION_FORMAL"
+    },
+    {
+      "code": 3102,
+      "key": "PRIMARY_SCHOOL",
+      "name": "İlkokul",
+      "group": "EDUCATION_FORMAL"
+    },
+    {
+      "code": 3103,
+      "key": "SECONDARY_SCHOOL",
+      "name": "Ortaokul",
+      "group": "EDUCATION_FORMAL"
+    },
+    {
+      "code": 3104,
+      "key": "HIGH_SCHOOL",
+      "name": "Lise",
+      "group": "EDUCATION_FORMAL"
+    },
+    {
+      "code": 3105,
+      "key": "UNIVERSITY_UNDERGRAD",
+      "name": "Lisans",
+      "group": "EDUCATION_FORMAL"
+    },
+    {
+      "code": 3106,
+      "key": "UNIVERSITY_POSTGRAD",
+      "name": "Yüksek Lisans ve Doktora",
+      "group": "EDUCATION_FORMAL"
+    },
+    {
+      "code": 3107,
+      "key": "VOCATIONAL_DIPLOMA",
+      "name": "Meslek Yüksekokulu ve Diploma",
+      "group": "EDUCATION_FORMAL"
+    },
+    {
+      "code": 3108,
+      "key": "CERTIFICATION_PROGRAM",
+      "name": "Sertifika Programı",
+      "group": "EDUCATION_FORMAL"
+    },
+    {
+      "code": 3109,
+      "key": "SPECIAL_EDUCATION",
+      "name": "Özel Eğitim",
+      "group": "EDUCATION_FORMAL"
+    },
+    {
+      "code": 3110,
+      "key": "BOARDING_DORMITORY",
+      "name": "Yurt ve Pansiyon",
+      "group": "EDUCATION_FORMAL"
+    },
+    {
+      "code": 3199,
+      "key": "EDUCATION_FORMAL_OTHER",
+      "name": "Diğer – Örgün Eğitim",
+      "group": "EDUCATION_FORMAL"
+    },
+    {
+      "code": 3201,
+      "key": "LANGUAGE_COURSE",
+      "name": "Dil Kursu",
+      "group": "EDUCATION_NONFORMAL"
+    },
+    {
+      "code": 3202,
+      "key": "TEST_PREP",
+      "name": "Sınav Hazırlık",
+      "group": "EDUCATION_NONFORMAL"
+    },
+    {
+      "code": 3203,
+      "key": "PRIVATE_TUTORING",
+      "name": "Özel Ders",
+      "group": "EDUCATION_NONFORMAL"
+    },
+    {
+      "code": 3204,
+      "key": "MUSIC_ARTS_LESSONS",
+      "name": "Müzik ve Sanat Dersleri",
+      "group": "EDUCATION_NONFORMAL"
+    },
+    {
+      "code": 3205,
+      "key": "DRIVING_SCHOOL",
+      "name": "Sürücü Kursu",
+      "group": "EDUCATION_NONFORMAL"
+    },
+    {
+      "code": 3206,
+      "key": "CODING_BOOTCAMP",
+      "name": "Yazılım Kampı",
+      "group": "EDUCATION_NONFORMAL"
+    },
+    {
+      "code": 3207,
+      "key": "CORPORATE_TRAINING",
+      "name": "Kurumsal Eğitim",
+      "group": "EDUCATION_NONFORMAL"
+    },
+    {
+      "code": 3208,
+      "key": "ONLINE_COURSE_VIDEO",
+      "name": "Çevrimiçi Video Kurs",
+      "group": "EDUCATION_NONFORMAL"
+    },
+    {
+      "code": 3209,
+      "key": "DIGITAL_LEARNING_MATERIALS",
+      "name": "Dijital Eğitim Materyali",
+      "group": "EDUCATION_NONFORMAL"
+    },
+    {
+      "code": 3210,
+      "key": "CHILD_ACTIVITY_PROGRAMS",
+      "name": "Çocuk Gelişim Etkinlikleri",
+      "group": "EDUCATION_NONFORMAL"
+    },
+    {
+      "code": 3299,
+      "key": "EDUCATION_NONFORMAL_OTHER",
+      "name": "Diğer – Yaygın ve Çevrimiçi Eğitim",
+      "group": "EDUCATION_NONFORMAL"
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "enums": {
+    "tax_type": {
+      "0": "VAT_KDV",
+      "1": "WITHHOLDING_STOPAJ",
+      "2": "STAMP_TAX",
+      "3": "CORPORATE"
+    },
+    "tax_category": {
+      "0": "STANDARD",
+      "1": "REDUCED",
+      "2": "SUPER_REDUCED",
+      "3": "ZERO_RATED",
+      "4": "EXEMPT"
+    },
+    "partner_bank_status": {
+      "0": "PENDING",
+      "1": "ACTIVE",
+      "2": "SUSPENDED",
+      "3": "TERMINATED",
+      "4": "EXPIRED"
+    },
+    "account_type": {
+      "0": "BANK_CURRENT",
+      "1": "BANK_SAVINGS",
+      "2": "CASH_BOX"
+    },
+    "account_role": {
+      "0": "OWN_EXTERNAL",
+      "1": "PLATFORM_RESERVE",
+      "2": "PLATFORM_OPERATING"
+    },
+    "verification_status": {
+      "0": "PENDING",
+      "1": "VERIFIED",
+      "2": "REJECTED"
+    },
+    "account_category": {
+      "0": "ASSET",
+      "1": "LIABILITY",
+      "2": "EQUITY",
+      "3": "REVENUE",
+      "4": "EXPENSE"
+    },
+    "journal_entry_status": {
+      "0": "DRAFT",
+      "1": "POSTED",
+      "2": "REVERSED"
+    },
+    "ledger_side": {
+      "0": "DEBIT",
+      "1": "CREDIT"
+    },
+    "filing_status": {
+      "0": "OPEN",
+      "1": "FILED",
+      "2": "PAID",
+      "3": "OVERDUE"
+    },
+    "accrual_kind": {
+      "0": "ACCRUAL",
+      "1": "REVERSAL",
+      "2": "PENALTY"
+    },
+    "tax_remittance_status": {
+      "0": "PENDING",
+      "1": "SUBMITTED",
+      "2": "CONFIRMED",
+      "3": "FAILED",
+      "4": "CANCELLED"
+    },
+    "movement_direction": {
+      "0": "INBOUND",
+      "1": "OUTBOUND"
+    },
+    "bank_movement_status": {
+      "0": "UNMATCHED",
+      "1": "MATCHED",
+      "2": "REFUNDED",
+      "3": "CANCELLED"
+    },
+    "deposit_request_status": {
+      "0": "AWAITING_TRANSFER",
+      "1": "RECEIPT_UPLOADED",
+      "2": "UNDER_REVIEW",
+      "3": "COMPLETED",
+      "4": "REJECTED",
+      "5": "EXPIRED"
+    },
+    "reconciliation_status": {
+      "0": "PENDING",
+      "1": "BALANCED",
+      "2": "DIFFERENCE",
+      "3": "DIFFERENCE_EXPLAINED"
+    },
+    "exchange_source_type": {
+      "0": "CENTRAL_BANK",
+      "1": "COMMERCIAL_BANK",
+      "2": "MARKET_PROVIDER"
+    },
+    "conversion_reason": {
+      "0": "USER_REQUEST",
+      "1": "WALLET_CLOSURE"
+    },
+    "conversion_status": {
+      "0": "QUOTE",
+      "1": "COMPLETED",
+      "2": "EXPIRED",
+      "3": "CANCELLED"
+    },
+    "commission_actor_type": {
+      "0": "USER",
+      "1": "WORKER",
+      "2": "INSTITUTION"
+    },
+    "commission_type": {
+      "0": "PERCENTAGE",
+      "1": "FIXED_AMOUNT"
+    }
+  },
+  "columns": {
+    "tax_rates_and_rules.tax_type": "tax_type",
+    "tax_rates_and_rules.category_code": "tax_category",
+    "listings.tax_category_code": "tax_category",
+    "partner_banks.partner_bank_status": "partner_bank_status",
+    "real_world_accounts.account_type": "account_type",
+    "real_world_accounts.account_role": "account_role",
+    "real_world_accounts.verification_status": "verification_status",
+    "user_country_documents.verification_status": "verification_status",
+    "institution_business_permits.verification_status": "verification_status",
+    "chart_of_accounts.account_category": "account_category",
+    "journal_entries.journal_entry_status": "journal_entry_status",
+    "tax_filing_periods.filing_status": "filing_status",
+    "tax_accruals.accrual_kind": "accrual_kind",
+    "government_tax_remittances.government_tax_remittance_status": "tax_remittance_status",
+    "real_world_account_movements.direction": "movement_direction",
+    "real_world_account_movements.movement_status": "bank_movement_status",
+    "institution_deposit_requests.deposit_request_status": "deposit_request_status",
+    "reserve_reconciliations.reconciliation_status": "reconciliation_status",
+    "exchange_rate_sources.source_type": "exchange_source_type",
+    "currency_conversions.conversion_reason": "conversion_reason",
+    "currency_conversions.conversion_status": "conversion_status",
+    "system_commissions.user_type": "commission_actor_type",
+    "commission_rules.actor_type": "commission_actor_type",
+    "transaction_commissions.charged_actor_type": "commission_actor_type",
+    "commission_rules.commission_type": "commission_type"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "collections": [
+    {
+      "name": "worker_permission_catalog",
+      "table": "worker_permission_catalog",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_wpc_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_wpc_key",
+          "key": {
+            "permissionKey": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_wpc_active",
+          "key": {
+            "isActive": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "worker_position_permissions",
+      "table": "worker_position_permissions",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [
+        "granted_by_user_id",
+        "revoked_by_user_id"
+      ],
+      "indexes": [
+        {
+          "name": "uq_wpp_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_wpp_position_permission",
+          "key": {
+            "positionId": 1,
+            "permissionId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_wpp_position_active",
+          "key": {
+            "positionId": 1,
+            "isActive": 1
+          }
+        }
+      ]
+    }
+  ]
+}

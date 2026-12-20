@@ -1,0 +1,103 @@
+{
+  "collections": [
+    {
+      "name": "fixed_assets",
+      "table": "fixed_assets",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [
+        "title_deed_no",
+        "address",
+        "latitude",
+        "longitude"
+      ],
+      "indexes": [
+        {
+          "name": "uq_fa_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_fa_institution",
+          "key": {
+            "ownerInstitutionId": 1,
+            "isActive": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_fa_user",
+          "key": {
+            "ownerUserId": 1,
+            "isActive": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_fa_branch",
+          "key": {
+            "branchId": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_fa_type",
+          "key": {
+            "assetType": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "fixed_asset_documents",
+      "table": "fixed_asset_documents",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_fad_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_fad_asset_type",
+          "key": {
+            "fixedAssetId": 1,
+            "documentType": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "fixed_asset_valuations",
+      "table": "fixed_asset_valuations",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_fav_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_fav_asset_date",
+          "key": {
+            "fixedAssetId": 1,
+            "valuationDate": -1
+          }
+        }
+      ]
+    }
+  ]
+}
