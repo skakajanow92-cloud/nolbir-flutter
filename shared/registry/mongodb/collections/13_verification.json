@@ -1,0 +1,188 @@
+{
+  "collections": [
+    {
+      "name": "user_country_documents",
+      "table": "user_country_documents",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [
+        "document_number",
+        "reviewed_by_user_id"
+      ],
+      "indexes": [
+        {
+          "name": "uq_ucd_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_ucd_user",
+          "key": {
+            "userId": 1,
+            "countryCode": 1,
+            "verificationStatus": 1
+          }
+        },
+        {
+          "name": "ix_ucd_expiry",
+          "key": {
+            "validUntil": 1
+          },
+          "sparse": true
+        }
+      ]
+    },
+    {
+      "name": "identity_verification_sessions",
+      "table": "identity_verification_sessions",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [
+        "worker_notes",
+        "conducted_by_user_id"
+      ],
+      "indexes": [
+        {
+          "name": "uq_ivs_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_ivs_user",
+          "key": {
+            "targetUserId": 1,
+            "sessionStatus": 1,
+            "scheduledAt": -1
+          }
+        },
+        {
+          "name": "ix_ivs_branch",
+          "key": {
+            "branchId": 1,
+            "scheduledAt": 1
+          },
+          "sparse": true
+        }
+      ]
+    },
+    {
+      "name": "user_verification_levels",
+      "table": "user_verification_levels",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [
+        "revoked_reason"
+      ],
+      "indexes": [
+        {
+          "name": "uq_uvl_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_uvl_valid",
+          "key": {
+            "userId": 1,
+            "verificationLevel": 1
+          },
+          "unique": true,
+          "partialFilterExpression": {
+            "levelStatus": 0
+          }
+        },
+        {
+          "name": "ix_uvl_user_status",
+          "key": {
+            "userId": 1,
+            "levelStatus": 1
+          }
+        },
+        {
+          "name": "ix_uvl_expiry",
+          "key": {
+            "validUntil": 1
+          },
+          "sparse": true
+        }
+      ]
+    },
+    {
+      "name": "verification_requirements",
+      "table": "verification_requirements",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_vr_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_vr_lookup",
+          "key": {
+            "operationType": 1,
+            "countryCode": 1,
+            "isActive": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "user_profile_photo_verifications",
+      "table": "user_profile_photo_verifications",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [
+        "reviewed_by_user_id"
+      ],
+      "notes": "Yüz karşılaştırma sonucu (aiMatchScore) okunur; reviewer gizlenir.",
+      "indexes": [
+        {
+          "name": "uq_uppv_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_uppv_user_status",
+          "key": {
+            "userId": 1,
+            "verificationStatus": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "uq_uppv_approved",
+          "key": {
+            "userId": 1
+          },
+          "unique": true,
+          "partialFilterExpression": {
+            "verificationStatus": 1
+          }
+        },
+        {
+          "name": "ix_uppv_profile_media",
+          "key": {
+            "profileMediaId": 1
+          }
+        }
+      ]
+    }
+  ]
+}

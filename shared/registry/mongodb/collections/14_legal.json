@@ -1,0 +1,322 @@
+{
+  "collections": [
+    {
+      "name": "jurisdiction_rule_types",
+      "table": "jurisdiction_rule_types",
+      "key": {
+        "rule_code": "ruleCode"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_jrt_code",
+          "key": {
+            "ruleCode": 1
+          },
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "jurisdiction_rules",
+      "table": "jurisdiction_rules",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_jr_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_jr_lookup",
+          "key": {
+            "countryCode": 1,
+            "ruleCode": 1,
+            "isActive": 1,
+            "effectiveFrom": -1
+          }
+        }
+      ]
+    },
+    {
+      "name": "disputes",
+      "table": "disputes",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_disputes_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_disputes_subject",
+          "key": {
+            "subjectType": 1,
+            "subjectId": 1
+          }
+        },
+        {
+          "name": "uq_disputes_open",
+          "key": {
+            "subjectType": 1,
+            "subjectId": 1
+          },
+          "unique": true,
+          "partialFilterExpression": {
+            "disputeStatus": {
+              "$lt": 5
+            }
+          }
+        },
+        {
+          "name": "ix_disputes_status_due",
+          "key": {
+            "disputeStatus": 1,
+            "responseDueAt": 1
+          }
+        },
+        {
+          "name": "ix_disputes_filed_by",
+          "key": {
+            "filedByUserId": 1,
+            "filedAt": -1
+          }
+        }
+      ]
+    },
+    {
+      "name": "dispute_parties",
+      "table": "dispute_parties",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_dp_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_dp_dispute",
+          "key": {
+            "disputeId": 1
+          }
+        },
+        {
+          "name": "ix_dp_user",
+          "key": {
+            "userId": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_dp_institution",
+          "key": {
+            "institutionId": 1
+          },
+          "sparse": true
+        }
+      ]
+    },
+    {
+      "name": "dispute_events",
+      "table": "dispute_events",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_de_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_de_dispute_time",
+          "key": {
+            "disputeId": 1,
+            "occurredAt": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "dispute_arbitrators",
+      "table": "dispute_arbitrators",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_da_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_da_dispute_arbitrator",
+          "key": {
+            "disputeId": 1,
+            "arbitratorUserId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_da_arbitrator",
+          "key": {
+            "arbitratorUserId": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "dispute_awards",
+      "table": "dispute_awards",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_awards_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_awards_dispute",
+          "key": {
+            "disputeId": 1
+          }
+        }
+      ]
+    },
+     {
+      "name": "transaction_disputes_and_refunds",
+      "table": "transaction_disputes_and_refunds",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [
+        "resolved_by_user_id"
+      ],
+      "indexes": [
+        {
+          "name": "uq_tdr_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_tdr_tx",
+          "key": {
+            "transactionId": 1
+          }
+        },
+        {
+          "name": "ix_tdr_user",
+          "key": {
+            "requestedByUserId": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_tdr_status",
+          "key": {
+            "transactionDisputeAndRefundStatus": 1,
+            "createdAt": -1
+          }
+        }
+      ]
+    },
+    {
+      "name": "digital_contracts",
+      "table": "digital_contracts",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_dc_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_dc_type_country_version",
+          "key": {
+            "contractType": 1,
+            "countryCode": 1,
+            "digitalContractVersion": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_dc_active",
+          "key": {
+            "contractType": 1,
+            "countryCode": 1,
+            "isActive": 1,
+            "effectiveDate": -1
+          }
+        }
+      ]
+    },
+    {
+      "name": "contract_acceptances",
+      "table": "contract_acceptances",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [
+        "signer_ip"
+      ],
+      "indexes": [
+        {
+          "name": "uq_ca_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_ca_contract_signer",
+          "key": {
+            "contractId": 1,
+            "signerUserId": 1,
+            "institutionId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_ca_signer",
+          "key": {
+            "signerUserId": 1,
+            "signedAt": -1
+          }
+        }
+      ]
+    }
+  ]
+}

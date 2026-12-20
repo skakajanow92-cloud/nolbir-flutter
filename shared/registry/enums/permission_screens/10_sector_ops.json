@@ -1,0 +1,855 @@
+{
+    "modules": [
+        {
+            "code": 2100,
+            "key": "INSURANCE_OPS",
+            "name": "Sigorta Operasyonları",
+            "audience": "INSTITUTION",
+            "required_licenses_any": [
+                "INSURANCE_PROVIDER",
+                "INSURANCE_AGENCY"
+            ]
+        },
+        {
+            "code": 2200,
+            "key": "EDUCATION_OPS",
+            "name": "Eğitim Operasyonları",
+            "audience": "INSTITUTION",
+            "required_licenses_any": [
+                "SCHOOL_K12",
+                "HIGHER_EDUCATION",
+                "VOCATIONAL_TRAINING",
+                "COURSES_TUTORING",
+                "ONLINE_EDUCATION"
+            ]
+        },
+        {
+            "code": 2300,
+            "key": "MEDIA_CONTENT",
+            "name": "İçerik Yönetimi",
+            "audience": "INSTITUTION",
+            "required_licenses_any": [
+                "NEWS_MEDIA",
+                "STREAMING_VIDEO",
+                "DOCUMENTARY_PRODUCTION",
+                "MUSIC_PUBLISHING",
+                "GAMES_ENTERTAINMENT",
+                "ONLINE_EDUCATION"
+            ]
+        },
+        {
+            "code": 2400,
+            "key": "BETTING_OPS",
+            "name": "Bahis Operasyonları",
+            "audience": "INSTITUTION",
+            "required_licenses_any": [
+                "BETTING_GAMING"
+            ]
+        },
+        {
+            "code": 2500,
+            "key": "HEALTH_OPS",
+            "name": "Sağlık Operasyonları",
+            "audience": "INSTITUTION",
+            "required_licenses_any": [
+                "HOSPITAL",
+                "HEALTH_CENTER_CLINIC",
+                "DENTAL_CARE",
+                "DIAGNOSTIC_LAB",
+                "PHARMACY",
+                "MEDICAL_DEVICES",
+                "VETERINARY"
+            ]
+        },
+        {
+            "code": 2600,
+            "key": "FINANCIAL_OPS",
+            "name": "Finansal Ürün ve Nakit Operasyonları",
+            "audience": "INSTITUTION",
+            "required_licenses_any": [
+                "BANKING",
+                "PAYMENT_SERVICES",
+                "INVESTMENT_PORTFOLIO_MANAGEMENT",
+                "LENDING_LEASING",
+                "CURRENCY_EXCHANGE_OFFICE",
+                "CASH_AGENT"
+            ]
+        },
+        {
+            "code": 2700,
+            "key": "SAAS_HOSTING_OPS",
+            "name": "Abonelik ve Kaynak Operasyonları",
+            "audience": "INSTITUTION",
+            "required_licenses_any": [
+                "SOFTWARE_SAAS",
+                "HOSTING_CLOUD_RESOURCES",
+                "IOT_SMART_DEVICES",
+                "TELECOM",
+                "GYM_FITNESS"
+            ]
+        },
+        {
+            "code": 2800,
+            "key": "SERVICE_ENGAGEMENTS",
+            "name": "Hizmet Projeleri",
+            "audience": "INSTITUTION",
+            "required_licenses_any": [
+                "CONSULTING",
+                "LEGAL_SERVICES",
+                "ACCOUNTING_AUDIT",
+                "HR_STAFFING",
+                "IT_SERVICES",
+                "ADVERTISING_AGENCY",
+                "CONSTRUCTION_CONTRACTOR",
+                "ARCHITECTURE_ENGINEERING",
+                "SECURITY_SERVICES",
+                "CLEANING_MAINTENANCE",
+                "REPAIR_AUTO_SERVICE"
+            ]
+        }
+    ],
+    "permissions": [
+        {
+            "code": 2101,
+            "key": "INSURANCE_PRODUCT_MANAGE",
+            "name": "Sigorta ürününü yönet",
+            "module": "INSURANCE_OPS",
+            "is_sensitive": false,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/insurance/products"
+        },
+        {
+            "code": 2102,
+            "key": "POLICY_VIEW",
+            "name": "Poliçeleri görüntüle",
+            "module": "INSURANCE_OPS",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/insurance/policies"
+        },
+        {
+            "code": 2103,
+            "key": "POLICY_ISSUE",
+            "name": "Poliçe düzenle",
+            "module": "INSURANCE_OPS",
+            "is_sensitive": false,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/insurance/policies/issue"
+        },
+        {
+            "code": 2104,
+            "key": "PREMIUM_VIEW",
+            "name": "Prim tahsilatlarını görüntüle",
+            "module": "INSURANCE_OPS",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/insurance/premiums"
+        },
+        {
+            "code": 2105,
+            "key": "CLAIM_VIEW",
+            "name": "Hasarları görüntüle",
+            "module": "INSURANCE_OPS",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/insurance/claims"
+        },
+        {
+            "code": 2106,
+            "key": "CLAIM_ADJUDICATE",
+            "name": "Hasar karara bağla",
+            "module": "INSURANCE_OPS",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/insurance/claims/adjudicate"
+        },
+        {
+            "code": 2107,
+            "key": "CLAIM_PAYOUT_ISSUE",
+            "name": "Tazminat ödemesi hazırla",
+            "module": "INSURANCE_OPS",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/insurance/payouts"
+        },
+        {
+            "code": 2108,
+            "key": "CLAIM_PAYOUT_APPROVE",
+            "name": "Tazminat ödemesi onayla",
+            "module": "INSURANCE_OPS",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": true,
+            "primary_screen": "/inst/insurance/payouts/approve"
+        },
+        {
+            "code": 2201,
+            "key": "PROGRAM_MANAGE",
+            "name": "Eğitim programı yönet",
+            "module": "EDUCATION_OPS",
+            "is_sensitive": false,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/education/programs"
+        },
+        {
+            "code": 2202,
+            "key": "ENROLLMENT_VIEW",
+            "name": "Kayıtları görüntüle",
+            "module": "EDUCATION_OPS",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/education/enrollments"
+        },
+        {
+            "code": 2203,
+            "key": "ENROLLMENT_MANAGE",
+            "name": "Kayıt yönet",
+            "module": "EDUCATION_OPS",
+            "is_sensitive": false,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/education/enrollments/manage"
+        },
+        {
+            "code": 2204,
+            "key": "CERTIFICATE_ISSUE",
+            "name": "Sertifika ve diploma ver",
+            "module": "EDUCATION_OPS",
+            "is_sensitive": false,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/education/certificates"
+        },
+        {
+            "code": 2205,
+            "key": "INSTRUCTOR_ASSIGN",
+            "name": "Eğitmen ata",
+            "module": "EDUCATION_OPS",
+            "is_sensitive": false,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/education/instructors"
+        },
+        {
+            "code": 2301,
+            "key": "CONTENT_VIEW",
+            "name": "İçerikleri görüntüle",
+            "module": "MEDIA_CONTENT",
+            "is_sensitive": false,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/content"
+        },
+        {
+            "code": 2302,
+            "key": "CONTENT_MANAGE",
+            "name": "İçerik yükle ve yönet",
+            "module": "MEDIA_CONTENT",
+            "is_sensitive": false,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/content/edit"
+        },
+        {
+            "code": 2303,
+            "key": "CONTENT_RIGHTS_MANAGE",
+            "name": "Hak ve bölge kısıtlarını yönet",
+            "module": "MEDIA_CONTENT",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/content/rights"
+        },
+        {
+            "code": 2304,
+            "key": "CONTENT_ACCESS_MANAGE",
+            "name": "İzleme hakkı ver ve iptal et",
+            "module": "MEDIA_CONTENT",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/content/access"
+        },
+        {
+            "code": 2401,
+            "key": "ODDS_MANAGE",
+            "name": "Oran yönet",
+            "module": "BETTING_OPS",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/betting/markets"
+        },
+        {
+            "code": 2402,
+            "key": "ODDS_LOCK",
+            "name": "Oran kilitle ve aç",
+            "module": "BETTING_OPS",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/betting/odds/lock"
+        },
+        {
+            "code": 2403,
+            "key": "WAGER_VIEW",
+            "name": "Bahisleri görüntüle",
+            "module": "BETTING_OPS",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/betting/wagers"
+        },
+        {
+            "code": 2404,
+            "key": "WAGER_SETTLE",
+            "name": "Bahis sonuçlandır",
+            "module": "BETTING_OPS",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": true,
+            "primary_screen": "/inst/betting/settle"
+        },
+        {
+            "code": 2501,
+            "key": "MEDICAL_LISTING_MANAGE",
+            "name": "Tıbbi ürün ve hizmet ilanı yönet",
+            "module": "HEALTH_OPS",
+            "is_sensitive": false,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/health/listings"
+        },
+        {
+            "code": 2502,
+            "key": "PRESCRIPTION_VERIFY",
+            "name": "Reçete doğrula",
+            "module": "HEALTH_OPS",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/health/prescriptions"
+        },
+        {
+            "code": 2503,
+            "key": "PATIENT_APPOINTMENT_VIEW",
+            "name": "Hasta randevularını görüntüle",
+            "module": "HEALTH_OPS",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/health/appointments"
+        },
+        {
+            "code": 2601,
+            "key": "FINANCIAL_INSTRUMENT_MANAGE",
+            "name": "Finansal ürün yönet",
+            "module": "FINANCIAL_OPS",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/fin-ops/instruments"
+        },
+        {
+            "code": 2602,
+            "key": "WITHDRAWAL_REQUEST_VIEW",
+            "name": "Nakit çıkış taleplerini görüntüle",
+            "module": "FINANCIAL_OPS",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/fin-ops/withdrawals"
+        },
+        {
+            "code": 2603,
+            "key": "WITHDRAWAL_CODE_VERIFY",
+            "name": "Nakit çıkış doğrulama kodunu gir",
+            "module": "FINANCIAL_OPS",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/fin-ops/withdrawals/verify"
+        },
+        {
+            "code": 2604,
+            "key": "WITHDRAWAL_PAYOUT",
+            "name": "Nakit ödemeyi yap",
+            "module": "FINANCIAL_OPS",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/fin-ops/withdrawals/pay"
+        },
+        {
+            "code": 2605,
+            "key": "CASH_SLIP_MANAGE",
+            "name": "Nakit çıkış fişi yönet",
+            "module": "FINANCIAL_OPS",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/fin-ops/slips"
+        },
+        {
+            "code": 2701,
+            "key": "SUBSCRIPTION_VIEW",
+            "name": "Abonelikleri görüntüle",
+            "module": "SAAS_HOSTING_OPS",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/subscriptions"
+        },
+        {
+            "code": 2702,
+            "key": "SUBSCRIPTION_MANAGE",
+            "name": "Abonelik yönet",
+            "module": "SAAS_HOSTING_OPS",
+            "is_sensitive": false,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/subscriptions/manage"
+        },
+        {
+            "code": 2703,
+            "key": "SEAT_MANAGE",
+            "name": "Koltuk ataması yönet",
+            "module": "SAAS_HOSTING_OPS",
+            "is_sensitive": false,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/subscriptions/seats"
+        },
+        {
+            "code": 2704,
+            "key": "RESOURCE_ALLOCATION_MANAGE",
+            "name": "Kaynak tahsisi yönet",
+            "module": "SAAS_HOSTING_OPS",
+            "is_sensitive": false,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/subscriptions/resources"
+        },
+        {
+            "code": 2705,
+            "key": "IOT_DEVICE_VIEW",
+            "name": "IoT cihaz ve telemetrisini görüntüle",
+            "module": "SAAS_HOSTING_OPS",
+            "is_sensitive": false,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/iot/devices"
+        },
+        {
+            "code": 2801,
+            "key": "ENGAGEMENT_VIEW",
+            "name": "Hizmet projelerini görüntüle",
+            "module": "SERVICE_ENGAGEMENTS",
+            "is_sensitive": false,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/engagements"
+        },
+        {
+            "code": 2802,
+            "key": "ENGAGEMENT_MANAGE",
+            "name": "Hizmet projesi yönet",
+            "module": "SERVICE_ENGAGEMENTS",
+            "is_sensitive": false,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/engagements/manage"
+        },
+        {
+            "code": 2803,
+            "key": "MILESTONE_DELIVER",
+            "name": "Aşama teslimi bildir",
+            "module": "SERVICE_ENGAGEMENTS",
+            "is_sensitive": false,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/engagements/milestones"
+        }
+    ],
+    "screens": [
+        {
+            "code": 2101,
+            "route": "/inst/insurance/products",
+            "name": "Sigorta Ürünleri",
+            "module": "INSURANCE_OPS",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "INSURANCE_PRODUCT_MANAGE"
+            ]
+        },
+        {
+            "code": 2102,
+            "route": "/inst/insurance/policies",
+            "name": "Poliçeler",
+            "module": "INSURANCE_OPS",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "POLICY_VIEW"
+            ]
+        },
+        {
+            "code": 2103,
+            "route": "/inst/insurance/policies/issue",
+            "name": "Poliçe Düzenle",
+            "module": "INSURANCE_OPS",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "POLICY_ISSUE"
+            ]
+        },
+        {
+            "code": 2104,
+            "route": "/inst/insurance/premiums",
+            "name": "Prim Tahsilatları",
+            "module": "INSURANCE_OPS",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "PREMIUM_VIEW"
+            ]
+        },
+        {
+            "code": 2105,
+            "route": "/inst/insurance/claims",
+            "name": "Hasar Dosyaları",
+            "module": "INSURANCE_OPS",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "CLAIM_VIEW"
+            ]
+        },
+        {
+            "code": 2106,
+            "route": "/inst/insurance/claims/adjudicate",
+            "name": "Hasar Kararı",
+            "module": "INSURANCE_OPS",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "CLAIM_ADJUDICATE"
+            ]
+        },
+        {
+            "code": 2107,
+            "route": "/inst/insurance/payouts",
+            "name": "Tazminat Ödemeleri",
+            "module": "INSURANCE_OPS",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "CLAIM_PAYOUT_ISSUE"
+            ]
+        },
+        {
+            "code": 2108,
+            "route": "/inst/insurance/payouts/approve",
+            "name": "Tazminat Onayı",
+            "module": "INSURANCE_OPS",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "CLAIM_PAYOUT_APPROVE"
+            ]
+        },
+        {
+            "code": 2201,
+            "route": "/inst/education/programs",
+            "name": "Eğitim Programları",
+            "module": "EDUCATION_OPS",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "PROGRAM_MANAGE"
+            ]
+        },
+        {
+            "code": 2202,
+            "route": "/inst/education/enrollments",
+            "name": "Kayıtlar",
+            "module": "EDUCATION_OPS",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "ENROLLMENT_VIEW"
+            ]
+        },
+        {
+            "code": 2203,
+            "route": "/inst/education/enrollments/manage",
+            "name": "Kayıt İşlemleri",
+            "module": "EDUCATION_OPS",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "ENROLLMENT_MANAGE"
+            ]
+        },
+        {
+            "code": 2204,
+            "route": "/inst/education/certificates",
+            "name": "Sertifikalar",
+            "module": "EDUCATION_OPS",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "CERTIFICATE_ISSUE"
+            ]
+        },
+        {
+            "code": 2205,
+            "route": "/inst/education/instructors",
+            "name": "Eğitmenler",
+            "module": "EDUCATION_OPS",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "INSTRUCTOR_ASSIGN"
+            ]
+        },
+        {
+            "code": 2301,
+            "route": "/inst/content",
+            "name": "İçerikler",
+            "module": "MEDIA_CONTENT",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "CONTENT_VIEW"
+            ]
+        },
+        {
+            "code": 2302,
+            "route": "/inst/content/edit",
+            "name": "İçerik Düzenle",
+            "module": "MEDIA_CONTENT",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "CONTENT_MANAGE"
+            ]
+        },
+        {
+            "code": 2303,
+            "route": "/inst/content/rights",
+            "name": "Hak ve Bölgeler",
+            "module": "MEDIA_CONTENT",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "CONTENT_RIGHTS_MANAGE"
+            ]
+        },
+        {
+            "code": 2304,
+            "route": "/inst/content/access",
+            "name": "Erişim Hakları",
+            "module": "MEDIA_CONTENT",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "CONTENT_ACCESS_MANAGE"
+            ]
+        },
+        {
+            "code": 2401,
+            "route": "/inst/betting/markets",
+            "name": "Bahis Marketleri",
+            "module": "BETTING_OPS",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "ODDS_MANAGE"
+            ]
+        },
+        {
+            "code": 2402,
+            "route": "/inst/betting/odds/lock",
+            "name": "Oran Kilidi",
+            "module": "BETTING_OPS",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "ODDS_LOCK"
+            ]
+        },
+        {
+            "code": 2403,
+            "route": "/inst/betting/wagers",
+            "name": "Bahis Kayıtları",
+            "module": "BETTING_OPS",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "WAGER_VIEW"
+            ]
+        },
+        {
+            "code": 2404,
+            "route": "/inst/betting/settle",
+            "name": "Sonuçlandırma",
+            "module": "BETTING_OPS",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "WAGER_SETTLE"
+            ]
+        },
+        {
+            "code": 2501,
+            "route": "/inst/health/listings",
+            "name": "Tıbbi İlanlar",
+            "module": "HEALTH_OPS",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "MEDICAL_LISTING_MANAGE"
+            ]
+        },
+        {
+            "code": 2502,
+            "route": "/inst/health/prescriptions",
+            "name": "Reçete Doğrulama",
+            "module": "HEALTH_OPS",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "PRESCRIPTION_VERIFY"
+            ]
+        },
+        {
+            "code": 2503,
+            "route": "/inst/health/appointments",
+            "name": "Hasta Randevuları",
+            "module": "HEALTH_OPS",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "PATIENT_APPOINTMENT_VIEW"
+            ]
+        },
+        {
+            "code": 2601,
+            "route": "/inst/fin-ops/instruments",
+            "name": "Finansal Ürünler",
+            "module": "FINANCIAL_OPS",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "FINANCIAL_INSTRUMENT_MANAGE"
+            ]
+        },
+        {
+            "code": 2602,
+            "route": "/inst/fin-ops/withdrawals",
+            "name": "Nakit Çıkış Talepleri",
+            "module": "FINANCIAL_OPS",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "WITHDRAWAL_REQUEST_VIEW"
+            ]
+        },
+        {
+            "code": 2603,
+            "route": "/inst/fin-ops/withdrawals/verify",
+            "name": "Kod Doğrulama",
+            "module": "FINANCIAL_OPS",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "WITHDRAWAL_CODE_VERIFY"
+            ]
+        },
+        {
+            "code": 2604,
+            "route": "/inst/fin-ops/withdrawals/pay",
+            "name": "Nakit Ödeme",
+            "module": "FINANCIAL_OPS",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "WITHDRAWAL_PAYOUT"
+            ]
+        },
+        {
+            "code": 2605,
+            "route": "/inst/fin-ops/slips",
+            "name": "Çıkış Fişleri",
+            "module": "FINANCIAL_OPS",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "CASH_SLIP_MANAGE"
+            ]
+        },
+        {
+            "code": 2701,
+            "route": "/inst/subscriptions",
+            "name": "Abonelikler",
+            "module": "SAAS_HOSTING_OPS",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "SUBSCRIPTION_VIEW"
+            ]
+        },
+        {
+            "code": 2702,
+            "route": "/inst/subscriptions/manage",
+            "name": "Abonelik İşlemleri",
+            "module": "SAAS_HOSTING_OPS",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "SUBSCRIPTION_MANAGE"
+            ]
+        },
+        {
+            "code": 2703,
+            "route": "/inst/subscriptions/seats",
+            "name": "Koltuklar",
+            "module": "SAAS_HOSTING_OPS",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "SEAT_MANAGE"
+            ]
+        },
+        {
+            "code": 2704,
+            "route": "/inst/subscriptions/resources",
+            "name": "Kaynak Tahsisi",
+            "module": "SAAS_HOSTING_OPS",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "RESOURCE_ALLOCATION_MANAGE"
+            ]
+        },
+        {
+            "code": 2705,
+            "route": "/inst/iot/devices",
+            "name": "IoT Cihazları",
+            "module": "SAAS_HOSTING_OPS",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "IOT_DEVICE_VIEW"
+            ]
+        },
+        {
+            "code": 2801,
+            "route": "/inst/engagements",
+            "name": "Hizmet Projeleri",
+            "module": "SERVICE_ENGAGEMENTS",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "ENGAGEMENT_VIEW"
+            ]
+        },
+        {
+            "code": 2802,
+            "route": "/inst/engagements/manage",
+            "name": "Proje Yönetimi",
+            "module": "SERVICE_ENGAGEMENTS",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "ENGAGEMENT_MANAGE"
+            ]
+        },
+        {
+            "code": 2803,
+            "route": "/inst/engagements/milestones",
+            "name": "Aşama Teslimleri",
+            "module": "SERVICE_ENGAGEMENTS",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "MILESTONE_DELIVER"
+            ]
+        }
+    ]
+}

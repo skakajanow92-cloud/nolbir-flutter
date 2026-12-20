@@ -1,0 +1,129 @@
+{
+  "enums": {
+    "betting_selection": {
+      "0": "HOME_WIN",
+      "1": "DRAW",
+      "2": "AWAY_WIN",
+      "3": "OVER",
+      "4": "UNDER"
+    },
+    "betting_wager_status": {
+      "0": "OPEN",
+      "1": "WON",
+      "2": "LOST",
+      "3": "VOID_REFUNDED"
+    },
+    "sales_channel": {
+      "0": "ONLINE",
+      "1": "POS"
+    },
+    "payment_method": {
+      "0": "WALLET",
+      "1": "CASH"
+    },
+    "order_status": {
+      "0": "CREATED",
+      "1": "PAYMENT_HELD",
+      "2": "PREPARING",
+      "3": "IN_DELIVERY",
+      "4": "COMPLETED",
+      "5": "CANCELLED"
+    },
+    "cancellation_policy": {
+      "0": "FLEXIBLE",
+      "1": "MODERATE",
+      "2": "STRICT",
+      "3": "NON_REFUNDABLE"
+    },
+    "engagement_type": {
+      "0": "HOURLY",
+      "1": "FIXED_PROJECT",
+      "2": "RETAINER"
+    },
+    "engagement_status": {
+      "0": "SCOPING",
+      "1": "IN_PROGRESS",
+      "2": "DELIVERED",
+      "3": "CLOSED"
+    },
+    "milestone_status": {
+      "0": "PENDING",
+      "1": "DELIVERED",
+      "2": "APPROVED",
+      "3": "PAID",
+      "4": "DISPUTED"
+    },
+    "education_program_type": {
+      "0": "COURSE",
+      "1": "DEGREE",
+      "2": "CERTIFICATE",
+      "3": "WORKSHOP"
+    },
+    "enrollment_status": {
+      "0": "ENROLLED",
+      "1": "IN_PROGRESS",
+      "2": "COMPLETED",
+      "3": "DROPPED"
+    },
+    "shipment_status": {
+      "0": "CREATED",
+      "1": "PICKED_UP",
+      "2": "IN_TRANSIT",
+      "3": "OUT_FOR_DELIVERY",
+      "4": "DELIVERED",
+      "5": "FAILED"
+    },
+    "shipment_event_type": {
+      "0": "PICKED_UP",
+      "1": "ARRIVED_AT_HUB",
+      "2": "OUT_FOR_DELIVERY",
+      "3": "DELIVERED",
+      "4": "DELIVERY_ATTEMPT_FAILED"
+    },
+    "saas_license_model": {
+      "0": "SUBSCRIPTION",
+      "1": "PERPETUAL",
+      "2": "USAGE_BASED"
+    },
+    "billing_cycle": {
+      "0": "MONTHLY",
+      "1": "QUARTERLY",
+      "2": "YEARLY",
+      "3": "ONE_TIME"
+    },
+    "subscription_status": {
+      "0": "ACTIVE",
+      "1": "PAST_DUE",
+      "2": "CANCELLED",
+      "3": "EXPIRED"
+    },
+    "charge_status": {
+      "0": "PENDING",
+      "1": "PAID",
+      "2": "FAILED",
+      "3": "CANCELLED"
+    }
+  },
+  "columns": {
+    "betting_wagers.selection_code": "betting_selection",
+    "betting_wagers.wager_status": "betting_wager_status",
+    "marketplace_orders.sales_channel": "sales_channel",
+    "marketplace_orders.payment_method": "payment_method",
+    "marketplace_orders.order_status": "order_status",
+    "booking_details.cancellation_policy": "cancellation_policy",
+    "service_engagement_details.engagement_type": "engagement_type",
+    "service_engagement_details.service_engagement_detail_status": "engagement_status",
+    "service_engagement_milestones.service_engagement_milestone_status": "milestone_status",
+    "education_program_details.program_type": "education_program_type",
+    "education_enrollments.enrollment_status": "enrollment_status",
+    "logistics_shipment_details.logistics_shipment_detail_status": "shipment_status",
+    "logistics_status_events.event_type": "shipment_event_type",
+    "saas_license_details.license_model": "saas_license_model",
+    "saas_license_details.billing_cycle": "billing_cycle",
+    "hosting_resource_subscriptions.billing_cycle": "billing_cycle",
+    "insurance_policies.billing_cycle": "billing_cycle",
+    "saas_active_subscriptions.saas_active_subscription_status": "subscription_status",
+    "hosting_resource_subscriptions.hosting_resource_subscription_status": "subscription_status",
+    "subscription_charges.charge_status": "charge_status"
+  }
+}

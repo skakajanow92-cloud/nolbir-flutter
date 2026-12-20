@@ -1,0 +1,41 @@
+{
+  "enums": {
+    "termination_type": {
+      "0": "RESIGNATION",
+      "1": "DISMISSAL_WITHOUT_CAUSE",
+      "2": "DISMISSAL_FOR_CAUSE",
+      "3": "MUTUAL_AGREEMENT",
+      "4": "CONTRACT_EXPIRY",
+      "5": "RETIREMENT",
+      "6": "PARTNER_EXIT",
+      "7": "INSTITUTION_CLOSURE"
+    },
+    "position_type": {
+      "0": "SALARIED_EMPLOYEE",
+      "1": "COMMISSION_WORKER",
+      "2": "EQUITY_PARTNER",
+      "3": "MANAGING_PARTNER"
+    },
+    "employment_application_status": {
+      "0": "PENDING",
+      "1": "APPROVED",
+      "2": "REJECTED",
+      "3": "CANCELLED"
+    },
+    "work_mode": {
+      "0": "ONSITE",
+      "1": "REMOTE",
+      "2": "HYBRID"
+    }
+  },
+  "columns": {
+    "jurisdiction_rules.termination_type": "termination_type",
+    "worker_institution_positions.termination_type": "termination_type",
+    "jurisdiction_rules.position_type": "position_type",
+    "worker_institution_positions.position_type": "position_type",
+    "institution_partner_application_details.position_type": "position_type",
+    "institution_employment_applications.position_type": "position_type",
+    "institution_employment_applications.institution_employment_application_status": "employment_application_status",
+    "worker_institution_positions.work_mode": "work_mode"
+  }
+}

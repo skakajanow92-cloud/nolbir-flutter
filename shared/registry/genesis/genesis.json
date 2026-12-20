@@ -1,0 +1,108 @@
+{
+  "identity": {
+    "full_name": "SOHBET KAKAJANOW",
+    "user_name": "Sulo1273",
+    "email": "kakajanov@nolbir.com",
+    "phone_no": "+99361585172",
+    "gender": "male",
+    "birth_date": "1993-02-17",
+    "nationality_country_code": "TKM",
+    "documents": {
+      "local": "II-MR071193",
+      "local_expiry": "2030-01-01",
+      "global": "A1154916",
+      "global_expiry": "2029-06-15"
+    },
+    "credentials": {
+      "password_raw": "sohbet11kaka",
+      "digital_pin_raw": "12213345"
+    }
+  },
+  "shareholder": {
+    "share_percentage": 0.25,
+    "partner_type": "FOUNDING_PARTNER",
+    "board_member": true
+  },
+  "modules": {
+    "active_app_ids": [
+      "app1",
+      "app2",
+      "app3",
+      "app4",
+      "app5",
+      "app6",
+      "app7",
+      "app8",
+      "app9",
+      "app10",
+      "app11",
+      "app12",
+      "app13",
+      "app14",
+      "app15",
+      "app16",
+      "app17",
+      "app18",
+      "app19",
+      "app20",
+      "app21",
+      "app22",
+      "app23",
+      "app24",
+      "app25",
+      "app26",
+      "app27",
+      "app28",
+      "app29",
+      "app30"
+    ]
+  },
+  "layer_data": {
+    "mongodb": {
+      "user_profile": {
+        "theme": "dark",
+        "language": "tr",
+        "user_carts": {
+          "app1": [],
+          "app2": [],
+          "app3": [],
+          "app4": [],
+          "app5": [],
+          "app6": [],
+          "app7": [],
+          "app8": [],
+          "app9": [],
+          "app10": [],
+          "app11": [],
+          "app12": [],
+          "app13": [],
+          "app14": [],
+          "app15": [],
+          "app16": [],
+          "app17": [],
+          "app18": [],
+          "app19": [],
+          "app20": [],
+          "app21": [],
+          "app22": [],
+          "app23": [],
+          "app24": [],
+          "app25": [],
+          "app26": [],
+          "app27": [],
+          "app28": [],
+          "app29": [],
+          "app30": []
+        },
+        "notification_channels": [
+          "push",
+          "sms"
+        ]
+      }
+    },
+    "redis": {
+      "session_timeout": 86400,
+      "cache_priority": "critical"
+    }
+  }
+}

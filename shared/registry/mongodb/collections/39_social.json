@@ -1,0 +1,339 @@
+{
+  "collections": [
+    {
+      "name": "social_posts",
+      "table": "social_posts",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "notes": "Feed görünürlüğü (postStatus=1, visibility) ve TTL kararı Postgres'ten. Post ↔ media bağlantısı ayrı koleksiyon.",
+      "indexes": [
+        {
+          "name": "uq_social_posts_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_social_posts_author",
+          "key": {
+            "authorUserId": 1,
+            "postStatus": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_social_posts_feed",
+          "key": {
+            "postStatus": 1,
+            "visibility": 1,
+            "createdAt": -1
+          },
+          "partialFilterExpression": {
+            "postStatus": 1
+          }
+        },
+        {
+          "name": "ix_social_posts_type_time",
+          "key": {
+            "postType": 1,
+            "postStatus": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_social_posts_text",
+          "key": {
+            "caption": "text"
+          },
+          "weights": {
+            "caption": 1
+          },
+          "default_language": "none",
+          "notes": "Post/reel caption araması. Dilden bağımsız (Türkmen/Rus/İngilizce karışık)."
+        }
+      ]
+    },
+    {
+      "name": "social_post_media",
+      "table": "social_post_media",
+      "key": {
+        "post_id": "postId",
+        "media_asset_id": "mediaAssetId"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_spm_post_media",
+          "key": {
+            "postId": 1,
+            "mediaAssetId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_spm_main",
+          "key": {
+            "postId": 1
+          },
+          "unique": true,
+          "partialFilterExpression": {
+            "mediaRole": 0
+          }
+        },
+        {
+          "name": "ix_spm_media",
+          "key": {
+            "mediaAssetId": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "social_stories",
+      "table": "social_stories",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "notes": "24 saat TTL; expiresAt okuma anında uygulanır (postStatus=0 olanları göster).",
+      "indexes": [
+        {
+          "name": "uq_social_stories_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_social_stories_author",
+          "key": {
+            "authorUserId": 1,
+            "storyStatus": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_social_stories_active",
+          "key": {
+            "storyStatus": 1,
+            "expiresAt": 1
+          },
+          "partialFilterExpression": {
+            "storyStatus": 0
+          }
+        },
+        {
+          "name": "ix_social_stories_media",
+          "key": {
+            "mediaAssetId": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "social_story_views",
+      "table": "social_story_views",
+      "key": {
+        "story_id": "storyId",
+        "viewer_user_id": "viewerUserId"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_ssv_story_viewer",
+          "key": {
+            "storyId": 1,
+            "viewerUserId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_ssv_story",
+          "key": {
+            "storyId": 1,
+            "viewedAt": -1
+          }
+        },
+        {
+          "name": "ix_ssv_viewer",
+          "key": {
+            "viewerUserId": 1,
+            "viewedAt": -1
+          }
+        }
+      ]
+    },
+    {
+      "name": "user_follows",
+      "table": "user_follows",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "notes": "Takip ilişkisi. Feed sorguları için Mongo'da index'li. followerId → followingId.",
+      "indexes": [
+        {
+          "name": "uq_follow_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_follow_pair",
+          "key": {
+            "followerId": 1,
+            "followingId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_follow_following_active",
+          "key": {
+            "followingId": 1,
+            "followStatus": 1,
+            "createdAt": -1
+          },
+          "partialFilterExpression": {
+            "followStatus": 0
+          }
+        },
+        {
+          "name": "ix_follow_follower_active",
+          "key": {
+            "followerId": 1,
+            "followStatus": 1,
+            "createdAt": -1
+          },
+          "partialFilterExpression": {
+            "followStatus": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "social_post_likes",
+      "table": "social_post_likes",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_like_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_like_post_user",
+          "key": {
+            "postId": 1,
+            "userId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_like_post",
+          "key": {
+            "postId": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_like_user",
+          "key": {
+            "userId": 1,
+            "createdAt": -1
+          }
+        }
+      ]
+    },
+    {
+      "name": "social_post_comments",
+      "table": "social_post_comments",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_comment_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_comment_post_active",
+          "key": {
+            "postId": 1,
+            "createdAt": -1
+          },
+          "partialFilterExpression": {
+            "commentStatus": 0
+          }
+        },
+        {
+          "name": "ix_comment_user",
+          "key": {
+            "userId": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_comment_parent",
+          "key": {
+            "parentCommentId": 1,
+            "createdAt": 1
+          },
+          "partialFilterExpression": {
+            "parentCommentId": {
+              "$type": "long"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "social_post_views",
+      "table": "social_post_views",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_view_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_view_post_user",
+          "key": {
+            "postId": 1,
+            "userId": 1
+          },
+          "unique": true,
+          "partialFilterExpression": {
+            "userId": {
+              "$type": "int"
+            }
+          }
+        },
+        {
+          "name": "ix_view_post",
+          "key": {
+            "postId": 1
+          }
+        }
+      ]
+    }
+  ]
+}

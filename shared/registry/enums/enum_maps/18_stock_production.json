@@ -1,0 +1,84 @@
+{
+  "enums": {
+    "stock_movement_type": {
+      "0": "INBOUND",
+      "1": "ONLINE_SALE",
+      "2": "POS_SALE",
+      "3": "RETURN",
+      "4": "ADJUSTMENT"
+    },
+    "pos_session_status": {
+      "0": "OPEN",
+      "1": "CLOSED",
+      "2": "CLOSED_WITH_DIFFERENCE"
+    },
+    "pos_cash_movement_type": {
+      "0": "CASH_SALE",
+      "1": "CHANGE_GIVEN",
+      "2": "CASH_WITHDRAWAL_PAYOUT",
+      "3": "VOUCHER_SALE",
+      "4": "MANUAL_ADJUSTMENT"
+    },
+    "material_unit": {
+      "0": "PIECE",
+      "1": "KG",
+      "2": "TON",
+      "3": "LITER",
+      "4": "METER",
+      "5": "SQUARE_METER",
+      "6": "CUBIC_METER"
+    },
+    "raw_material_movement_type": {
+      "0": "PURCHASE_RECEIPT",
+      "1": "PRODUCTION_CONSUMPTION",
+      "2": "PRODUCTION_RETURN",
+      "3": "ADJUSTMENT",
+      "4": "WASTAGE",
+      "5": "SUPPLIER_RETURN"
+    },
+    "production_cadence": {
+      "0": "ONE_TIME",
+      "1": "DAILY",
+      "2": "WEEKLY",
+      "3": "MONTHLY"
+    },
+    "production_run_status": {
+      "0": "PLANNED",
+      "1": "IN_PROGRESS",
+      "2": "COMPLETED",
+      "3": "CANCELLED"
+    },
+    "custom_production_status": {
+      "0": "SPEC_PENDING",
+      "1": "PROOF_SENT",
+      "2": "APPROVED",
+      "3": "IN_PRODUCTION",
+      "4": "COMPLETED"
+    },
+    "delivery_frequency": {
+      "0": "ON_DEMAND",
+      "1": "DAILY",
+      "2": "WEEKLY",
+      "3": "MONTHLY"
+    },
+    "stock_sync_source": {
+      "0": "MANUAL_ENTRY",
+      "1": "API_PUSH",
+      "2": "FILE_IMPORT"
+    }
+  },
+  "columns": {
+    "stock_movements.movement_type": "stock_movement_type",
+    "pos_sessions.pos_session_status": "pos_session_status",
+    "pos_cash_movements.movement_type": "pos_cash_movement_type",
+    "raw_materials.unit_type": "material_unit",
+    "production_recipes.output_unit_type": "material_unit",
+    "raw_material_movements.movement_type": "raw_material_movement_type",
+    "production_schedules.cadence": "production_cadence",
+    "production_runs.cadence": "production_cadence",
+    "production_runs.production_run_status": "production_run_status",
+    "custom_production_details.custom_production_detail_status": "custom_production_status",
+    "distributor_relationships.delivery_frequency": "delivery_frequency",
+    "distributor_stock_sync_log.sync_source": "stock_sync_source"
+  }
+}

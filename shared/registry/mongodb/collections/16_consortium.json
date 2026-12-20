@@ -1,0 +1,189 @@
+{
+  "collections": [
+    {
+      "name": "consortiums",
+      "table": "consortiums",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_consortiums_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_consortiums_code",
+          "key": {
+            "consortiumCode": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_consortiums_lead",
+          "key": {
+            "leadInstitutionId": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_consortiums_type",
+          "key": {
+            "consortiumType": 1,
+            "isActive": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "consortium_members",
+      "table": "consortium_members",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_cm_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_cm_member",
+          "key": {
+            "consortiumId": 1,
+            "institutionId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_cm_institution",
+          "key": {
+            "institutionId": 1,
+            "isActive": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "consortium_resource_pools",
+      "table": "consortium_resource_pools",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_crp_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_crp_consortium",
+          "key": {
+            "consortiumId": 1,
+            "resourceType": 1,
+            "isActive": 1
+          }
+        },
+        {
+          "name": "ix_crp_provider",
+          "key": {
+            "providerInstitutionId": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "b2b_corporate_agreements",
+      "table": "b2b_corporate_agreements",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_b2b_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_b2b_buyer",
+          "key": {
+            "buyerInstitutionId": 1,
+            "isActive": 1,
+            "validUntil": 1
+          }
+        },
+        {
+          "name": "ix_b2b_seller",
+          "key": {
+            "sellerInstitutionId": 1,
+            "isActive": 1,
+            "validUntil": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "consortium_resource_usage",
+      "table": "consortium_resource_usage",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_cru_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_cru_consumer",
+          "key": {
+            "consumerInstitutionId": 1,
+            "usedAt": -1
+          }
+        },
+        {
+          "name": "ix_cru_pool",
+          "key": {
+            "poolId": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_cru_agreement",
+          "key": {
+            "agreementId": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_cru_beneficiary",
+          "key": {
+            "beneficiaryUserId": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_cru_tx",
+          "key": {
+            "transactionId": 1
+          }
+        }
+      ]
+    }
+  ]
+}

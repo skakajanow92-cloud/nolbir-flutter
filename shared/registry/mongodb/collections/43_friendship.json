@@ -1,0 +1,93 @@
+{
+  "collections": [
+    {
+      "name": "friendship_swipes",
+      "table": "friendship_swipes",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "notes": "Swipe kayıtları. action: 0=LIKE, 1=PASS. User-target pair unique.",
+      "indexes": [
+        {
+          "name": "uq_swipe_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_swipe_pair",
+          "key": {
+            "userId": 1,
+            "targetUserId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_swipe_user",
+          "key": {
+            "userId": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_swipe_target_like",
+          "key": {
+            "targetUserId": 1,
+            "action": 1
+          },
+          "partialFilterExpression": {
+            "action": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "friendships",
+      "table": "friendships",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "notes": "Aktif arkadaşlıklar. user_a_id < user_b_id normalize.",
+      "indexes": [
+        {
+          "name": "uq_friend_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_friend_pair",
+          "key": {
+            "userAId": 1,
+            "userBId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_friend_user_a_active",
+          "key": {
+            "userAId": 1,
+            "matchedAt": -1
+          },
+          "partialFilterExpression": {
+            "status": 0
+          }
+        },
+        {
+          "name": "ix_friend_user_b_active",
+          "key": {
+            "userBId": 1,
+            "matchedAt": -1
+          },
+          "partialFilterExpression": {
+            "status": 0
+          }
+        }
+      ]
+    }
+  ]
+}

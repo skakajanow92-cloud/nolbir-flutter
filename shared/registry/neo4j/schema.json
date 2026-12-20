@@ -12,7 +12,8 @@
       },
       "properties": [
         "user_name",
-        "is_active"
+        "is_active",
+        "is_private"
       ]
     },
     "Institution": {
@@ -37,6 +38,32 @@
         "consortium_code",
         "consortium_type",
         "is_active"
+      ]
+    },
+    "Channel": {
+      "table": "channels",
+      "key": {
+        "id": "channelId"
+      },
+      "properties": [
+        "channel_name",
+        "channel_handle",
+        "is_active",
+        "is_public",
+        "subscriber_count"
+      ]
+    },
+    "Video": {
+      "table": "channel_videos",
+      "key": {
+        "id": "videoId"
+      },
+      "properties": [
+        "title",
+        "channel_id",
+        "view_count",
+        "video_status",
+        "published_at"
       ]
     }
   },
@@ -70,7 +97,7 @@
         "branch_id",
         "started_at"
       ],
-      "lifecycle": "Yalnızca is_active = true iken vardır; is_active=false olunca ilişki silinir. Aynı kurumda birden fazla pozisyon olabileceği için anahtar positionId'dir."
+      "lifecycle": "Yalnızca is_active = true iken vardır; is_active=false olunca ilişki silinir. SQL'de aynı kullanıcı aynı kurumda aynı anda yalnızca bir aktif pozisyona sahip olabilir (uq_wip_user_institution); eski pozisyon kapatılıp yenisi açılabildiği için ilişki anahtarı positionId'dir."
     },
     "MEMBER_OF": {
       "from": "Institution",
@@ -81,7 +108,7 @@
         "consortium_id"
       ],
       "properties": [
-        "member_role",
+        "role_title",
         "joined_at"
       ],
       "lifecycle": "Yalnızca is_active = true iken vardır; pasife alınınca ilişki silinir."
@@ -129,6 +156,87 @@
         "created_at"
       ],
       "lifecycle": "Yalnızca rating_status = ACTIVE ve is_anonymous = false iken vardır; gizlenince, beklemeye alınınca veya anonim olunca ilişki silinir. Çalışan değerlendirmeleri de User düğümüne bağlanır (evaluator_type ile ayrışır)."
+    },
+    "DISTRIBUTOR_OF": {
+      "from": "Institution (distributor)",
+      "to": "Institution (manufacturer)",
+      "table": "distributor_relationships",
+      "key": [
+        "id"
+      ],
+      "properties": [
+        "id (relationshipId)",
+        "b2b_agreement_id",
+        "delivery_frequency",
+        "started_at"
+      ],
+      "lifecycle": "Yalnızca is_active = true iken vardır; pasife alınınca/ended_at dolunca ilişki silinir. Aynı üretici-distribütör çiftinde aynı anda tek aktif ilişki vardır (uq_distrel_active). Fiyat kademesi, minimum sipariş ve ödeme vadesi Mongo'dan okunur."
+    },
+    "FRIENDS_WITH": {
+      "from": "User",
+      "to": "User",
+      "table": "friendships",
+      "key": [
+        "id"
+      ],
+      "properties": [
+        "id (friendshipId)",
+        "status",
+        "matched_at"
+      ],
+      "lifecycle": "Yalnızca status = 0 (ACTIVE) iken vardır; ENDED olunca ilişki silinir. user_a_id < user_b_id normalize olduğu için çift yönlü MERGE (User)-[:FRIENDS_WITH]->(User) — graf'ta tek yönlü temsildir ama Cypher'da çift yönlü sorgulanır."
+    },
+    "LIKED": {
+      "from": "User",
+      "to": "User",
+      "table": "friendship_swipes",
+      "key": [
+        "user_id",
+        "target_user_id"
+      ],
+      "properties": [
+        "action",
+        "created_at"
+      ],
+      "lifecycle": "Sadece action = 0 (LIKE) iken vardır; PASS silinir. Tek yönlü."
+    },
+    "OWNS_CHANNEL": {
+      "from": "User",
+      "to": "Channel",
+      "table": "channels",
+      "key": [
+        "id"
+      ],
+      "properties": [
+        "created_at"
+      ],
+      "lifecycle": "Kanal sahibi değişmez. channel_id her zaman channels.id."
+    },
+    "SUBSCRIBES_TO": {
+      "from": "User",
+      "to": "Channel",
+      "table": "channel_subscriptions",
+      "key": [
+        "id"
+      ],
+      "properties": [
+        "id (subscriptionId)",
+        "created_at"
+      ],
+      "lifecycle": "Abonelik silinince ilişki silinir. Abone HER ZAMAN kullanıcı, kanal değil."
+    },
+    "HAS_VIDEO": {
+      "from": "Channel",
+      "to": "Video",
+      "table": "channel_videos",
+      "key": [
+        "id"
+      ],
+      "properties": [
+        "published_at",
+        "video_status"
+      ],
+      "lifecycle": "video_status = 1 (PUBLISHED) iken vardır; DRAFT/HIDDEN/DELETED olunca ilişki silinir."
     }
   },
   "constraints": [
@@ -137,7 +245,12 @@
     "CREATE CONSTRAINT works_at_position_unique IF NOT EXISTS FOR ()-[r:WORKS_AT]-() REQUIRE r.positionId IS UNIQUE",
     "CREATE CONSTRAINT consortium_id_unique IF NOT EXISTS FOR (c:Consortium) REQUIRE c.consortiumId IS UNIQUE",
     "CREATE CONSTRAINT b2b_agreement_unique IF NOT EXISTS FOR ()-[r:B2B_AGREEMENT]-() REQUIRE r.agreementId IS UNIQUE",
-    "CREATE CONSTRAINT rated_rating_unique IF NOT EXISTS FOR ()-[r:RATED]-() REQUIRE r.ratingId IS UNIQUE"
+    "CREATE CONSTRAINT rated_rating_unique IF NOT EXISTS FOR ()-[r:RATED]-() REQUIRE r.ratingId IS UNIQUE",
+    "CREATE CONSTRAINT distributor_of_unique IF NOT EXISTS FOR ()-[r:DISTRIBUTOR_OF]-() REQUIRE r.relationshipId IS UNIQUE",
+    "CREATE CONSTRAINT friendship_id_unique IF NOT EXISTS FOR ()-[r:FRIENDS_WITH]-() REQUIRE r.friendshipId IS UNIQUE",
+    "CREATE CONSTRAINT liked_pair_unique IF NOT EXISTS FOR ()-[r:LIKED]-() REQUIRE (r.fromUserId, r.toUserId) IS UNIQUE",
+    "CREATE CONSTRAINT channel_id_unique IF NOT EXISTS FOR (c:Channel) REQUIRE c.channelId IS UNIQUE",
+    "CREATE CONSTRAINT subscribes_to_unique IF NOT EXISTS FOR ()-[r:SUBSCRIBES_TO]-() REQUIRE r.subscriptionId IS UNIQUE"
   ],
   "indexes": [
     "CREATE INDEX user_name_idx IF NOT EXISTS FOR (u:User) ON (u.userName)",

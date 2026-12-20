@@ -1,0 +1,67 @@
+{
+  "enums": {
+    "sync_target": {
+      "0": "MONGODB",
+      "1": "NEO4J",
+      "2": "INFLUXDB",
+      "3": "REDIS",
+      "4": "MINIO",
+      "5": "AI_ANALYSIS",
+      "6": "MEDIA_SCAN",
+      "7": "MEDIA_TRANSCODE"
+    },
+    "data_operation": {
+      "0": "INSERT",
+      "1": "UPDATE",
+      "2": "DELETE"
+    },
+    "sync_outbox_status": {
+      "0": "PENDING",
+      "1": "PROCESSED",
+      "2": "FAILED"
+    },
+    "mqtt_access": {
+      "0": "READ",
+      "1": "WRITE",
+      "2": "READ_WRITE"
+    },
+    "genesis_action": {
+      "0": "FOUNDER_CREATED",
+      "1": "MODULE_ADDED",
+      "2": "MODULE_REMOVED",
+      "3": "FOUNDER_REVOKED"
+    },
+    "genesis_module": {
+      "0": "OPERATIONS_UI_MANAGEMENT",
+      "1": "FINANCE_BANK_AGREEMENTS",
+      "2": "VERIFICATION_INTERVIEWS"
+    },
+    "feature_key": {
+      "0": "WITHDRAWAL_ENABLED",
+      "1": "DEPOSIT_ENABLED",
+      "2": "TRANSFER_ENABLED",
+      "3": "B2B_EXCHANGE_ACTIVE",
+      "4": "CURRENCY_CONVERSION_ENABLED",
+      "5": "MARKETPLACE_ENABLED",
+      "6": "BETTING_ENABLED",
+      "7": "INSURANCE_ENABLED",
+      "8": "NEW_REGISTRATION_ENABLED",
+      "9": "INSTITUTION_FORMATION_ENABLED",
+      "10": "PAYROLL_ENABLED",
+      "11": "PROMOTIONS_ENABLED",
+      "12": "AI_ANALYSIS_ENABLED",
+      "13": "MAINTENANCE_MODE"
+    }
+  },
+  "columns": {
+    "sync_routing_rules.target_systems": "sync_target",
+    "sync_outbox.target_systems": "sync_target",
+    "sync_outbox.operation": "data_operation",
+    "audit_logs.action": "data_operation",
+    "sync_outbox.sync_outbox_status": "sync_outbox_status",
+    "mqtt_acl.rw": "mqtt_access",
+    "genesis_audit_log.action": "genesis_action",
+    "genesis_audit_log.modules_added": "genesis_module",
+    "system_feature_flags.feature_key": "feature_key"
+  }
+}

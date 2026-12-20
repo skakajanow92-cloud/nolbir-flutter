@@ -1,0 +1,84 @@
+{
+  "groups": [
+    {
+      "code": 3900,
+      "key": "REAL_ESTATE",
+      "name": "Gayrimenkul",
+      "kind": "REAL_ESTATE",
+      "licenses": [
+        "REAL_ESTATE_AGENCY",
+        "REAL_ESTATE_DEVELOPER",
+        "PROPERTY_MANAGEMENT",
+        "AUCTION_HOUSE"
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "code": 3901,
+      "key": "RESIDENTIAL_SALE",
+      "name": "Konut Satış",
+      "group": "REAL_ESTATE"
+    },
+    {
+      "code": 3902,
+      "key": "RESIDENTIAL_RENT_LONG",
+      "name": "Konut Uzun Dönem Kiralama",
+      "group": "REAL_ESTATE"
+    },
+    {
+      "code": 3903,
+      "key": "COMMERCIAL_SALE",
+      "name": "İşyeri Satış",
+      "group": "REAL_ESTATE"
+    },
+    {
+      "code": 3904,
+      "key": "COMMERCIAL_RENT",
+      "name": "İşyeri Kiralama",
+      "group": "REAL_ESTATE"
+    },
+    {
+      "code": 3905,
+      "key": "LAND_PLOT_SALE",
+      "name": "Arsa ve Arazi Satış",
+      "group": "REAL_ESTATE"
+    },
+    {
+      "code": 3906,
+      "key": "OFF_PLAN_PROJECT_SALE",
+      "name": "Proje Aşamasında Satış",
+      "group": "REAL_ESTATE"
+    },
+    {
+      "code": 3907,
+      "key": "PROPERTY_MANAGEMENT_SERVICE",
+      "name": "Mülk ve Site Yönetimi",
+      "group": "REAL_ESTATE"
+    },
+    {
+      "code": 3908,
+      "key": "REAL_ESTATE_VALUATION",
+      "name": "Gayrimenkul Değerleme",
+      "group": "REAL_ESTATE"
+    },
+    {
+      "code": 3909,
+      "key": "REAL_ESTATE_AUCTION",
+      "name": "Gayrimenkul Açık Artırması",
+      "group": "REAL_ESTATE"
+    },
+    {
+      "code": 3910,
+      "key": "PARKING_STORAGE_RENT",
+      "name": "Otopark ve Depo Kiralama",
+      "group": "REAL_ESTATE"
+    },
+    {
+      "code": 3999,
+      "key": "REAL_ESTATE_OTHER",
+      "name": "Diğer – Gayrimenkul",
+      "group": "REAL_ESTATE"
+    }
+  ]
+}

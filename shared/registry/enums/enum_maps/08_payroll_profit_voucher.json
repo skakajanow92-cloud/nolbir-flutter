@@ -1,0 +1,37 @@
+{
+  "enums": {
+    "payroll_status": {
+      "0": "DRAFT",
+      "1": "APPROVED",
+      "2": "PAID",
+      "3": "CANCELLED"
+    },
+    "payroll_line_type": {
+      "0": "BASE_SALARY",
+      "1": "COMMISSION",
+      "2": "INCOME_TAX",
+      "3": "SOCIAL_SECURITY",
+      "4": "OTHER_TAX",
+      "5": "OTHER_DEDUCTION",
+      "6": "NET_PAYMENT"
+    },
+    "distribution_status": {
+      "0": "PENDING_APPROVAL",
+      "1": "APPROVED",
+      "2": "DISTRIBUTED",
+      "3": "CANCELLED"
+    },
+    "voucher_batch_status": {
+      "0": "PENDING_APPROVAL",
+      "1": "APPROVED",
+      "2": "ISSUED",
+      "3": "CANCELLED"
+    }
+  },
+  "columns": {
+    "payroll_runs.payroll_status": "payroll_status",
+    "payroll_lines.line_type": "payroll_line_type",
+    "profit_distributions.distribution_status": "distribution_status",
+    "voucher_batches.batch_status": "voucher_batch_status"
+  }
+}

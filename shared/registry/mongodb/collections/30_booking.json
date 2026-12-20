@@ -1,0 +1,77 @@
+{
+  "collections": [
+    {
+      "name": "booking_availability_slots",
+      "table": "booking_availability_slots",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "notes": "Okuma kopyası; kapasite kararı Postgres'ten.",
+      "indexes": [
+        {
+          "name": "uq_bas_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_bas_slot",
+          "key": {
+            "listingId": 1,
+            "branchId": 1,
+            "slotStart": 1,
+            "slotEnd": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_bas_listing_time",
+          "key": {
+            "listingId": 1,
+            "slotStart": 1,
+            "slotEnd": 1
+          }
+        },
+        {
+          "name": "ix_bas_branch",
+          "key": {
+            "branchId": 1,
+            "slotStart": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "booking_details",
+      "table": "booking_details",
+      "key": {
+        "order_item_id": "orderItemId"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_bd_orderItemId",
+          "key": {
+            "orderItemId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_bd_slot",
+          "key": {
+            "availabilitySlotId": 1
+          }
+        },
+        {
+          "name": "ix_bd_checkin",
+          "key": {
+            "checkInAt": 1
+          },
+          "sparse": true
+        }
+      ]
+    }
+  ]
+}

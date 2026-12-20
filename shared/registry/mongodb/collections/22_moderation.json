@@ -1,0 +1,233 @@
+{
+  "collections": [
+    {
+      "name": "complaints",
+      "table": "complaints",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [
+        "admin_note"
+      ],
+      "indexes": [
+        {
+          "name": "uq_complaints_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_complaints_reporter",
+          "key": {
+            "reporterRootId": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_complaints_target",
+          "key": {
+            "targetRootId": 1,
+            "createdAt": -1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_complaints_status_route",
+          "key": {
+            "complaintStatus": 1,
+            "escalatedToSystem": 1,
+            "createdAt": -1
+          }
+        }
+      ]
+    },
+    {
+      "name": "notification_campaigns",
+      "table": "notification_campaigns",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [
+        "sender_worker_id",
+        "target_user_ids"
+      ],
+      "indexes": [
+        {
+          "name": "uq_nc_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_nc_created",
+          "key": {
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_nc_scope",
+          "key": {
+            "targetScope": 1,
+            "createdAt": -1
+          }
+        }
+      ]
+    },
+    {
+      "name": "notification_deliveries",
+      "table": "notification_deliveries",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_nd_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_nd_campaign_user",
+          "key": {
+            "campaignId": 1,
+            "userId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_nd_inbox",
+          "key": {
+            "userId": 1,
+            "isRead": 1,
+            "createdAt": -1
+          }
+        }
+      ]
+    },
+    {
+      "name": "content_reports",
+      "table": "content_reports",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [
+        "reviewed_by_user_id"
+      ],
+      "indexes": [
+        {
+          "name": "uq_report_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_report_status_pending",
+          "key": {
+            "reportStatus": 1,
+            "createdAt": -1
+          },
+          "partialFilterExpression": {
+            "reportStatus": 0
+          }
+        },
+        {
+          "name": "ix_report_target",
+          "key": {
+            "targetType": 1,
+            "targetId": 1
+          }
+        },
+        {
+          "name": "ix_report_reporter",
+          "key": {
+            "reporterUserId": 1,
+            "createdAt": -1
+          }
+        }
+      ]
+    },
+    {
+      "name": "moderation_actions",
+      "table": "moderation_actions",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_action_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_action_moderator",
+          "key": {
+            "moderatorUserId": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_action_target",
+          "key": {
+            "targetType": 1,
+            "targetId": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_action_type",
+          "key": {
+            "actionType": 1,
+            "createdAt": -1
+          }
+        }
+      ]
+    },
+    {
+      "name": "user_bans",
+      "table": "user_bans",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [
+        "revoked_by_user_id"
+      ],
+      "indexes": [
+        {
+          "name": "uq_ban_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_ban_active_user",
+          "key": {
+            "userId": 1
+          },
+          "unique": true,
+          "partialFilterExpression": {
+            "banStatus": 0
+          }
+        },
+        {
+          "name": "ix_ban_user_active",
+          "key": {
+            "userId": 1,
+            "bannedAt": -1
+          },
+          "partialFilterExpression": {
+            "banStatus": 0
+          }
+        }
+      ]
+    }
+  ]
+}

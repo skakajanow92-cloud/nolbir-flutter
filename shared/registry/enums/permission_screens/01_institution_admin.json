@@ -1,0 +1,262 @@
+{
+  "modules": [
+    {
+      "code": 100,
+      "key": "INSTITUTION_ADMIN",
+      "name": "Kurum Yönetimi",
+      "audience": "INSTITUTION",
+      "required_licenses_any": []
+    },
+    {
+      "code": 200,
+      "key": "BRANCH_MANAGEMENT",
+      "name": "Şube Yönetimi",
+      "audience": "INSTITUTION",
+      "required_licenses_any": []
+    }
+  ],
+  "permissions": [
+    {
+      "code": 101,
+      "key": "INSTITUTION_PROFILE_VIEW",
+      "name": "Kurum profilini görüntüle",
+      "module": "INSTITUTION_ADMIN",
+      "is_sensitive": false,
+      "is_default_for_employee": true,
+      "four_eyes": false,
+      "primary_screen": "/inst/dashboard"
+    },
+    {
+      "code": 102,
+      "key": "INSTITUTION_PROFILE_MANAGE",
+      "name": "Kurum profilini düzenle",
+      "module": "INSTITUTION_ADMIN",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/profile/edit"
+    },
+    {
+      "code": 103,
+      "key": "INSTITUTION_DOCUMENTS_MANAGE",
+      "name": "Kurum belgelerini yönet",
+      "module": "INSTITUTION_ADMIN",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/documents"
+    },
+    {
+      "code": 104,
+      "key": "WORKER_PERMISSIONS_MANAGE",
+      "name": "Çalışan yetkilerini yönet",
+      "module": "INSTITUTION_ADMIN",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/permissions"
+    },
+    {
+      "code": 105,
+      "key": "INSTITUTION_SETTINGS_MANAGE",
+      "name": "Kurum ayarlarını yönet",
+      "module": "INSTITUTION_ADMIN",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/settings"
+    },
+    {
+      "code": 106,
+      "key": "INSTITUTION_ANALYTICS_VIEW",
+      "name": "Kurum analitiğini görüntüle",
+      "module": "INSTITUTION_ADMIN",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/analytics"
+    },
+    {
+      "code": 107,
+      "key": "INSTITUTION_ANALYTICS_EXPORT",
+      "name": "Analitiği dışa aktar",
+      "module": "INSTITUTION_ADMIN",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/analytics/export"
+    },
+    {
+      "code": 201,
+      "key": "BRANCH_VIEW",
+      "name": "Şubeleri görüntüle",
+      "module": "BRANCH_MANAGEMENT",
+      "is_sensitive": false,
+      "is_default_for_employee": true,
+      "four_eyes": false,
+      "primary_screen": "/inst/branches"
+    },
+    {
+      "code": 202,
+      "key": "BRANCH_MANAGE",
+      "name": "Şube bilgilerini düzenle",
+      "module": "BRANCH_MANAGEMENT",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/branches/edit"
+    },
+    {
+      "code": 203,
+      "key": "BRANCH_APPLICATION_SUBMIT",
+      "name": "Yeni şube başvurusu yap",
+      "module": "BRANCH_MANAGEMENT",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/branches/new"
+    },
+    {
+      "code": 204,
+      "key": "BRANCH_CLOSURE_REQUEST",
+      "name": "Şube kapatma talebi başlat",
+      "module": "BRANCH_MANAGEMENT",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/branches/closure"
+    }
+  ],
+  "screens": [
+    {
+      "code": 101,
+      "route": "/inst/dashboard",
+      "name": "Kurum Panosu",
+      "module": "INSTITUTION_ADMIN",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "INSTITUTION_PROFILE_VIEW"
+      ]
+    },
+    {
+      "code": 102,
+      "route": "/inst/profile",
+      "name": "Kurum Profili",
+      "module": "INSTITUTION_ADMIN",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "INSTITUTION_PROFILE_VIEW"
+      ]
+    },
+    {
+      "code": 103,
+      "route": "/inst/profile/edit",
+      "name": "Profili Düzenle",
+      "module": "INSTITUTION_ADMIN",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "INSTITUTION_PROFILE_MANAGE"
+      ]
+    },
+    {
+      "code": 104,
+      "route": "/inst/documents",
+      "name": "Kurum Belgeleri",
+      "module": "INSTITUTION_ADMIN",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "INSTITUTION_DOCUMENTS_MANAGE"
+      ]
+    },
+    {
+      "code": 105,
+      "route": "/inst/permissions",
+      "name": "Çalışan Yetkileri",
+      "module": "INSTITUTION_ADMIN",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "WORKER_PERMISSIONS_MANAGE"
+      ]
+    },
+    {
+      "code": 106,
+      "route": "/inst/settings",
+      "name": "Kurum Ayarları",
+      "module": "INSTITUTION_ADMIN",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "INSTITUTION_SETTINGS_MANAGE"
+      ]
+    },
+    {
+      "code": 107,
+      "route": "/inst/analytics",
+      "name": "Analitik",
+      "module": "INSTITUTION_ADMIN",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "INSTITUTION_ANALYTICS_VIEW"
+      ]
+    },
+    {
+      "code": 108,
+      "route": "/inst/analytics/export",
+      "name": "Analitik Dışa Aktarım",
+      "module": "INSTITUTION_ADMIN",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "INSTITUTION_ANALYTICS_EXPORT"
+      ]
+    },
+    {
+      "code": 201,
+      "route": "/inst/branches",
+      "name": "Şubeler",
+      "module": "BRANCH_MANAGEMENT",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "BRANCH_VIEW"
+      ]
+    },
+    {
+      "code": 202,
+      "route": "/inst/branches/detail",
+      "name": "Şube Detayı",
+      "module": "BRANCH_MANAGEMENT",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "BRANCH_VIEW"
+      ]
+    },
+    {
+      "code": 203,
+      "route": "/inst/branches/edit",
+      "name": "Şube Düzenle",
+      "module": "BRANCH_MANAGEMENT",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "BRANCH_MANAGE"
+      ]
+    },
+    {
+      "code": 204,
+      "route": "/inst/branches/new",
+      "name": "Yeni Şube Başvurusu",
+      "module": "BRANCH_MANAGEMENT",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "BRANCH_APPLICATION_SUBMIT"
+      ]
+    },
+    {
+      "code": 205,
+      "route": "/inst/branches/closure",
+      "name": "Şube Kapatma",
+      "module": "BRANCH_MANAGEMENT",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "BRANCH_CLOSURE_REQUEST"
+      ]
+    }
+  ]
+}

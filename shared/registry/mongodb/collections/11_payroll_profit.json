@@ -1,0 +1,110 @@
+{
+  "collections": [
+    {
+      "name": "payroll_runs",
+      "table": "payroll_runs",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_pr_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_pr_institution_period",
+          "key": {
+            "institutionId": 1,
+            "periodStart": -1
+          }
+        },
+        {
+          "name": "ix_pr_status",
+          "key": {
+            "payrollStatus": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "profit_distributions",
+      "table": "profit_distributions",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_pd_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_pd_approval",
+          "key": {
+            "approvalId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_pd_institution_period",
+          "key": {
+            "institutionId": 1,
+            "periodEnd": -1
+          }
+        },
+        {
+          "name": "ix_pd_status",
+          "key": {
+            "distributionStatus": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "profit_distribution_lines",
+      "table": "profit_distribution_lines",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_pdl_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_pdl_shareholder",
+          "key": {
+            "distributionId": 1,
+            "shareholderId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_pdl_user",
+          "key": {
+            "userId": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_pdl_institution",
+          "key": {
+            "institutionId": 1,
+            "createdAt": -1
+          }
+        }
+      ]
+    }
+  ]
+}

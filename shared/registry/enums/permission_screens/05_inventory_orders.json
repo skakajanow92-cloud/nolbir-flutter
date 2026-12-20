@@ -1,0 +1,349 @@
+{
+  "modules": [
+    {
+      "code": 1000,
+      "key": "INVENTORY",
+      "name": "Stok",
+      "audience": "INSTITUTION",
+      "required_licenses_any": []
+    },
+    {
+      "code": 1100,
+      "key": "ORDERS",
+      "name": "Sipariş Yönetimi",
+      "audience": "INSTITUTION",
+      "required_licenses_any": []
+    },
+    {
+      "code": 1200,
+      "key": "BOOKINGS",
+      "name": "Rezervasyon ve Randevu",
+      "audience": "INSTITUTION",
+      "required_licenses_any": []
+    }
+  ],
+  "permissions": [
+    {
+      "code": 1001,
+      "key": "STOCK_VIEW",
+      "name": "Stok görüntüle",
+      "module": "INVENTORY",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/inventory"
+    },
+    {
+      "code": 1002,
+      "key": "STOCK_RECEIVE",
+      "name": "Mal kabul",
+      "module": "INVENTORY",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/inventory/receive"
+    },
+    {
+      "code": 1003,
+      "key": "STOCK_ADJUST",
+      "name": "Stok düzeltme",
+      "module": "INVENTORY",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/inventory/adjust"
+    },
+    {
+      "code": 1004,
+      "key": "STOCK_TRANSFER",
+      "name": "Şubeler arası stok transferi",
+      "module": "INVENTORY",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/inventory/transfer"
+    },
+    {
+      "code": 1005,
+      "key": "LOT_EXPIRY_MANAGE",
+      "name": "Parti ve son kullanma yönet",
+      "module": "INVENTORY",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/inventory/lots"
+    },
+    {
+      "code": 1101,
+      "key": "ORDER_VIEW",
+      "name": "Siparişleri görüntüle",
+      "module": "ORDERS",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/orders"
+    },
+    {
+      "code": 1102,
+      "key": "ORDER_PROCESS",
+      "name": "Sipariş hazırla ve durum güncelle",
+      "module": "ORDERS",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/orders/process"
+    },
+    {
+      "code": 1103,
+      "key": "ORDER_CANCEL",
+      "name": "Sipariş iptal et",
+      "module": "ORDERS",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/orders/cancel"
+    },
+    {
+      "code": 1104,
+      "key": "ORDER_ASSIGN",
+      "name": "Siparişi çalışana ata",
+      "module": "ORDERS",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/orders/assign"
+    },
+    {
+      "code": 1105,
+      "key": "ORDER_EXPORT",
+      "name": "Siparişleri dışa aktar",
+      "module": "ORDERS",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/orders/export"
+    },
+    {
+      "code": 1201,
+      "key": "BOOKING_VIEW",
+      "name": "Rezervasyonları görüntüle",
+      "module": "BOOKINGS",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/bookings"
+    },
+    {
+      "code": 1202,
+      "key": "BOOKING_MANAGE",
+      "name": "Rezervasyon yönet",
+      "module": "BOOKINGS",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/bookings/detail"
+    },
+    {
+      "code": 1203,
+      "key": "SLOT_MANAGE",
+      "name": "Müsaitlik slotlarını yönet",
+      "module": "BOOKINGS",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/bookings/slots"
+    },
+    {
+      "code": 1204,
+      "key": "BOOKING_CHECKIN",
+      "name": "Giriş ve çıkış işlemi",
+      "module": "BOOKINGS",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/bookings/checkin"
+    },
+    {
+      "code": 1205,
+      "key": "BOOKING_CANCEL_REFUND",
+      "name": "Rezervasyon iptal ve iade",
+      "module": "BOOKINGS",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/bookings/cancel"
+    }
+  ],
+  "screens": [
+    {
+      "code": 1001,
+      "route": "/inst/inventory",
+      "name": "Stok Durumu",
+      "module": "INVENTORY",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "STOCK_VIEW"
+      ]
+    },
+    {
+      "code": 1002,
+      "route": "/inst/inventory/movements",
+      "name": "Stok Hareketleri",
+      "module": "INVENTORY",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "STOCK_VIEW"
+      ]
+    },
+    {
+      "code": 1003,
+      "route": "/inst/inventory/receive",
+      "name": "Mal Kabul",
+      "module": "INVENTORY",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "STOCK_RECEIVE"
+      ]
+    },
+    {
+      "code": 1004,
+      "route": "/inst/inventory/adjust",
+      "name": "Stok Düzeltme",
+      "module": "INVENTORY",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "STOCK_ADJUST"
+      ]
+    },
+    {
+      "code": 1005,
+      "route": "/inst/inventory/transfer",
+      "name": "Şube Transferi",
+      "module": "INVENTORY",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "STOCK_TRANSFER"
+      ]
+    },
+    {
+      "code": 1006,
+      "route": "/inst/inventory/lots",
+      "name": "Parti ve SKT",
+      "module": "INVENTORY",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "LOT_EXPIRY_MANAGE"
+      ]
+    },
+    {
+      "code": 1101,
+      "route": "/inst/orders",
+      "name": "Siparişler",
+      "module": "ORDERS",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "ORDER_VIEW"
+      ]
+    },
+    {
+      "code": 1102,
+      "route": "/inst/orders/detail",
+      "name": "Sipariş Detayı",
+      "module": "ORDERS",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "ORDER_VIEW"
+      ]
+    },
+    {
+      "code": 1103,
+      "route": "/inst/orders/process",
+      "name": "Sipariş Hazırlama",
+      "module": "ORDERS",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "ORDER_PROCESS"
+      ]
+    },
+    {
+      "code": 1104,
+      "route": "/inst/orders/cancel",
+      "name": "Sipariş İptali",
+      "module": "ORDERS",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "ORDER_CANCEL"
+      ]
+    },
+    {
+      "code": 1105,
+      "route": "/inst/orders/assign",
+      "name": "Sipariş Atama",
+      "module": "ORDERS",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "ORDER_ASSIGN"
+      ]
+    },
+    {
+      "code": 1106,
+      "route": "/inst/orders/export",
+      "name": "Sipariş Dışa Aktarım",
+      "module": "ORDERS",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "ORDER_EXPORT"
+      ]
+    },
+    {
+      "code": 1201,
+      "route": "/inst/bookings",
+      "name": "Rezervasyonlar",
+      "module": "BOOKINGS",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "BOOKING_VIEW"
+      ]
+    },
+    {
+      "code": 1202,
+      "route": "/inst/bookings/detail",
+      "name": "Rezervasyon Detayı",
+      "module": "BOOKINGS",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "BOOKING_MANAGE"
+      ]
+    },
+    {
+      "code": 1203,
+      "route": "/inst/bookings/slots",
+      "name": "Müsaitlik Takvimi",
+      "module": "BOOKINGS",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "SLOT_MANAGE"
+      ]
+    },
+    {
+      "code": 1204,
+      "route": "/inst/bookings/checkin",
+      "name": "Giriş ve Çıkış",
+      "module": "BOOKINGS",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "BOOKING_CHECKIN"
+      ]
+    },
+    {
+      "code": 1205,
+      "route": "/inst/bookings/cancel",
+      "name": "İptal ve İade",
+      "module": "BOOKINGS",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "BOOKING_CANCEL_REFUND"
+      ]
+    }
+  ]
+}

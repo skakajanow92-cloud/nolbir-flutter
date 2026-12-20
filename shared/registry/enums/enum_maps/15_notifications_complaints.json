@@ -1,0 +1,60 @@
+{
+  "enums": {
+    "notification_sender_type": {
+      "0": "SYSTEM",
+      "1": "INSTITUTION"
+    },
+    "notification_target_scope": {
+      "0": "ALL_USERS",
+      "1": "INSTITUTION",
+      "2": "SPECIFIC_USERS",
+      "3": "FILTERED"
+    },
+    "notification_severity": {
+      "0": "INFO",
+      "1": "WARNING",
+      "2": "CRITICAL"
+    },
+     "complaint_reason_category": {
+      "0": "FRAUD_SCAM",
+      "1": "HARASSMENT_ABUSE",
+      "2": "NON_DELIVERY",
+      "3": "DEFECTIVE_PRODUCT_OR_SERVICE",
+      "4": "MISLEADING_LISTING",
+      "5": "PRIVACY_VIOLATION",
+      "6": "POLICY_VIOLATION",
+      "7": "UNPROFESSIONAL_CONDUCT",
+      "8": "OTHER"
+    },
+    "complaint_status": {
+      "0": "OPEN",
+      "1": "UNDER_REVIEW",
+      "2": "RESOLVED",
+      "3": "DISMISSED"
+    },
+    "user_notification_type": {
+      "0": "FOLLOW",
+      "1": "LIKE",
+      "2": "COMMENT",
+      "3": "COMMENT_REPLY",
+      "4": "MENTION",
+      "5": "DM",
+      "6": "FRIEND_MATCH",
+      "7": "CHANNEL_SUBSCRIPTION"
+    },
+    "user_notification_status": {
+      "0": "UNREAD",
+      "1": "READ",
+      "2": "ARCHIVED"
+    }
+  },
+  "columns": {
+    "notification_campaigns.sender_type": "notification_sender_type",
+    "notification_campaigns.target_scope": "notification_target_scope",
+    "notification_campaigns.notification_campaign_severity": "notification_severity",
+    "complaints.reason_category": "complaint_reason_category",
+    "complaints.complaint_status": "complaint_status",
+    "user_notifications.notification_type": "user_notification_type",
+    "user_notifications.notification_status": "user_notification_status"
+  }
+}

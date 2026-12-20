@@ -3,7 +3,9 @@
     "rules": [
         "Bucket adları enum_maps.json minio_bucket ile birebir aynıdır; media_assets.minio_bucket SMALLINT kodu burayı gösterir.",
         "Yükleme önce media-quarantine'e düşer; tarama temiz çıkınca ilgili bucket'a taşınır, bulaşıksa karantinada kalır.",
-        "Object key biçimi: <ownerUserId>/<assetId>/<dosya>; segmentler media-hls altında <assetId>/ klasöründe."
+        "Object key biçimi: <ownerUserId>/<assetId>/<dosya>; segmentler media-hls altında <assetId>/ klasöründe.",
+        "media_asset_storage_refs.bucket_name bu dosyadaki name değeriyle, object_key media_assets.minio_object_key ile aynı olmalıdır; storage_backend 'MINIO' kalır. Dosya taşınınca (karantina -> hedef bucket) her ikisi de güncellenir.",
+        "media_assets.thumbnail_object_key media-thumbnails bucket'ındaki nesneyi; segment_count ve segment_duration_seconds media-hls altındaki segmentleri tarif eder."
     ],
     "buckets": [
         {

@@ -1,0 +1,336 @@
+{
+  "version": 2,
+  "note": "Genesis config — TMT bazlı, hisse otomatik hesaplanır. contribution_percentage = kullanıcı bakiyesinin yüzde kaçı bu şirkete katkı.",
+  "defaults": {
+    "country_code": 0,
+    "legal_form": 3,
+    "currency_code": 4,
+    "capital_currency": 4,
+    "board_approval_threshold": 0.5
+  },
+  "bank": {
+    "name": "Türkmenbaşy Döwlet Täjirçilik Banky (TEST)",
+    "license_number": "TM-BANK-TEST-0001",
+    "country_code": 0
+  },
+  "partners": {
+    "founder@nolbir.local": {
+      "email": "founder@nolbir.local",
+      "phone_no": "+99361100001",
+      "password": "sohbet11",
+      "user_name": "founder",
+      "full_name": "Söhbet Kakajanow",
+      "birth_date": "1993-02-17",
+      "nationality_country_code": 0,
+      "initial_balance": {
+        "TMT": "300000.00000000"
+      },
+      "id_document": {
+        "number": "TM-TEST-0001993",
+        "type": 0,
+        "country_code": 0,
+        "valid_from": "2024-03-01",
+        "valid_until": "2034-03-01",
+        "verification_level": 3
+      }
+    },
+    "founder2@nolbir.local": {
+      "email": "founder2@nolbir.local",
+      "phone_no": "+99361100011",
+      "password": "sohbet11",
+      "user_name": "founder2",
+      "full_name": "Bagul Orazowa",
+      "birth_date": "1998-09-22",
+      "nationality_country_code": 0,
+      "initial_balance": {
+        "TMT": "26000.00000000"
+      },
+      "id_document": {
+        "number": "TM-TEST-0001998",
+        "type": 0,
+        "country_code": 0,
+        "valid_from": "2024-03-07",
+        "valid_until": "2034-03-07",
+        "verification_level": 3
+      }
+    },
+    "founder3@nolbir.local": {
+      "email": "founder3@nolbir.local",
+      "phone_no": "+99361100012",
+      "password": "sohbet11",
+      "user_name": "founder3",
+      "full_name": "Geldimyrat Gylyjow",
+      "birth_date": "1970-05-14",
+      "nationality_country_code": 0,
+      "initial_balance": {
+        "TMT": "22500.00000000"
+      },
+      "id_document": {
+        "number": "TM-TEST-0001970",
+        "type": 0,
+        "country_code": 0,
+        "valid_from": "2024-03-07",
+        "valid_until": "2034-03-07",
+        "verification_level": 3
+      }
+    },
+    "finans1@nolbir.local": {
+      "email": "finans1@nolbir.local",
+      "phone_no": "+99361100002",
+      "password": "sohbet11",
+      "user_name": "finans1",
+      "full_name": "Serdar Aşyrow",
+      "birth_date": "1988-05-10",
+      "nationality_country_code": 0,
+      "initial_balance": {
+        "TMT": "61000.00000000"
+      },
+      "id_document": {
+        "number": "TM-TEST-0001988",
+        "type": 0,
+        "country_code": 0,
+        "valid_from": "2024-03-10",
+        "valid_until": "2034-03-10",
+        "verification_level": 3
+      }
+    },
+    "finans2@nolbir.local": {
+      "email": "finans2@nolbir.local",
+      "phone_no": "+99361100003",
+      "password": "sohbet11",
+      "user_name": "finans2",
+      "full_name": "Mähri Berdiýewa",
+      "birth_date": "1990-09-22",
+      "nationality_country_code": 0,
+      "initial_balance": {
+        "TMT": "18000.00000000"
+      },
+      "id_document": {
+        "number": "TM-TEST-0001990",
+        "type": 0,
+        "country_code": 0,
+        "valid_from": "2024-03-07",
+        "valid_until": "2034-03-07",
+        "verification_level": 3
+      }
+    },
+    "analiz1@nolbir.local": {
+      "email": "analiz1@nolbir.local",
+      "phone_no": "+99361100004",
+      "password": "sohbet11",
+      "user_name": "analiz1",
+      "full_name": "Aýna Rejepowa",
+      "birth_date": "1991-11-03",
+      "nationality_country_code": 0,
+      "initial_balance": {
+        "TMT": "30000.00000000"
+      },
+      "id_document": {
+        "number": "TM-TEST-0001991",
+        "type": 0,
+        "country_code": 0,
+        "valid_from": "2024-03-11",
+        "valid_until": "2034-03-11",
+        "verification_level": 3
+      }
+    },
+    "analiz2@nolbir.local": {
+      "email": "analiz2@nolbir.local",
+      "phone_no": "+99361100005",
+      "password": "sohbet11",
+      "user_name": "analiz2",
+      "full_name": "Batyr Annayew",
+      "birth_date": "1985-07-15",
+      "nationality_country_code": 0,
+      "initial_balance": {
+        "TMT": "20000.00000000"
+      },
+      "id_document": {
+        "number": "TM-TEST-0001985",
+        "type": 0,
+        "country_code": 0,
+        "valid_from": "2024-03-07",
+        "valid_until": "2034-03-07",
+        "verification_level": 3
+      }
+    }
+  },
+  "companies": [
+    {
+      "role": "PLATFORM_OPERATOR",
+      "name": "Nolbir Ýazylym Hususy Kärhanasy",
+      "tax_number": "TM-TEST-55443322",
+      "tax_office": "Aşgabat Baş Salgyt Edarasy",
+      "registration_number": "REG-TM-2024-0001",
+      "legal_form": 3,
+      "country_code": 0,
+      "currency_code": 4,
+      "office_address": "Büzmeýin etraby, Magtymguly şaýoly 17, Aşgabat, Türkmenistan",
+      "licenses": [
+        0,
+        2
+      ],
+      "wallets": {
+        "institution_currencies": [
+          4,
+          0,
+          1
+        ]
+      },
+      "bank_accounts": [
+        {
+          "currency_code": 4,
+          "initial_balance": "0",
+          "account_role": 2
+        }
+      ],
+      "partner_banks": [
+        {
+          "licensed_bank_code": "TM-BANK-002",
+          "bank_license_media_id": null,
+          "valid_from": "2024-01-01",
+          "valid_until": null
+        }
+      ],
+      "partners": [
+        {
+          "email": "founder@nolbir.local",
+          "contribution_percentage": 0.15,
+          "position_type": 3,
+          "board_member": true
+        },
+        {
+          "email": "founder2@nolbir.local",
+          "contribution_percentage": 0.20,
+          "position_type": 3,
+          "board_member": true
+        },
+        {
+          "email": "founder3@nolbir.local",
+          "contribution_percentage": 0.50,
+          "position_type": 2,
+          "board_member": true
+        }
+      ]
+    },
+    {
+      "role": "FINANCE_SERVICES",
+      "name": "Sohbet Finans Group Hususy Kärhanasy",
+      "tax_number": "TM-TEST-FIN-62354965",
+      "tax_office": "Aşgabat Baş Salgyt Edarasy",
+      "registration_number": "REG-TM-2024-0002",
+      "legal_form": 3,
+      "country_code": 0,
+      "currency_code": 4,
+      "office_address": "Büzmeýin etraby, Magtymguly şaýoly 19, Aşgabat, Türkmenistan",
+      "licenses": [
+        11,
+        17,
+        1
+      ],
+      "wallets": {
+        "institution_currencies": [
+          4,
+          0,
+          1
+        ]
+      },
+      "bank_accounts": [
+        {
+          "currency_code": 4,
+          "initial_balance": "0",
+          "account_role": 1
+        },
+        {
+          "currency_code": 1,
+          "initial_balance": "0",
+          "account_role": 1
+        }
+      ],
+      "partner_banks": [
+        {
+          "licensed_bank_code": "TM-BANK-001",
+          "bank_license_media_id": null,
+          "valid_from": "2024-01-01",
+          "valid_until": null
+        }
+      ],
+      "partners": [
+        {
+          "email": "founder@nolbir.local",
+          "contribution_percentage": 0.20,
+          "position_type": 3,
+          "board_member": true
+        },
+        {
+          "email": "finans1@nolbir.local",
+          "contribution_percentage": 0.60,
+          "position_type": 3,
+          "board_member": true
+        },
+        {
+          "email": "finans2@nolbir.local",
+          "contribution_percentage": 0.60,
+          "position_type": 2,
+          "board_member": true
+        }
+      ]
+    },
+    {
+      "role": "ANALYTICS",
+      "name": "Aý Trend Analiz Işleri Hususy Kärhanasy",
+      "tax_number": "TM-TEST-ANL-911876213",
+      "tax_office": "Aşgabat Baş Salgyt Edarasy",
+      "registration_number": "REG-TM-2024-0003",
+      "legal_form": 3,
+      "country_code": 0,
+      "currency_code": 4,
+      "office_address": "Büzmeýin etraby, Magtymguly şaýoly 21, Aşgabat, Türkmenistan",
+      "licenses": [
+        120,
+        111
+      ],
+      "wallets": {
+        "institution_currencies": [
+          4,
+          0
+        ]
+      },
+      "bank_accounts": [
+        {
+          "currency_code": 4,
+          "initial_balance": "0",
+          "account_role": 2
+        }
+      ],
+      "partner_banks": [
+        {
+          "licensed_bank_code": "TM-BANK-003",
+          "bank_license_media_id": null,
+          "valid_from": "2024-01-01",
+          "valid_until": null
+        }
+      ],
+      "partners": [
+        {
+          "email": "founder@nolbir.local",
+          "contribution_percentage": 0.20,
+          "position_type": 3,
+          "board_member": true
+        },
+        {
+          "email": "analiz1@nolbir.local",
+          "contribution_percentage": 0.40,
+          "position_type": 3,
+          "board_member": true
+        },
+        {
+          "email": "analiz2@nolbir.local",
+          "contribution_percentage": 0.50,
+          "position_type": 2,
+          "board_member": true
+        }
+      ]
+    }
+  ]
+}

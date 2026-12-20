@@ -1,0 +1,60 @@
+{
+  "collections": [
+    {
+      "name": "exchange_rate_sources",
+      "table": "exchange_rate_sources",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_ers_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_ers_country",
+          "key": {
+            "countryCode": 1,
+            "isActive": 1,
+            "priority": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "currency_conversions",
+      "table": "currency_conversions",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_cc_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_cc_user",
+          "key": {
+            "userId": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_cc_status_expiry",
+          "key": {
+            "conversionStatus": 1,
+            "quoteExpiresAt": 1
+          }
+        }
+      ]
+    }
+  ]
+}

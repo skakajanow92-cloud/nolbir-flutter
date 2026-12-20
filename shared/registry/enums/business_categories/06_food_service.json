@@ -1,0 +1,148 @@
+{
+  "groups": [
+    {
+      "code": 1400,
+      "key": "RESTAURANT_FOOD_SERVICE",
+      "name": "Restoran ve Yemek Hizmeti",
+      "kind": "BOOKING",
+      "licenses": [
+        "RESTAURANT_CAFE",
+        "BAKERY_PATISSERIE",
+        "CATERING_FOOD_SERVICE"
+      ]
+    },
+    {
+      "code": 1500,
+      "key": "EVENT_VENUES",
+      "name": "Etkinlik Mekanları ve Organizasyon",
+      "kind": "BOOKING",
+      "licenses": [
+        "WEDDING_EVENT_VENUE",
+        "CATERING_FOOD_SERVICE"
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "code": 1401,
+      "key": "DINE_IN_RESTAURANT",
+      "name": "Restoranda Yemek",
+      "group": "RESTAURANT_FOOD_SERVICE"
+    },
+    {
+      "code": 1402,
+      "key": "FAST_FOOD",
+      "name": "Fast Food",
+      "group": "RESTAURANT_FOOD_SERVICE"
+    },
+    {
+      "code": 1403,
+      "key": "CAFE_COFFEE",
+      "name": "Kafe ve Kahve",
+      "group": "RESTAURANT_FOOD_SERVICE"
+    },
+    {
+      "code": 1404,
+      "key": "BAKERY_PATISSERIE_PRODUCTS",
+      "name": "Fırın ve Pastane Ürünleri",
+      "group": "RESTAURANT_FOOD_SERVICE"
+    },
+    {
+      "code": 1405,
+      "key": "BAR_PUB",
+      "name": "Bar ve Pub",
+      "group": "RESTAURANT_FOOD_SERVICE",
+      "restricted": true
+    },
+    {
+      "code": 1406,
+      "key": "FOOD_DELIVERY_MEAL",
+      "name": "Paket ve Teslimat Yemek",
+      "group": "RESTAURANT_FOOD_SERVICE"
+    },
+    {
+      "code": 1407,
+      "key": "MEAL_PREP_SUBSCRIPTION",
+      "name": "Abonelikli Yemek",
+      "group": "RESTAURANT_FOOD_SERVICE"
+    },
+    {
+      "code": 1408,
+      "key": "CATERING_CORPORATE",
+      "name": "Kurumsal Catering",
+      "group": "RESTAURANT_FOOD_SERVICE"
+    },
+    {
+      "code": 1409,
+      "key": "STREET_FOOD_KIOSK",
+      "name": "Büfe ve Sokak Lezzetleri",
+      "group": "RESTAURANT_FOOD_SERVICE"
+    },
+    {
+      "code": 1410,
+      "key": "TABLE_RESERVATION",
+      "name": "Masa Rezervasyonu",
+      "group": "RESTAURANT_FOOD_SERVICE"
+    },
+    {
+      "code": 1499,
+      "key": "RESTAURANT_FOOD_SERVICE_OTHER",
+      "name": "Diğer – Restoran ve Yemek Hizmeti",
+      "group": "RESTAURANT_FOOD_SERVICE"
+    },
+    {
+      "code": 1501,
+      "key": "WEDDING_HALL",
+      "name": "Düğün Salonu",
+      "group": "EVENT_VENUES"
+    },
+    {
+      "code": 1502,
+      "key": "CONFERENCE_MEETING_ROOM",
+      "name": "Toplantı ve Konferans Salonu",
+      "group": "EVENT_VENUES"
+    },
+    {
+      "code": 1503,
+      "key": "PARTY_EVENT_SPACE",
+      "name": "Parti ve Özel Etkinlik Mekanı",
+      "group": "EVENT_VENUES"
+    },
+    {
+      "code": 1504,
+      "key": "WEDDING_PLANNING",
+      "name": "Düğün ve Organizasyon Planlama",
+      "group": "EVENT_VENUES"
+    },
+    {
+      "code": 1505,
+      "key": "PHOTO_VIDEO_EVENT",
+      "name": "Etkinlik Foto ve Video",
+      "group": "EVENT_VENUES"
+    },
+    {
+      "code": 1506,
+      "key": "DECORATION_FLORAL",
+      "name": "Süsleme ve Çiçek",
+      "group": "EVENT_VENUES"
+    },
+    {
+      "code": 1507,
+      "key": "EVENT_EQUIPMENT_RENTAL",
+      "name": "Etkinlik Ekipman Kiralama",
+      "group": "EVENT_VENUES"
+    },
+    {
+      "code": 1508,
+      "key": "EVENT_ENTERTAINMENT_BOOKING",
+      "name": "Etkinlik Eğlence ve Sanatçı Kiralama",
+      "group": "EVENT_VENUES"
+    },
+    {
+      "code": 1599,
+      "key": "EVENT_VENUES_OTHER",
+      "name": "Diğer – Etkinlik Mekanları ve Organizasyon",
+      "group": "EVENT_VENUES"
+    }
+  ]
+}

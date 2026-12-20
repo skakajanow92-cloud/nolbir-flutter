@@ -1,0 +1,71 @@
+{
+  "collections": [
+    {
+      "name": "distributor_relationships",
+      "table": "distributor_relationships",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_distrel_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_distrel_active",
+          "key": {
+            "manufacturerInstitutionId": 1,
+            "distributorInstitutionId": 1
+          },
+          "unique": true,
+          "partialFilterExpression": {
+            "isActive": true
+          }
+        },
+        {
+          "name": "ix_distrel_distributor",
+          "key": {
+            "distributorInstitutionId": 1,
+            "isActive": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "distributor_stock_sync_log",
+      "table": "distributor_stock_sync_log",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_dssl_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_dssl_rel_listing_time",
+          "key": {
+            "distributorRelationshipId": 1,
+            "listingId": 1,
+            "syncedAt": -1
+          }
+        },
+        {
+          "name": "ix_dssl_manufacturer_time",
+          "key": {
+            "manufacturerInstitutionId": 1,
+            "syncedAt": -1
+          }
+        }
+      ]
+    }
+  ]
+}

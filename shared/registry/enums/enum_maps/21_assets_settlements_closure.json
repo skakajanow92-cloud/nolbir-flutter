@@ -1,0 +1,149 @@
+{
+  "enums": {
+    "asset_type": {
+      "0": "REAL_ESTATE",
+      "1": "VEHICLE",
+      "2": "EQUIPMENT",
+      "3": "INTANGIBLE",
+      "4": "OTHER"
+    },
+    "fixed_asset_status": {
+      "0": "ACTIVE",
+      "1": "PLEDGED",
+      "2": "SOLD",
+      "3": "SCRAPPED",
+      "4": "LOST"
+    },
+    "fixed_asset_document_type": {
+      "0": "TITLE_DEED",
+      "1": "REGISTRATION_LICENSE",
+      "2": "APPRAISAL_REPORT",
+      "3": "INSURANCE_POLICY",
+      "4": "INVOICE",
+      "5": "CONTRIBUTION_AGREEMENT"
+    },
+    "valuation_method": {
+      "0": "INDEPENDENT_APPRAISAL",
+      "1": "MARKET_VALUE",
+      "2": "INSURANCE_VALUE"
+    },
+    "contribution_type": {
+      "0": "CASH",
+      "1": "FIXED_ASSET"
+    },
+    "capital_contribution_status": {
+      "0": "PENDING",
+      "1": "ACTIVE",
+      "2": "CANCELLED",
+      "3": "RETURNED"
+    },
+    "exit_kind": {
+      "0": "EMPLOYEE",
+      "1": "PARTNER"
+    },
+    "settlement_status": {
+      "0": "DRAFT",
+      "1": "SUBMITTED",
+      "2": "DISPUTED",
+      "3": "APPROVED",
+      "4": "PAID",
+      "5": "CANCELLED"
+    },
+    "settlement_line_type": {
+      "0": "UNPAID_SALARY",
+      "1": "BONUS_COMMISSION",
+      "2": "TAX_WITHHOLDING",
+      "3": "SEVERANCE_LEAVE",
+      "4": "DEBT_ADVANCE_DEDUCTION",
+      "5": "SHARE_VALUE",
+      "6": "IN_KIND_ASSET_RETURN",
+      "7": "MANUAL_ADJUSTMENT"
+    },
+    "sweep_status": {
+      "0": "PENDING",
+      "1": "COMPLETED",
+      "2": "BLOCKED"
+    },
+    "closure_path": {
+      "0": "PARTNERS_DECISION",
+      "1": "AUTOMATIC_LAST_PARTNER_LEFT",
+      "2": "PLATFORM_FORCED",
+      "3": "BANKRUPTCY",
+      "4": "OTHER_MANDATORY"
+    },
+    "closure_status": {
+      "0": "PENDING_APPROVAL",
+      "1": "IN_PROGRESS",
+      "2": "CLOSED",
+      "3": "REJECTED",
+      "4": "CANCELLED"
+    },
+    "closure_distribution_type": {
+      "0": "CASH",
+      "1": "IN_KIND"
+    },
+    "financial_request_type": {
+      "0": "WALLET_OPENING",
+      "1": "WALLET_CLOSURE",
+      "2": "LIMIT_INCREASE",
+      "3": "ACCOUNT_STATEMENT",
+      "4": "OTHER"
+    },
+    "financial_request_status": {
+      "0": "PENDING",
+      "1": "APPROVED",
+      "2": "REJECTED",
+      "3": "CANCELLED"
+    },
+    "withdrawal_status": {
+      "0": "PENDING",
+      "1": "ASSIGNED",
+      "2": "CODE_VERIFIED",
+      "3": "PAID_DECLARED",
+      "4": "DISPUTED",
+      "5": "COMPLETED",
+      "6": "CANCELLED",
+      "7": "EXPIRED",
+      "8": "FAILED"
+    },
+    "cash_outflow_slip_status": {
+      "0": "ISSUED",
+      "1": "PAID",
+      "2": "CANCELLED"
+    },
+    "partner_application_kind": {
+      "0": "NEW_PARTNER",
+      "1": "CAPITAL_INCREASE"
+    },
+    "partner_exit_type": {
+      "0": "VOLUNTARY",
+      "1": "EXPULSION"
+    },
+    "redistribution_mode": {
+      "0": "COMPANY_BUYBACK",
+      "1": "PRO_RATA"
+    }
+  },
+  "columns": {
+    "fixed_assets.asset_type": "asset_type",
+    "fixed_assets.fixed_asset_status": "fixed_asset_status",
+    "fixed_asset_documents.document_type": "fixed_asset_document_type",
+    "fixed_asset_valuations.valuation_method": "valuation_method",
+    "institution_capital_contributions.contribution_type": "contribution_type",
+    "institution_capital_contributions.institution_capital_contribution_status": "capital_contribution_status",
+    "institution_exit_settlements.exit_kind": "exit_kind",
+    "institution_exit_settlements.settlement_status": "settlement_status",
+    "institution_exit_settlement_lines.line_type": "settlement_line_type",
+    "institution_exit_wallet_sweeps.sweep_status": "sweep_status",
+    "institution_closure_applications.closure_path": "closure_path",
+    "institution_closure_applications.institution_closure_application_status": "closure_status",
+    "institution_closure_distribution_log.distribution_type": "closure_distribution_type",
+    "financial_requests.request_type": "financial_request_type",
+    "financial_requests.financial_request_status": "financial_request_status",
+    "withdrawal_requests.withdrawal_status": "withdrawal_status",
+    "cash_outflow_slips.cash_outflow_slip_status": "cash_outflow_slip_status",
+    "institution_partner_application_details.application_kind": "partner_application_kind",
+    "institution_partner_exit_details.exit_type": "partner_exit_type",
+    "institution_partner_exit_details.redistribution_mode": "redistribution_mode"
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "collections": [
+    {
+      "name": "institution_closure_applications",
+      "table": "institution_closure_applications",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "conditionalExclude": [
+        {
+          "when": {
+            "closure_path": 2
+          },
+          "exclude": [
+            "initiated_by_user_id"
+          ]
+        }
+      ],
+      "indexes": [
+        {
+          "name": "uq_ica_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_ica_approval",
+          "key": {
+            "approvalId": 1
+          },
+          "unique": true,
+          "sparse": true
+        },
+        {
+          "name": "uq_ica_open",
+          "key": {
+            "institutionId": 1
+          },
+          "unique": true,
+          "partialFilterExpression": {
+            "institutionClosureApplicationStatus": {
+              "$lt": 2
+            }
+          }
+        },
+        {
+          "name": "ix_ica_institution",
+          "key": {
+            "institutionId": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "institution_closure_distribution_log",
+      "table": "institution_closure_distribution_log",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_icdl_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_icdl_application",
+          "key": {
+            "applicationId": 1
+          }
+        },
+        {
+          "name": "ix_icdl_institution",
+          "key": {
+            "institutionId": 1
+          }
+        },
+        {
+          "name": "ix_icdl_unclaimed",
+          "key": {
+            "institutionId": 1
+          },
+          "partialFilterExpression": {
+            "isUnclaimed": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "institution_branch_closure_details",
+      "table": "institution_branch_closure_details",
+      "key": {
+        "approval_id": "approvalId"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_ibcd_approval",
+          "key": {
+            "approvalId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_ibcd_open",
+          "key": {
+            "branchId": 1
+          },
+          "unique": true,
+          "partialFilterExpression": {
+            "isOpen": true
+          }
+        },
+        {
+          "name": "ix_ibcd_institution",
+          "key": {
+            "institutionId": 1
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,282 @@
+{
+  "groups": [
+    {
+      "code": 4200,
+      "key": "PROFESSIONAL_SERVICES",
+      "name": "Profesyonel Hizmetler",
+      "kind": "SERVICE",
+      "licenses": [
+        "CONSULTING",
+        "LEGAL_SERVICES",
+        "ACCOUNTING_AUDIT",
+        "HR_STAFFING"
+      ]
+    },
+    {
+      "code": 4300,
+      "key": "NONPROFIT_DONATION",
+      "name": "Bağış ve Hayır İşleri",
+      "kind": "DONATION",
+      "licenses": [
+        "CHARITY_DONATIONS",
+        "FOUNDATION_NGO"
+      ]
+    },
+    {
+      "code": 4400,
+      "key": "HOME_SERVICES_REPAIR",
+      "name": "Ev Hizmetleri, Tamir ve Güvenlik",
+      "kind": "SERVICE",
+      "licenses": [
+        "CLEANING_MAINTENANCE",
+        "REPAIR_AUTO_SERVICE",
+        "SECURITY_SERVICES"
+      ]
+    },
+    {
+      "code": 4500,
+      "key": "GENERAL_UNCLASSIFIED",
+      "name": "Sınıflandırılmamış",
+      "kind": "SERVICE",
+      "licenses": [
+        "OTHER_BUSINESS"
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "code": 4201,
+      "key": "MANAGEMENT_CONSULTING",
+      "name": "Yönetim Danışmanlığı",
+      "group": "PROFESSIONAL_SERVICES"
+    },
+    {
+      "code": 4202,
+      "key": "LEGAL_COUNSEL",
+      "name": "Hukuki Danışmanlık ve Temsil",
+      "group": "PROFESSIONAL_SERVICES"
+    },
+    {
+      "code": 4203,
+      "key": "NOTARY_CONTRACTS",
+      "name": "Noter ve Sözleşme Hizmeti",
+      "group": "PROFESSIONAL_SERVICES"
+    },
+    {
+      "code": 4204,
+      "key": "ACCOUNTING_BOOKKEEPING",
+      "name": "Muhasebe ve Defter Tutma",
+      "group": "PROFESSIONAL_SERVICES"
+    },
+    {
+      "code": 4205,
+      "key": "TAX_ADVISORY",
+      "name": "Vergi Danışmanlığı",
+      "group": "PROFESSIONAL_SERVICES"
+    },
+    {
+      "code": 4206,
+      "key": "AUDIT_ASSURANCE",
+      "name": "Denetim ve Güvence",
+      "group": "PROFESSIONAL_SERVICES"
+    },
+    {
+      "code": 4207,
+      "key": "HR_RECRUITMENT",
+      "name": "İşe Alım",
+      "group": "PROFESSIONAL_SERVICES"
+    },
+    {
+      "code": 4208,
+      "key": "STAFFING_OUTSOURCING",
+      "name": "Personel Tedariği",
+      "group": "PROFESSIONAL_SERVICES"
+    },
+    {
+      "code": 4209,
+      "key": "TRANSLATION_INTERPRETING",
+      "name": "Çeviri ve Tercümanlık",
+      "group": "PROFESSIONAL_SERVICES"
+    },
+    {
+      "code": 4210,
+      "key": "BUSINESS_SETUP_ADVISORY",
+      "name": "Şirket Kuruluş Danışmanlığı",
+      "group": "PROFESSIONAL_SERVICES"
+    },
+    {
+      "code": 4299,
+      "key": "PROFESSIONAL_SERVICES_OTHER",
+      "name": "Diğer – Profesyonel Hizmetler",
+      "group": "PROFESSIONAL_SERVICES"
+    },
+    {
+      "code": 4301,
+      "key": "GENERAL_DONATION",
+      "name": "Genel Bağış",
+      "group": "NONPROFIT_DONATION"
+    },
+    {
+      "code": 4302,
+      "key": "RELIGIOUS_CHARITY",
+      "name": "Dini Hayır ve Zekat",
+      "group": "NONPROFIT_DONATION"
+    },
+    {
+      "code": 4303,
+      "key": "DISASTER_RELIEF",
+      "name": "Afet Yardımı",
+      "group": "NONPROFIT_DONATION"
+    },
+    {
+      "code": 4304,
+      "key": "EDUCATION_SCHOLARSHIP_DONATION",
+      "name": "Eğitim ve Burs Bağışı",
+      "group": "NONPROFIT_DONATION"
+    },
+    {
+      "code": 4305,
+      "key": "HEALTH_AID_DONATION",
+      "name": "Sağlık Yardımı Bağışı",
+      "group": "NONPROFIT_DONATION"
+    },
+    {
+      "code": 4306,
+      "key": "ANIMAL_WELFARE",
+      "name": "Hayvan Hakları ve Barınak",
+      "group": "NONPROFIT_DONATION"
+    },
+    {
+      "code": 4307,
+      "key": "ENVIRONMENT_CAUSES",
+      "name": "Çevre Projeleri",
+      "group": "NONPROFIT_DONATION"
+    },
+    {
+      "code": 4308,
+      "key": "FOOD_AID",
+      "name": "Gıda Yardımı",
+      "group": "NONPROFIT_DONATION"
+    },
+    {
+      "code": 4309,
+      "key": "MEMBERSHIP_DUES",
+      "name": "Üyelik ve Aidat",
+      "group": "NONPROFIT_DONATION"
+    },
+    {
+      "code": 4310,
+      "key": "CAUSE_CROWDFUNDING",
+      "name": "Amaç Odaklı Bağış Kampanyası",
+      "group": "NONPROFIT_DONATION"
+    },
+    {
+      "code": 4399,
+      "key": "NONPROFIT_DONATION_OTHER",
+      "name": "Diğer – Bağış ve Hayır İşleri",
+      "group": "NONPROFIT_DONATION"
+    },
+    {
+      "code": 4401,
+      "key": "HOME_CLEANING",
+      "name": "Ev Temizliği",
+      "group": "HOME_SERVICES_REPAIR"
+    },
+    {
+      "code": 4402,
+      "key": "COMMERCIAL_CLEANING",
+      "name": "İşyeri Temizliği",
+      "group": "HOME_SERVICES_REPAIR"
+    },
+    {
+      "code": 4403,
+      "key": "PEST_CONTROL",
+      "name": "Haşere İlaçlama",
+      "group": "HOME_SERVICES_REPAIR"
+    },
+    {
+      "code": 4404,
+      "key": "PLUMBING_ELECTRIC_REPAIR",
+      "name": "Tesisat ve Elektrik Tamiri",
+      "group": "HOME_SERVICES_REPAIR"
+    },
+    {
+      "code": 4405,
+      "key": "APPLIANCE_REPAIR",
+      "name": "Beyaz Eşya Tamiri",
+      "group": "HOME_SERVICES_REPAIR"
+    },
+    {
+      "code": 4406,
+      "key": "ELECTRONICS_REPAIR",
+      "name": "Elektronik Tamiri",
+      "group": "HOME_SERVICES_REPAIR"
+    },
+    {
+      "code": 4407,
+      "key": "LAUNDRY_DRY_CLEANING",
+      "name": "Çamaşırhane ve Kuru Temizleme",
+      "group": "HOME_SERVICES_REPAIR"
+    },
+    {
+      "code": 4408,
+      "key": "SECURITY_GUARD",
+      "name": "Güvenlik Görevlisi",
+      "group": "HOME_SERVICES_REPAIR"
+    },
+    {
+      "code": 4409,
+      "key": "ALARM_CCTV",
+      "name": "Alarm ve Kamera Sistemi",
+      "group": "HOME_SERVICES_REPAIR"
+    },
+    {
+      "code": 4410,
+      "key": "LOCKSMITH",
+      "name": "Çilingir",
+      "group": "HOME_SERVICES_REPAIR"
+    },
+    {
+      "code": 4411,
+      "key": "GARDENING_LANDSCAPING",
+      "name": "Bahçe ve Peyzaj",
+      "group": "HOME_SERVICES_REPAIR"
+    },
+    {
+      "code": 4412,
+      "key": "HANDYMAN_HELP",
+      "name": "Usta ve Yardım Hizmeti",
+      "group": "HOME_SERVICES_REPAIR"
+    },
+    {
+      "code": 4413,
+      "key": "TAILORING_ALTERATION",
+      "name": "Terzi ve Tadilat",
+      "group": "HOME_SERVICES_REPAIR"
+    },
+    {
+      "code": 4499,
+      "key": "HOME_SERVICES_REPAIR_OTHER",
+      "name": "Diğer – Ev Hizmetleri, Tamir ve Güvenlik",
+      "group": "HOME_SERVICES_REPAIR"
+    },
+    {
+      "code": 4501,
+      "key": "UNCLASSIFIED_PRODUCT",
+      "name": "Sınıflandırılmamış Ürün",
+      "group": "GENERAL_UNCLASSIFIED"
+    },
+    {
+      "code": 4502,
+      "key": "UNCLASSIFIED_SERVICE",
+      "name": "Sınıflandırılmamış Hizmet",
+      "group": "GENERAL_UNCLASSIFIED"
+    },
+    {
+      "code": 4599,
+      "key": "GENERAL_UNCLASSIFIED_OTHER",
+      "name": "Diğer – Sınıflandırılmamış",
+      "group": "GENERAL_UNCLASSIFIED"
+    }
+  ]
+}

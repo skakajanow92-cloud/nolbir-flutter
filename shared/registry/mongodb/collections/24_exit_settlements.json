@@ -1,0 +1,69 @@
+{
+  "collections": [
+    {
+      "name": "institution_exit_settlements",
+      "table": "institution_exit_settlements",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [
+        "prepared_by_user_id",
+        "reviewed_by_user_id",
+        "settlement_notes"
+      ],
+      "indexes": [
+        {
+          "name": "uq_ies_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_ies_institution_status",
+          "key": {
+            "institutionId": 1,
+            "settlementStatus": 1
+          }
+        },
+        {
+          "name": "ix_ies_user",
+          "key": {
+            "userId": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "institution_exit_wallet_sweeps",
+      "table": "institution_exit_wallet_sweeps",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_iews_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_iews_source",
+          "key": {
+            "settlementId": 1,
+            "sourceWalletId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_iews_status",
+          "key": {
+            "sweepStatus": 1
+          }
+        }
+      ]
+    }
+  ]
+}

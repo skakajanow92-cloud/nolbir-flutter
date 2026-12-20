@@ -1,0 +1,101 @@
+{
+  "collections": [
+    {
+      "name": "approvals",
+      "table": "approvals",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_approvals_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_approvals_status_priority",
+          "key": {
+            "approvalStatus": 1,
+            "priorityScore": -1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_approvals_requester",
+          "key": {
+            "requesterRootId": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_approvals_type_status",
+          "key": {
+            "approvalType": 1,
+            "approvalStatus": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "approval_eligible_voters",
+      "table": "approval_eligible_voters",
+      "key": {
+        "approval_id": "approvalId",
+        "voter_id": "voterId"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_aev_approval_voter",
+          "key": {
+            "approvalId": 1,
+            "voterId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_aev_voter",
+          "key": {
+            "voterId": 1,
+            "approvalId": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "approval_votes",
+      "table": "approval_votes",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_av_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_av_approval_voter",
+          "key": {
+            "approvalId": 1,
+            "voterId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_av_approval_time",
+          "key": {
+            "approvalId": 1,
+            "votedAt": 1
+          }
+        }
+      ]
+    }
+  ]
+}

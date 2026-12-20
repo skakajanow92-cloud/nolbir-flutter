@@ -30,6 +30,16 @@
             "name": "fx_metrics",
             "retentionSeconds": 0,
             "description": "Kur geçmişi (Grafana). Hacim büyürse retention veya aşağı örnekleme eklenir."
+        },
+        {
+            "name": "stock_metrics",
+            "retentionSeconds": 0,
+            "description": "Stok hareketi ve distribütör stok bildirimi zaman serisi (Grafana)."
+        },
+        {
+            "name": "betting_metrics",
+            "retentionSeconds": 0,
+            "description": "Bahis oran geçmişi zaman serisi (Grafana). Anlaşmazlık kanıtı Postgres betting_odds_history'de kalır."
         }
     ],
     "measurements": [
@@ -53,9 +63,9 @@
             "source": "institution_sla_metrics (operation=INSERT)",
             "tags": {
                 "institution_id": "institution_sla_metrics.institution_id",
-                "metric_type": "sla_metric_type kodu",
-                "unit": "measurement_unit kodu",
-                "penalty_currency": "currency_code kodu"
+                "metric_type": "institution_sla_metrics.metric_type (sla_metric_type kodu)",
+                "unit": "institution_sla_metrics.unit_of_measure (measurement_unit kodu)",
+                "penalty_currency": "institution_sla_metrics.penalty_currency (currency_code kodu)"
             },
             "fields": {
                 "target": "float",
@@ -96,6 +106,64 @@
             },
             "timestamp": "fetched_at (µs) * 1000 ns",
             "note": "(source, base, target, fetched_at) Postgres'te tekil olduğu için outboxId eki gerekmez; tekrar teslim aynı noktanın üstüne yazar."
+        },
+        {
+            "bucket": "stock_metrics",
+            "name": "stock_movements",
+            "source": "stock_movements (operation=INSERT)",
+            "tags": {
+                "institution_id": "stock_movements.institution_id",
+                "branch_id": "stock_movements.branch_id",
+                "listing_id": "stock_movements.listing_id",
+                "movement_type": "stock_movements.movement_type (stock_movement_type kodu)"
+            },
+            "fields": {
+                "quantity_delta": "int: stock_movements.quantity_delta (işaretli)"
+            },
+            "note": "listing_id yüksek kardinaliteli etikettir; ürün bazlı Grafana sorgusu için bilerek etikettir, ilan sayısı çok artarsa kaldırılıp alana çevrilir."
+        },
+        {
+            "bucket": "stock_metrics",
+            "name": "distributor_stock",
+            "source": "distributor_stock_sync_log (operation=INSERT)",
+            "tags": {
+                "manufacturer_institution_id": "distributor_stock_sync_log.manufacturer_institution_id",
+                "distributor_relationship_id": "distributor_stock_sync_log.distributor_relationship_id",
+                "listing_id": "distributor_stock_sync_log.listing_id",
+                "sync_source": "distributor_stock_sync_log.sync_source (stock_sync_source kodu)"
+            },
+            "fields": {
+                "reported_stock": "int: reported_stock_quantity"
+            },
+            "timestamp": "synced_at (µs) * 1000 + (outboxId % 1000) ns"
+        },
+        {
+            "bucket": "betting_metrics",
+            "name": "betting_odds",
+            "source": "betting_odds_history (operation=INSERT)",
+            "tags": {
+                "listing_id": "betting_odds_history.listing_id"
+            },
+            "fields": {
+                "odds": "float",
+                "locked": "bool (odds_locked)"
+            },
+            "timestamp": "recorded_at (µs) * 1000 + (outboxId % 1000) ns"
+        },
+        {
+            "bucket": "sensor_data",
+            "name": "iot_telemetry",
+            "source": "iot_telemetry_staging (outbox değil; Python worker exported_to_influx=false satırları taşır)",
+            "tags": {
+                "device_reference": "iot_telemetry_staging.device_reference",
+                "metric_name": "iot_telemetry_staging.metric_name"
+            },
+            "fields": {
+                "value": "float: metric_value (NULL ise yazılmaz)",
+                "payload": "string(json): metric_payload (varsa)"
+            },
+            "timestamp": "received_at (µs) * 1000 + (staging id % 1000) ns",
+            "note": "Staging id deterministik olduğu için tekrar aktarım aynı noktanın üstüne yazar; başarılı aktarımda exported_to_influx=true, exported_at set edilir."
         }
     ]
 }

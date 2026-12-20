@@ -1,0 +1,216 @@
+{
+  "groups": [
+    {
+      "code": 3300,
+      "key": "CROP_AGRICULTURE",
+      "name": "Bitkisel Tarım",
+      "kind": "PHYSICAL_GOODS",
+      "licenses": [
+        "CROP_FARMING",
+        "WHOLESALE_DISTRIBUTION"
+      ]
+    },
+    {
+      "code": 3400,
+      "key": "LIVESTOCK_FISHERY",
+      "name": "Hayvancılık ve Su Ürünleri",
+      "kind": "PHYSICAL_GOODS",
+      "licenses": [
+        "LIVESTOCK",
+        "FISHERY_AQUACULTURE"
+      ]
+    },
+    {
+      "code": 3500,
+      "key": "FOOD_MANUFACTURING",
+      "name": "Gıda Üretimi",
+      "kind": "PHYSICAL_GOODS",
+      "licenses": [
+        "FOOD_PROCESSING",
+        "BAKERY_PATISSERIE"
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "code": 3301,
+      "key": "GRAINS_CEREALS",
+      "name": "Tahıl ve Hububat",
+      "group": "CROP_AGRICULTURE"
+    },
+    {
+      "code": 3302,
+      "key": "FARM_VEGETABLES_FRUITS",
+      "name": "Çiftlikten Sebze ve Meyve (üretici satışı)",
+      "group": "CROP_AGRICULTURE"
+    },
+    {
+      "code": 3303,
+      "key": "INDUSTRIAL_CROPS",
+      "name": "Endüstriyel Bitkiler",
+      "group": "CROP_AGRICULTURE"
+    },
+    {
+      "code": 3304,
+      "key": "SEEDS_SEEDLINGS",
+      "name": "Tohum ve Fide",
+      "group": "CROP_AGRICULTURE"
+    },
+    {
+      "code": 3305,
+      "key": "FERTILIZER_PESTICIDE",
+      "name": "Gübre ve İlaç",
+      "group": "CROP_AGRICULTURE"
+    },
+    {
+      "code": 3306,
+      "key": "AGRI_MACHINERY_SALE",
+      "name": "Tarım Makinesi Satışı",
+      "group": "CROP_AGRICULTURE"
+    },
+    {
+      "code": 3307,
+      "key": "AGRI_MACHINERY_RENTAL",
+      "name": "Tarım Makinesi Kiralama",
+      "group": "CROP_AGRICULTURE"
+    },
+    {
+      "code": 3308,
+      "key": "IRRIGATION_GREENHOUSE",
+      "name": "Sulama ve Sera",
+      "group": "CROP_AGRICULTURE"
+    },
+    {
+      "code": 3309,
+      "key": "AGRI_LAND_LEASE",
+      "name": "Tarım Arazisi Kiralama",
+      "group": "CROP_AGRICULTURE"
+    },
+    {
+      "code": 3310,
+      "key": "AGRI_CONTRACT_SERVICES",
+      "name": "Tarımsal Hizmet İşleri",
+      "group": "CROP_AGRICULTURE"
+    },
+    {
+      "code": 3399,
+      "key": "CROP_AGRICULTURE_OTHER",
+      "name": "Diğer – Bitkisel Tarım",
+      "group": "CROP_AGRICULTURE"
+    },
+    {
+      "code": 3401,
+      "key": "CATTLE_DAIRY",
+      "name": "Büyükbaş ve Süt",
+      "group": "LIVESTOCK_FISHERY"
+    },
+    {
+      "code": 3402,
+      "key": "SHEEP_GOAT",
+      "name": "Küçükbaş",
+      "group": "LIVESTOCK_FISHERY"
+    },
+    {
+      "code": 3403,
+      "key": "POULTRY_EGGS",
+      "name": "Kümes Hayvanları ve Yumurta",
+      "group": "LIVESTOCK_FISHERY"
+    },
+    {
+      "code": 3404,
+      "key": "BEEKEEPING_HONEY",
+      "name": "Arıcılık ve Bal",
+      "group": "LIVESTOCK_FISHERY"
+    },
+    {
+      "code": 3405,
+      "key": "ANIMAL_FEED",
+      "name": "Hayvan Yemi",
+      "group": "LIVESTOCK_FISHERY"
+    },
+    {
+      "code": 3406,
+      "key": "LIVE_ANIMAL_TRADE",
+      "name": "Canlı Hayvan Ticareti",
+      "group": "LIVESTOCK_FISHERY"
+    },
+    {
+      "code": 3407,
+      "key": "AQUACULTURE_FISH",
+      "name": "Balık Çiftliği",
+      "group": "LIVESTOCK_FISHERY"
+    },
+    {
+      "code": 3408,
+      "key": "FISHING_CATCH",
+      "name": "Avcılık ve Balıkçılık",
+      "group": "LIVESTOCK_FISHERY"
+    },
+    {
+      "code": 3409,
+      "key": "LIVESTOCK_EQUIPMENT",
+      "name": "Hayvancılık Ekipmanı",
+      "group": "LIVESTOCK_FISHERY"
+    },
+    {
+      "code": 3499,
+      "key": "LIVESTOCK_FISHERY_OTHER",
+      "name": "Diğer – Hayvancılık ve Su Ürünleri",
+      "group": "LIVESTOCK_FISHERY"
+    },
+    {
+      "code": 3501,
+      "key": "MEAT_PROCESSING",
+      "name": "Et İşleme",
+      "group": "FOOD_MANUFACTURING"
+    },
+    {
+      "code": 3502,
+      "key": "DAIRY_PRODUCTION",
+      "name": "Süt Ürünleri Üretimi",
+      "group": "FOOD_MANUFACTURING"
+    },
+    {
+      "code": 3503,
+      "key": "MILLING_BAKERY_PRODUCTION",
+      "name": "Un ve Fırın Üretimi",
+      "group": "FOOD_MANUFACTURING"
+    },
+    {
+      "code": 3504,
+      "key": "BEVERAGE_PRODUCTION",
+      "name": "İçecek Üretimi",
+      "group": "FOOD_MANUFACTURING"
+    },
+    {
+      "code": 3505,
+      "key": "CANNING_PRESERVES",
+      "name": "Konserve ve Turşu",
+      "group": "FOOD_MANUFACTURING"
+    },
+    {
+      "code": 3506,
+      "key": "CONFECTIONERY_PRODUCTION",
+      "name": "Şekerleme Üretimi",
+      "group": "FOOD_MANUFACTURING"
+    },
+    {
+      "code": 3507,
+      "key": "OIL_PRODUCTION",
+      "name": "Yağ Üretimi",
+      "group": "FOOD_MANUFACTURING"
+    },
+    {
+      "code": 3508,
+      "key": "CONTRACT_FOOD_PACKAGING",
+      "name": "Fason Gıda Paketleme",
+      "group": "FOOD_MANUFACTURING"
+    },
+    {
+      "code": 3599,
+      "key": "FOOD_MANUFACTURING_OTHER",
+      "name": "Diğer – Gıda Üretimi",
+      "group": "FOOD_MANUFACTURING"
+    }
+  ]
+}

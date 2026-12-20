@@ -33,24 +33,27 @@
     {
       "pattern": "sess:{sid}",
       "type": "hash",
-      "ttl": "7d",
-      "source": "users",
+      "ttl": "30d",
+      "source": "auth_sessions",
       "fields": [
         "userId",
-        "deviceId",
-        "ip",
-        "userAgent",
-        "createdAt",
-        "lastSeenAt"
+        "tokenJti",
+        "deviceInfo",
+        "ipAddress",
+        "issuedAt",
+        "expiresAt",
+        "lastSeenAt",
+        "isActive"
       ],
-      "invalidate": "users.is_active=false olduğunda kullanıcının tüm oturumları kapatılır"
+      "invalidate": "auth_sessions iptalinde (is_active=false / revoked_at dolu) anahtar anında DEL; users.is_active=false olduğunda kullanıcının tüm oturumları kapatılır",
+      "description": "auth_sessions satırının Redis karşılığı; sid = auth_sessions.id. Alanlar SQL kolonlarından türetilir. Middleware her istekte tokenJti ve isActive=true değerini doğrular (JWT tek başına yeterli değildir). TTL, JWT'nin doğal bitişiyle (expiresAt, bugün 30 gün) aynıdır. lastSeenAt güncellemesi olay üretmez."
     },
     {
       "pattern": "user:sessions:{userId}",
       "type": "zset",
       "ttl": "oturum TTL'i ile aynı",
-      "source": "users",
-      "description": "Üye = sid, skor = oluşturulma ms; cihaz limiti ve toplu çıkış için."
+      "source": "auth_sessions",
+      "description": "Üye = sid (auth_sessions.id), skor = issuedAt ms; cihaz limiti ve toplu çıkış için. Oturum iptalinde üye çıkarılır (ZREM)."
     },
     {
       "pattern": "cache:institution:{institutionId}",
@@ -161,6 +164,105 @@
       "ttl": "10m",
       "source": "institution_domain_reputations",
       "invalidate": "institution_domain_reputations olayında DEL"
+    },
+    {
+      "pattern": "ref:category_rules:{categoryCode}",
+      "type": "string(json)",
+      "ttl": "1h",
+      "source": "category_country_rules",
+      "description": "Kategorinin ülke bazlı yayın kuralları (country_code NULL = varsayılan satır, ülke satırı onu ezer). Varsayılan KAPALI: kural yoksa yayın yapılamaz. Geçerlilik tarihi (effectiveFrom/Until) okuma anında uygulanır, önbellekte filtrelenmez. İlan yayın/satış izni kararı Redis'ten değil Postgres'ten verilir.",
+      "invalidate": "category_country_rules olayında ilgili kategorinin anahtarı DEL"
+    },
+    {
+      "pattern": "cache:betting:market:{listingId}",
+      "type": "hash",
+      "ttl": "1m",
+      "source": "betting_market_details",
+      "fields": [
+        "currentOdds",
+        "oddsLocked",
+        "settlesAt"
+      ],
+      "description": "Bahis marketinin güncel oranı, yalnızca gösterim amaçlı. Bahis kabulü ve oran kilidi kararı Redis'ten değil Postgres'ten verilir; bahis anındaki oran betting_odds_history kaydına bağlanır. Oran geçmişi InfluxDB'ye gider, Redis'e yazılmaz.",
+      "invalidate": "betting_market_details olayında ilgili ilanın anahtarı DEL"
+    },
+    {
+      "pattern": "ref:contracts:{contractType}",
+      "type": "string(json)",
+      "ttl": "1h",
+      "source": "digital_contracts",
+      "description": "Sözleşme türünün aktif sürümleri (tüm ülkeler; country_code NULL = ülkeden bağımsız). Yalnızca üst bilgi tutulur: id, countryCode, title, digitalContractVersion, contentSha256, effectiveDate. content_text önbelleğe yazılmaz, okuyucu Mongo'dan alır. Geçerlilik (effectiveDate) okuma anında uygulanır. İmza anında içerik özeti (content_sha256) her zaman Postgres'ten doğrulanır (hukuki kanıt).",
+      "invalidate": "digital_contracts olayında ilgili sözleşme türünün anahtarı DEL"
+    },
+    {
+      "pattern": "cache:content_access:{userId}:{listingId}",
+      "type": "hash",
+      "ttl": "5m",
+      "source": "content_view_licenses",
+      "fields": [
+        "licenseId",
+        "grantedAt",
+        "expiresAt",
+        "revokedAt"
+      ],
+      "description": "Kullanıcının içerik izleme hakkı, erişim hızlandırma amaçlı. expiresAt/revokedAt okuma anında kontrol edilir. Hak verme ve iptal kararı Postgres'ten verilir; senkronizasyon gecikirse etki TTL ile sınırlıdır.",
+      "invalidate": "content_view_licenses olayında ilgili kullanıcı+ilan anahtarı DEL"
+    },
+    {
+      "pattern": "cache:saas:sub:user:{userId}",
+      "type": "string(json)",
+      "ttl": "5m",
+      "source": "saas_active_subscriptions",
+      "description": "Kullanıcı adına olan aktif SaaS abonelikleri (status 0=AKTİF, 1=ÖDEME GECİKTİ), erişim hakkı gösterimi amaçlı. currentPeriodEnd okuma anında kontrol edilir. Abonelik/ödeme kararları Postgres'ten verilir.",
+      "invalidate": "saas_active_subscriptions olayında abonenin (subscriberUserId) anahtarı DEL"
+    },
+    {
+      "pattern": "cache:saas:sub:institution:{institutionId}",
+      "type": "string(json)",
+      "ttl": "5m",
+      "source": "saas_active_subscriptions",
+      "description": "Kurum adına olan aktif SaaS abonelikleri, erişim hakkı gösterimi amaçlı. currentPeriodEnd okuma anında kontrol edilir.",
+      "invalidate": "saas_active_subscriptions olayında abone kurumun (subscriberInstitutionId) anahtarı DEL; ayrıca aboneliğin aktif koltuk sahiplerinin cache:saas:seats anahtarları DEL (sahipler Postgres'ten bulunur)"
+    },
+    {
+      "pattern": "cache:saas:seats:{userId}",
+      "type": "string(json)",
+      "ttl": "5m",
+      "source": "saas_subscription_seats",
+      "description": "Kullanıcıya atanmış aktif koltuklar (revokedAt boş), kurumsal abonelik erişimi gösterimi için. Koltuk ataması/iptali kararı Postgres'ten verilir.",
+      "invalidate": "saas_subscription_seats olayında ilgili kullanıcının (userId) anahtarı DEL"
+    },
+    {
+      "pattern": "cache:social:post:{postId}",
+      "type": "string(json)",
+      "ttl": "5m",
+      "source": "social_posts",
+      "description": "Post başlığı + görünürlük + caption + medya listesi (id, url). Feed ve post detay için. Görünürlük kararı (visibility) okuma anında uygulanır; gizli post cache'ten dönmez, okuyucu Postgres'e düşer.",
+      "invalidate": "social_posts, social_post_media olaylarında ilgili postId anahtarı DEL"
+    },
+    {
+      "pattern": "cache:social:story:user:{userId}",
+      "type": "string(json)",
+      "ttl": "30m",
+      "source": "social_stories",
+      "description": "Kullanıcının AKTİF story'leri (storyStatus=0, expiresAt > now()). Story expire olunca Postgres trigger'ı expired yapar; okuma anında expiresAt yeniden kontrol edilir.",
+      "invalidate": "social_stories olaylarında ilgili authorUserId anahtarı DEL"
+    },
+    {
+      "pattern": "cache:social:profile_photo:{userId}",
+      "type": "string(json)",
+      "ttl": "15m",
+      "source": "media_assets",
+      "description": "Kullanıcının onaylı profil fotoğrafı: { mediaAssetId, objectKey, bucket, verified, profilePhotoVerificationId }. Doğrulanmamışsa verified=false döner; profile görüntülemelerinde hızlı okuma için.",
+      "invalidate": "media_assets (category=23), user_profile_photo_verifications olaylarında ilgili userId anahtarı DEL"
+    },
+    {
+      "pattern": "cache:social:second_hand:{listingId}",
+      "type": "string(json)",
+      "ttl": "5m",
+      "source": "second_hand_listings",
+      "description": "İkinci el ilan detayı: başlık, fiyat, para birimi, görünürlük, medya listesi. İkinci el satın alma/satış kararı Postgres'ten; liste okuma için.",
+      "invalidate": "second_hand_listings, second_hand_listing_media olaylarında ilgili listingId anahtarı DEL"
     }
   ]
 }

@@ -1,0 +1,316 @@
+{
+  "collections": [
+    {
+      "name": "listing_branch_stock",
+      "table": "listing_branch_stock",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "notes": "Okuma kopyası; satış/rezervasyon kararı Postgres'ten. lot_no NULL/eksik = partisiz (Postgres COALESCE(lot_no,'') ile aynı davranış).",
+      "indexes": [
+        {
+          "name": "uq_lbs_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_lbs_item",
+          "key": {
+            "listingId": 1,
+            "branchId": 1,
+            "lotNo": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_lbs_branch",
+          "key": {
+            "branchId": 1
+          }
+        },
+        {
+          "name": "ix_lbs_institution_listing",
+          "key": {
+            "institutionId": 1,
+            "listingId": 1
+          }
+        },
+        {
+          "name": "ix_lbs_expiry",
+          "key": {
+            "expiryDate": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_lbs_location",
+          "key": {
+            "locationId": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_lbs_locations",
+          "key": {
+            "branchId": 1,
+            "locationId": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "stock_movements",
+      "table": "stock_movements",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_sm_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_sm_listing_branch",
+          "key": {
+            "listingId": 1,
+            "branchId": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_sm_reference",
+          "key": {
+            "referenceType": 1,
+            "referenceId": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_sm_institution_time",
+          "key": {
+            "institutionId": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_sm_production_run",
+          "key": {
+            "productionRunId": 1
+          },
+          "sparse": true
+        }
+      ]
+    },
+    {
+      "name": "stock_locations",
+      "table": "stock_locations",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_locations_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_locations_branch_code",
+          "key": {
+            "branchId": 1,
+            "locationCode": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_locations_branch",
+          "key": {
+            "branchId": 1,
+            "isActive": 1
+          }
+        },
+        {
+          "name": "ix_locations_parent",
+          "key": {
+            "parentLocationId": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_locations_type",
+          "key": {
+            "locationType": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "stock_count_documents",
+      "table": "stock_count_documents",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_scd_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_scd_number",
+          "key": {
+            "institutionId": 1,
+            "documentNumber": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_scd_branch",
+          "key": {
+            "branchId": 1,
+            "countDate": -1
+          }
+        },
+        {
+          "name": "ix_scd_status",
+          "key": {
+            "institutionId": 1,
+            "countStatus": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "stock_count_lines",
+      "table": "stock_count_lines",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_scl_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_scl_document",
+          "key": {
+            "documentId": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "stock_transfers",
+      "table": "stock_transfers",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_st_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_st_number",
+          "key": {
+            "institutionId": 1,
+            "transferNumber": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_st_from_branch",
+          "key": {
+            "fromBranchId": 1,
+            "transferStatus": 1
+          }
+        },
+        {
+          "name": "ix_st_to_branch",
+          "key": {
+            "toBranchId": 1,
+            "transferStatus": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "stock_transfer_lines",
+      "table": "stock_transfer_lines",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_stl_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_stl_transfer",
+          "key": {
+            "transferId": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "stock_reservations",
+      "table": "stock_reservations",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_sr_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_sr_order_item",
+          "key": {
+            "orderItemId": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_sr_active",
+          "key": {
+            "institutionId": 1,
+            "branchId": 1,
+            "listingId": 1
+          },
+          "partialFilterExpression": {
+            "reservationStatus": 0
+          }
+        }
+      ]
+    }
+  ]
+}

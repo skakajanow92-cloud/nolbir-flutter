@@ -1,0 +1,379 @@
+{
+    "modules": [
+        {
+            "code": 500,
+            "key": "FINANCE_ACCOUNTING",
+            "name": "Muhasebe",
+            "audience": "INSTITUTION",
+            "required_licenses_any": []
+        },
+        {
+            "code": 600,
+            "key": "WALLET_TREASURY",
+            "name": "Cüzdan ve Hazine",
+            "audience": "INSTITUTION",
+            "required_licenses_any": []
+        },
+        {
+            "code": 700,
+            "key": "TAX",
+            "name": "Vergi",
+            "audience": "INSTITUTION",
+            "required_licenses_any": []
+        }
+    ],
+    "permissions": [
+        {
+            "code": 501,
+            "key": "LEDGER_VIEW",
+            "name": "Defteri görüntüle",
+            "module": "FINANCE_ACCOUNTING",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/finance/ledger"
+        },
+        {
+            "code": 502,
+            "key": "JOURNAL_MANAGE",
+            "name": "Manuel yevmiye kaydı gir",
+            "module": "FINANCE_ACCOUNTING",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/finance/journal/new"
+        },
+        {
+            "code": 503,
+            "key": "CHART_OF_ACCOUNTS_VIEW",
+            "name": "Hesap planını görüntüle",
+            "module": "FINANCE_ACCOUNTING",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/finance/chart"
+        },
+        {
+            "code": 504,
+            "key": "CHART_OF_ACCOUNTS_MANAGE",
+            "name": "Hesap planını yönet",
+            "module": "FINANCE_ACCOUNTING",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/finance/chart/edit"
+        },
+        {
+            "code": 505,
+            "key": "FINANCIAL_REPORTS_VIEW",
+            "name": "Mali raporları görüntüle",
+            "module": "FINANCE_ACCOUNTING",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/finance/reports"
+        },
+        {
+            "code": 506,
+            "key": "FINANCIAL_REPORTS_EXPORT",
+            "name": "Mali raporları dışa aktar",
+            "module": "FINANCE_ACCOUNTING",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/finance/reports/export"
+        },
+        {
+            "code": 601,
+            "key": "INSTITUTION_WALLET_VIEW",
+            "name": "Kurum cüzdanını görüntüle",
+            "module": "WALLET_TREASURY",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/wallet"
+        },
+        {
+            "code": 602,
+            "key": "INSTITUTION_TRANSFER_INITIATE",
+            "name": "Kurum cüzdanından transfer başlat",
+            "module": "WALLET_TREASURY",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/wallet/transfer"
+        },
+        {
+            "code": 603,
+            "key": "INSTITUTION_TRANSFER_APPROVE",
+            "name": "Kurum transferini onayla",
+            "module": "WALLET_TREASURY",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": true,
+            "primary_screen": "/inst/wallet/transfer/approve"
+        },
+        {
+            "code": 604,
+            "key": "BANK_ACCOUNTS_VIEW",
+            "name": "Banka hesaplarını görüntüle",
+            "module": "WALLET_TREASURY",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/bank-accounts"
+        },
+        {
+            "code": 605,
+            "key": "BANK_ACCOUNTS_MANAGE",
+            "name": "Banka hesaplarını yönet",
+            "module": "WALLET_TREASURY",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/bank-accounts/edit"
+        },
+        {
+            "code": 606,
+            "key": "DEPOSIT_REQUEST_CREATE",
+            "name": "Para yatırma talebi oluştur",
+            "module": "WALLET_TREASURY",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/wallet/deposit-request"
+        },
+        {
+            "code": 607,
+            "key": "CURRENCY_CONVERSION_EXECUTE",
+            "name": "Kur dönüşümü yap",
+            "module": "WALLET_TREASURY",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/wallet/convert"
+        },
+        {
+            "code": 608,
+            "key": "FINANCIAL_REQUEST_SUBMIT",
+            "name": "Finansal talep gönder",
+            "module": "WALLET_TREASURY",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/finance/requests"
+        },
+        {
+            "code": 701,
+            "key": "TAX_VIEW",
+            "name": "Vergi hesap ve dönemlerini görüntüle",
+            "module": "TAX",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/tax/accounts"
+        },
+        {
+            "code": 702,
+            "key": "TAX_FILING_MANAGE",
+            "name": "Vergi beyanını yönet",
+            "module": "TAX",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": false,
+            "primary_screen": "/inst/tax/filing"
+        },
+        {
+            "code": 703,
+            "key": "TAX_REMITTANCE_MANAGE",
+            "name": "Vergi ödemesi yap",
+            "module": "TAX",
+            "is_sensitive": true,
+            "is_default_for_employee": false,
+            "four_eyes": true,
+            "primary_screen": "/inst/tax/remittances"
+        }
+    ],
+    "screens": [
+        {
+            "code": 501,
+            "route": "/inst/finance/ledger",
+            "name": "Defter",
+            "module": "FINANCE_ACCOUNTING",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "LEDGER_VIEW"
+            ]
+        },
+        {
+            "code": 502,
+            "route": "/inst/finance/journal/new",
+            "name": "Yevmiye Kaydı",
+            "module": "FINANCE_ACCOUNTING",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "JOURNAL_MANAGE"
+            ]
+        },
+        {
+            "code": 503,
+            "route": "/inst/finance/chart",
+            "name": "Hesap Planı",
+            "module": "FINANCE_ACCOUNTING",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "CHART_OF_ACCOUNTS_VIEW"
+            ]
+        },
+        {
+            "code": 504,
+            "route": "/inst/finance/chart/edit",
+            "name": "Hesap Planı Düzenle",
+            "module": "FINANCE_ACCOUNTING",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "CHART_OF_ACCOUNTS_MANAGE"
+            ]
+        },
+        {
+            "code": 505,
+            "route": "/inst/finance/reports",
+            "name": "Mali Raporlar",
+            "module": "FINANCE_ACCOUNTING",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "FINANCIAL_REPORTS_VIEW"
+            ]
+        },
+        {
+            "code": 506,
+            "route": "/inst/finance/reports/export",
+            "name": "Rapor Dışa Aktarım",
+            "module": "FINANCE_ACCOUNTING",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "FINANCIAL_REPORTS_EXPORT"
+            ]
+        },
+        {
+            "code": 601,
+            "route": "/inst/wallet",
+            "name": "Kurum Cüzdanı",
+            "module": "WALLET_TREASURY",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "INSTITUTION_WALLET_VIEW"
+            ]
+        },
+        {
+            "code": 602,
+            "route": "/inst/wallet/transfer",
+            "name": "Transfer",
+            "module": "WALLET_TREASURY",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "INSTITUTION_TRANSFER_INITIATE"
+            ]
+        },
+        {
+            "code": 603,
+            "route": "/inst/wallet/transfer/approve",
+            "name": "Transfer Onayı",
+            "module": "WALLET_TREASURY",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "INSTITUTION_TRANSFER_APPROVE"
+            ]
+        },
+        {
+            "code": 604,
+            "route": "/inst/bank-accounts",
+            "name": "Banka Hesapları",
+            "module": "WALLET_TREASURY",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "BANK_ACCOUNTS_VIEW"
+            ]
+        },
+        {
+            "code": 605,
+            "route": "/inst/bank-accounts/edit",
+            "name": "Banka Hesabı Düzenle",
+            "module": "WALLET_TREASURY",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "BANK_ACCOUNTS_MANAGE"
+            ]
+        },
+        {
+            "code": 606,
+            "route": "/inst/wallet/deposit-request",
+            "name": "Para Yatırma Talebi",
+            "module": "WALLET_TREASURY",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "DEPOSIT_REQUEST_CREATE"
+            ]
+        },
+        {
+            "code": 607,
+            "route": "/inst/wallet/convert",
+            "name": "Kur Dönüşümü",
+            "module": "WALLET_TREASURY",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "CURRENCY_CONVERSION_EXECUTE"
+            ]
+        },
+        {
+            "code": 608,
+            "route": "/inst/finance/requests",
+            "name": "Finansal Talepler",
+            "module": "WALLET_TREASURY",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "FINANCIAL_REQUEST_SUBMIT"
+            ]
+        },
+        {
+            "code": 701,
+            "route": "/inst/tax/accounts",
+            "name": "Vergi Hesapları",
+            "module": "TAX",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "TAX_VIEW"
+            ]
+        },
+        {
+            "code": 702,
+            "route": "/inst/tax/periods",
+            "name": "Vergi Dönemleri",
+            "module": "TAX",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "TAX_VIEW"
+            ]
+        },
+        {
+            "code": 703,
+            "route": "/inst/tax/filing",
+            "name": "Beyanname",
+            "module": "TAX",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "TAX_FILING_MANAGE"
+            ]
+        },
+        {
+            "code": 704,
+            "route": "/inst/tax/remittances",
+            "name": "Vergi Ödemeleri",
+            "module": "TAX",
+            "audience": "INSTITUTION",
+            "requires_all": [
+                "TAX_REMITTANCE_MANAGE"
+            ]
+        }
+    ]
+}

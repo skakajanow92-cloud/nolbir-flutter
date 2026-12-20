@@ -1,0 +1,67 @@
+{
+  "groups": [
+    {
+      "code": 2400,
+      "key": "GAMES_BETTING",
+      "name": "Oyun ve Bahis",
+      "kind": "WAGER",
+      "licenses": [
+        "BETTING_GAMING",
+        "GAMES_ENTERTAINMENT"
+      ]
+    }
+  ],
+  "categories": [
+    {
+            "code": 2401,
+            "key": "SPORTS_BETTING",
+            "name": "Spor Bahsi",
+            "group": "GAMES_BETTING",
+            "restricted": true
+        },
+        {
+            "code": 2402,
+            "key": "CASINO_GAMES",
+            "name": "Casino Oyunları",
+            "group": "GAMES_BETTING",
+            "restricted": true
+        },
+        {
+            "code": 2403,
+            "key": "LOTTERY",
+            "name": "Piyango ve Çekiliş",
+            "group": "GAMES_BETTING",
+            "restricted": true
+        },
+        {
+            "code": 2404,
+            "key": "DIGITAL_GAMES",
+            "name": "Dijital Oyun",
+            "group": "GAMES_BETTING"
+        },
+        {
+            "code": 2405,
+            "key": "IN_GAME_ITEMS_CREDITS",
+            "name": "Oyun İçi Ürün ve Kredi",
+            "group": "GAMES_BETTING"
+        },
+        {
+            "code": 2406,
+            "key": "ESPORTS_TOURNAMENT",
+            "name": "E-Spor Turnuvası",
+            "group": "GAMES_BETTING"
+        },
+        {
+            "code": 2407,
+            "key": "AMUSEMENT_ARCADE",
+            "name": "Eğlence Merkezi ve Atari Salonu",
+            "group": "GAMES_BETTING"
+        },
+        {
+            "code": 2499,
+            "key": "GAMES_BETTING_OTHER",
+            "name": "Diğer – Oyun ve Bahis",
+            "group": "GAMES_BETTING"
+        }
+  ]
+}

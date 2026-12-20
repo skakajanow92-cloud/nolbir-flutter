@@ -1,0 +1,94 @@
+{
+  "groups": [
+    {
+      "code": 1000,
+      "key": "AUTOMOTIVE",
+      "name": "Otomotiv",
+      "kind": "PHYSICAL_GOODS",
+      "licenses": [
+        "AUTO_DEALER",
+        "REPAIR_AUTO_SERVICE"
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "code": 1001,
+      "key": "NEW_CAR",
+      "name": "Sıfır Otomobil",
+      "group": "AUTOMOTIVE"
+    },
+    {
+      "code": 1002,
+      "key": "USED_CAR",
+      "name": "İkinci El Otomobil",
+      "group": "AUTOMOTIVE"
+    },
+    {
+      "code": 1003,
+      "key": "MOTORCYCLE",
+      "name": "Motosiklet",
+      "group": "AUTOMOTIVE"
+    },
+    {
+      "code": 1004,
+      "key": "COMMERCIAL_VEHICLE",
+      "name": "Ticari Araç ve Kamyon",
+      "group": "AUTOMOTIVE"
+    },
+    {
+      "code": 1005,
+      "key": "BICYCLE_SCOOTER",
+      "name": "Bisiklet ve Scooter",
+      "group": "AUTOMOTIVE"
+    },
+    {
+      "code": 1006,
+      "key": "AUTO_PARTS",
+      "name": "Yedek Parça",
+      "group": "AUTOMOTIVE"
+    },
+    {
+      "code": 1007,
+      "key": "TIRES_WHEELS",
+      "name": "Lastik ve Jant",
+      "group": "AUTOMOTIVE"
+    },
+    {
+      "code": 1008,
+      "key": "AUTO_ACCESSORIES",
+      "name": "Oto Aksesuar",
+      "group": "AUTOMOTIVE"
+    },
+    {
+      "code": 1009,
+      "key": "AUTO_REPAIR_SERVICE",
+      "name": "Oto Tamir ve Bakım",
+      "group": "AUTOMOTIVE"
+    },
+    {
+      "code": 1010,
+      "key": "CAR_WASH_DETAILING",
+      "name": "Oto Yıkama ve Detaylı Temizlik",
+      "group": "AUTOMOTIVE"
+    },
+    {
+      "code": 1011,
+      "key": "VEHICLE_INSPECTION",
+      "name": "Araç Muayene ve Ekspertiz",
+      "group": "AUTOMOTIVE"
+    },
+    {
+      "code": 1012,
+      "key": "MARINE_BOATS",
+      "name": "Tekne ve Deniz Araçları",
+      "group": "AUTOMOTIVE"
+    },
+    {
+      "code": 1099,
+      "key": "AUTOMOTIVE_OTHER",
+      "name": "Diğer – Otomotiv",
+      "group": "AUTOMOTIVE"
+    }
+  ]
+}

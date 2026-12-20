@@ -1,0 +1,275 @@
+{
+  "collections": [
+    {
+      "name": "insurance_product_details",
+      "table": "insurance_product_details",
+      "key": {
+        "listing_id": "listingId"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_ipd_listingId",
+          "key": {
+            "listingId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_ipd_institution",
+          "key": {
+            "institutionId": 1
+          }
+        },
+        {
+          "name": "ix_ipd_subject",
+          "key": {
+            "insuredSubjectType": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "insurance_policies",
+      "table": "insurance_policies",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_ip_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_ip_order_item",
+          "key": {
+            "orderItemId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_ip_issuer_number",
+          "key": {
+            "issuingInstitutionId": 1,
+            "policyNumber": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_ip_policyholder",
+          "key": {
+            "policyholderUserId": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_ip_insured_user",
+          "key": {
+            "insuredUserId": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_ip_insured_asset",
+          "key": {
+            "insuredFixedAssetId": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_ip_issuer_status",
+          "key": {
+            "issuingInstitutionId": 1,
+            "insurancePolicyStatus": 1
+          }
+        },
+        {
+          "name": "ix_ip_status_end",
+          "key": {
+            "insurancePolicyStatus": 1,
+            "coverageEndAt": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "insurance_policy_beneficiaries",
+      "table": "insurance_policy_beneficiaries",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_ipb_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_ipb_active",
+          "key": {
+            "policyId": 1,
+            "beneficiaryUserId": 1
+          },
+          "unique": true,
+          "partialFilterExpression": {
+            "isActive": true
+          }
+        },
+        {
+          "name": "ix_ipb_beneficiary",
+          "key": {
+            "beneficiaryUserId": 1,
+            "isActive": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "insurance_premium_payments",
+      "table": "insurance_premium_payments",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_ipp_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_ipp_policy_due",
+          "key": {
+            "policyId": 1,
+            "dueDate": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_ipp_status_due",
+          "key": {
+            "insurancePremiumPaymentStatus": 1,
+            "dueDate": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "insurance_claims",
+      "table": "insurance_claims",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [
+        "description"
+      ],
+      "notes": "Hasar açıklaması sağlık/kişisel veri içerebileceği için senkronize edilmez.",
+      "indexes": [
+        {
+          "name": "uq_ic_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_ic_institution_number",
+          "key": {
+            "institutionId": 1,
+            "claimNumber": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_ic_policy",
+          "key": {
+            "policyId": 1
+          }
+        },
+        {
+          "name": "ix_ic_claimant",
+          "key": {
+            "claimantUserId": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_ic_status",
+          "key": {
+            "institutionId": 1,
+            "insuranceClaimStatus": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "insurance_claim_adjudications",
+      "table": "insurance_claim_adjudications",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [
+        "reviewed_by_worker_id",
+        "notes"
+      ],
+      "indexes": [
+        {
+          "name": "uq_ica_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_ica_claim_time",
+          "key": {
+            "claimId": 1,
+            "decidedAt": -1
+          }
+        }
+      ]
+    },
+    {
+      "name": "insurance_claim_payouts",
+      "table": "insurance_claim_payouts",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [
+        "issued_by_user_id",
+        "approved_by_user_id"
+      ],
+      "indexes": [
+        {
+          "name": "uq_icp_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_icp_claim",
+          "key": {
+            "claimId": 1
+          }
+        },
+        {
+          "name": "ix_icp_payee",
+          "key": {
+            "payeeUserId": 1,
+            "createdAt": -1
+          }
+        }
+      ]
+    }
+  ]
+}

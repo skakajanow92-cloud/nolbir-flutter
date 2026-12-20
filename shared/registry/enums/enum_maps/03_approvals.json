@@ -1,0 +1,57 @@
+{
+  "enums": {
+    "approval_status": {
+      "0": "PENDING",
+      "1": "APPROVED",
+      "2": "REJECTED",
+      "3": "EXPIRED",
+      "4": "CANCELLED"
+    },
+    "requester_role": {
+      "0": "USER",
+      "1": "SHAREHOLDER",
+      "2": "WORKER"
+    },
+    "approval_type": {
+      "0": "INSTITUTION_FORMATION",
+      "1": "BRANCH_OPENING",
+      "2": "BRANCH_CLOSURE",
+      "3": "INSTITUTION_CLOSURE",
+      "4": "PARTNER_ADMISSION",
+      "5": "PARTNER_EXIT",
+      "6": "PROFIT_DISTRIBUTION",
+      "7": "EXIT_SETTLEMENT",
+      "8": "LICENSE_GRANT",
+      "9": "DISPUTE_AWARD",
+      "10": "GDPR_ANONYMIZATION",
+      "11": "USER_VERIFICATION_B1",
+      "12": "USER_VERIFICATION_B2",
+      "13": "USER_VERIFICATION_C1",
+      "14": "INSTITUTION_FORMATION_PLATFORM_APPROVAL",
+      "15": "BRANCH_OPENING_PLATFORM_APPROVAL",
+      "16": "PARTNER_EXIT_PLATFORM_APPROVAL",
+      "17": "INSTITUTION_CLOSURE_PLATFORM_APPROVAL",
+      "18": "INSTITUTION_SUSPENSION",
+      "19": "INSTITUTION_REACTIVATION",
+      "20": "WORKER_TERMINATION",
+      "21": "WORKER_TERMINATION_PLATFORM_APPROVAL",
+      "22": "INTERNAL_DECISION",
+      "23": "BRANCH_CLOSURE_PLATFORM_APPROVAL",
+      "24": "BRANCH_SUSPENSION",
+      "25": "BRANCH_REACTIVATION"
+    },
+    "voter_type": {
+      "0": "SHAREHOLDER",
+      "1": "WORKER"
+    }
+  },
+  "columns": {
+    "approvals.approval_status": "approval_status",
+    "approvals.requester_role": "requester_role",
+    "complaints.reporter_role": "requester_role",
+    "complaints.target_role": "requester_role",
+    "approvals.approval_type": "approval_type",
+    "approval_eligible_voters.voter_type": "voter_type",
+    "approval_votes.voter_type": "voter_type"
+  }
+}

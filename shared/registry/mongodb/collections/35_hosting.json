@@ -1,0 +1,107 @@
+{
+  "collections": [
+    {
+      "name": "hosting_resource_subscriptions",
+      "table": "hosting_resource_subscriptions",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_hrs_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_hrs_order_item",
+          "key": {
+            "orderItemId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_hrs_pool_status",
+          "key": {
+            "resourcePoolId": 1,
+            "hostingResourceSubscriptionStatus": 1
+          }
+        },
+        {
+          "name": "ix_hrs_user",
+          "key": {
+            "subscriberUserId": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_hrs_subscriber_institution",
+          "key": {
+            "subscriberInstitutionId": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_hrs_provider",
+          "key": {
+            "institutionId": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "subscription_charges",
+      "table": "subscription_charges",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_sc_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_sc_saas_period",
+          "key": {
+            "saasSubscriptionId": 1,
+            "periodStart": 1
+          },
+          "unique": true,
+          "partialFilterExpression": {
+            "saasSubscriptionId": {
+              "$type": "string"
+            }
+          }
+        },
+        {
+          "name": "uq_sc_hosting_period",
+          "key": {
+            "hostingSubscriptionId": 1,
+            "periodStart": 1
+          },
+          "unique": true,
+          "partialFilterExpression": {
+            "hostingSubscriptionId": {
+              "$type": "string"
+            }
+          }
+        },
+        {
+          "name": "ix_sc_due",
+          "key": {
+            "dueAt": 1
+          },
+          "partialFilterExpression": {
+            "chargeStatus": 0
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+    "version": 2,
+    "rules": [
+        "Yetki kararı yalnızca Postgres'ten (worker_position_permissions) verilir; Redis/Mongo gösterim içindir. Flutter ekran listesini yetkilerden türetir, ama her API çağrısı yetkiyi yeniden doğrular.",
+        "Kodlar: modül kodu = sıra*100; yetki ve ekran kodları modül kodu + 1..98 (yetkiler en fazla 48). Yetki ve ekran numaraları ayrı kod uzaylarıdır; aynı modül içinde yan yana yaşar. Mevcut kodlar değişmez ve silinmez, pasife alınır.",
+        "worker_permission_catalog.permission_key = permissions[].code; screen_key = permissions[].primary_screen (yetkiyi gerektiren ilk ekranın route'u). Ekran gösterimi için esas kaynak screens[].requires_all'dır: ekran, listedeki TÜM yetkiler pozisyonda aktifse görünür.",
+        "audience: INSTITUTION = kurum çalışma alanı (/inst/*), PLATFORM = platform şirketlerinin çalışma alanı (/ops, /fin, /verify, /arb, /audit), USER = herkesin kullanıcı uygulaması (/app/*, yetki gerektirmez).",
+        "required_licenses_any boş değilse modül yalnızca kurumun listedeki lisanslardan en az birine sahip olması halinde açılır; PLATFORM modülleri ilgili platform lisansını ister. Lisanssız kurumun ilgili yetkileri verilemez.",
+        "is_default_for_employee=true yetkiler maaşlı çalışana ve komisyonlu çalışana otomatik verilir (yalnızca INSTITUTION_PROFILE_VIEW, BRANCH_VIEW, EMPLOYEE_SELF_SERVICE). Ortak pozisyonlarında (position_type 2 ve 3) yetki preset'ten verilir.",
+        "four_eyes=true işlemlerde kaydı hazırlayan ile onaylayan aynı kişi olamaz (şemadaki chk_*_two_people kısıtlarıyla uyumlu). Aynı pozisyon hem hazırlama hem onay yetkisine sahip olabilir (yönetici ortak), ama kendi kaydını onaylayamaz.",
+        "is_sensitive=true yetkiler verilirken ve kullanılırken audit_logs'a yazılır; verilmesi WORKER_PERMISSIONS_MANAGE ister ve verenin kendisinde de aynı yetki olmalıdır.",
+        "Ortak oylaması (approval_votes) yetkiyle değil approval_eligible_voters ile belirlenir; BOARD_APPROVALS_VIEW yalnızca onay kuyruğunu görme yetkisidir, oy hakkı vermez.",
+        "enum_maps.worker_permission_key bu dosyadan üretilir (code -> key)."
+    ],
+    "four_eyes_pairs": [
+        {
+            "prepare": "PAYROLL_PREPARE",
+            "approve": "PAYROLL_APPROVE"
+        },
+        {
+            "prepare": "INSTITUTION_TRANSFER_INITIATE",
+            "approve": "INSTITUTION_TRANSFER_APPROVE"
+        },
+        {
+            "prepare": "DEPOSIT_VERIFY",
+            "approve": "DEPOSIT_APPROVE"
+        },
+        {
+            "prepare": "RESERVE_RECONCILE",
+            "approve": "RESERVE_RECONCILE_APPROVE"
+        },
+        {
+            "prepare": "VOUCHER_BATCH_CREATE",
+            "approve": "VOUCHER_BATCH_APPROVE"
+        },
+        {
+            "prepare": "CLAIM_PAYOUT_ISSUE",
+            "approve": "CLAIM_PAYOUT_APPROVE"
+        }
+    ],
+    "parts": [
+        "permission_screens/01_institution_admin.json",
+        "permission_screens/02_hr_payroll.json",
+        "permission_screens/03_finance_accounting.json",
+        "permission_screens/04_sales_pos.json",
+        "permission_screens/05_inventory_orders.json",
+        "permission_screens/06_logistics_production.json",
+        "permission_screens/07_b2b_customer.json",
+        "permission_screens/08_promotions_governance.json",
+        "permission_screens/09_compliance_assets.json",
+        "permission_screens/10_sector_ops.json",
+        "permission_screens/11_platform.json",
+        "permission_screens/12_user.json",
+        "permission_screens/13_role_presets.json"
+    ]
+}

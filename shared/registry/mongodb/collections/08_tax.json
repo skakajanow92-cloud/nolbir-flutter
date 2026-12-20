@@ -1,0 +1,184 @@
+{
+  "collections": [
+    {
+      "name": "institution_government_tax_accounts",
+      "table": "institution_government_tax_accounts",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_igta_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_igta_inst_auth_cur",
+          "key": {
+            "institutionId": 1,
+            "governmentTaxAuthorityId": 1,
+            "currency": 1
+          },
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "tax_filing_periods",
+      "table": "tax_filing_periods",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_tfp_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_tfp_period",
+          "key": {
+            "institutionGovernmentTaxAccountId": 1,
+            "periodStart": 1,
+            "periodEnd": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_tfp_status_due",
+          "key": {
+            "filingStatus": 1,
+            "dueDate": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "tax_accruals",
+      "table": "tax_accruals",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_ta_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_ta_account",
+          "key": {
+            "institutionGovernmentTaxAccountId": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_ta_period",
+          "key": {
+            "taxFilingPeriodId": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_ta_tx",
+          "key": {
+            "transactionId": 1
+          }
+        },
+        {
+          "name": "ix_ta_reversal",
+          "key": {
+            "reversalOfAccrualId": 1
+          },
+          "sparse": true
+        }
+      ]
+    },
+    {
+      "name": "government_tax_remittances",
+      "table": "government_tax_remittances",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [
+        "issued_by_user_id"
+      ],
+      "indexes": [
+        {
+          "name": "uq_gtr_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_gtr_tax_account",
+          "key": {
+            "institutionGovernmentTaxAccountId": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_gtr_status",
+          "key": {
+            "governmentTaxRemittanceStatus": 1
+          }
+        },
+        {
+          "name": "ix_gtr_period",
+          "key": {
+            "taxFilingPeriodId": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_gtr_movement",
+          "key": {
+            "movementId": 1
+          },
+          "sparse": true
+        }
+      ]
+    },
+    {
+      "name": "branch_tax_accounts",
+      "table": "branch_tax_accounts",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_bta_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_bta_branch",
+          "key": {
+            "branchId": 1,
+            "isActive": 1
+          }
+        },
+        {
+          "name": "ix_bta_institution",
+          "key": {
+            "institutionId": 1,
+            "isActive": 1
+          }
+        }
+      ]
+    }
+  ]
+}

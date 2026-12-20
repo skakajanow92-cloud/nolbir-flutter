@@ -1,0 +1,183 @@
+{
+    "groups": [
+        {
+            "code": 500,
+            "key": "GROCERY_FOOD_RETAIL",
+            "name": "Market ve Gıda Perakendesi",
+            "kind": "PHYSICAL_GOODS",
+            "licenses": [
+                "SUPERMARKET_GROCERY",
+                "GENERAL_RETAIL"
+            ]
+        },
+        {
+            "code": 600,
+            "key": "GENERAL_MERCHANDISE",
+            "name": "Genel Ürün Perakendesi",
+            "kind": "PHYSICAL_GOODS",
+            "licenses": [
+                "GENERAL_RETAIL"
+            ]
+        }
+    ],
+    "categories": [
+        {
+            "code": 501,
+            "key": "FRESH_PRODUCE",
+            "name": "Taze Sebze ve Meyve",
+            "group": "GROCERY_FOOD_RETAIL"
+        },
+        {
+            "code": 502,
+            "key": "MEAT_POULTRY",
+            "name": "Et ve Tavuk",
+            "group": "GROCERY_FOOD_RETAIL"
+        },
+        {
+            "code": 503,
+            "key": "SEAFOOD",
+            "name": "Balık ve Deniz Ürünleri",
+            "group": "GROCERY_FOOD_RETAIL"
+        },
+        {
+            "code": 504,
+            "key": "DAIRY_EGGS",
+            "name": "Süt Ürünleri ve Yumurta",
+            "group": "GROCERY_FOOD_RETAIL"
+        },
+        {
+            "code": 505,
+            "key": "BAKERY_BREAD",
+            "name": "Ekmek ve Unlu Mamul",
+            "group": "GROCERY_FOOD_RETAIL"
+        },
+        {
+            "code": 506,
+            "key": "PACKAGED_FOOD",
+            "name": "Paketli Gıda",
+            "group": "GROCERY_FOOD_RETAIL"
+        },
+        {
+            "code": 507,
+            "key": "BEVERAGES_NONALCOHOLIC",
+            "name": "Alkolsüz İçecek",
+            "group": "GROCERY_FOOD_RETAIL"
+        },
+        {
+            "code": 508,
+            "key": "ALCOHOL",
+            "name": "Alkollü İçecek",
+            "group": "GROCERY_FOOD_RETAIL",
+            "restricted": true
+        },
+        {
+            "code": 509,
+            "key": "TOBACCO",
+            "name": "Tütün Ürünleri",
+            "group": "GROCERY_FOOD_RETAIL",
+            "restricted": true
+        },
+        {
+            "code": 510,
+            "key": "BABY_FOOD_FORMULA",
+            "name": "Bebek Maması",
+            "group": "GROCERY_FOOD_RETAIL"
+        },
+        {
+            "code": 511,
+            "key": "ORGANIC_SPECIALTY_FOOD",
+            "name": "Organik ve Özel Gıda",
+            "group": "GROCERY_FOOD_RETAIL"
+        },
+        {
+            "code": 512,
+            "key": "NUTS_SPICES_DRY_GOODS",
+            "name": "Kuruyemiş, Baharat, Bakliyat",
+            "group": "GROCERY_FOOD_RETAIL"
+        },
+        {
+            "code": 513,
+            "key": "FROZEN_FOOD",
+            "name": "Dondurulmuş Gıda",
+            "group": "GROCERY_FOOD_RETAIL"
+        },
+        {
+            "code": 514,
+            "key": "CONFECTIONERY_SNACKS",
+            "name": "Şekerleme ve Atıştırmalık",
+            "group": "GROCERY_FOOD_RETAIL"
+        },
+        {
+            "code": 515,
+            "key": "HOUSEHOLD_CLEANING",
+            "name": "Ev Temizlik Ürünleri",
+            "group": "GROCERY_FOOD_RETAIL"
+        },
+        {
+            "code": 599,
+            "key": "GROCERY_FOOD_RETAIL_OTHER",
+            "name": "Diğer – Market ve Gıda Perakendesi",
+            "group": "GROCERY_FOOD_RETAIL"
+        },
+        {
+            "code": 601,
+            "key": "TOYS_BABY_GEAR",
+            "name": "Oyuncak ve Bebek Ürünleri",
+            "group": "GENERAL_MERCHANDISE"
+        },
+        {
+            "code": 602,
+            "key": "BOOKS_STATIONERY",
+            "name": "Kitap ve Kırtasiye",
+            "group": "GENERAL_MERCHANDISE"
+        },
+        {
+            "code": 603,
+            "key": "SPORTS_OUTDOOR_EQUIPMENT",
+            "name": "Spor ve Outdoor Ekipmanı",
+            "group": "GENERAL_MERCHANDISE"
+        },
+        {
+            "code": 604,
+            "key": "MUSICAL_INSTRUMENTS",
+            "name": "Müzik Aletleri",
+            "group": "GENERAL_MERCHANDISE"
+        },
+        {
+            "code": 605,
+            "key": "GIFTS_FLOWERS",
+            "name": "Hediyelik ve Çiçek",
+            "group": "GENERAL_MERCHANDISE"
+        },
+        {
+            "code": 606,
+            "key": "HOBBY_CRAFT",
+            "name": "Hobi ve El Sanatları",
+            "group": "GENERAL_MERCHANDISE"
+        },
+        {
+            "code": 607,
+            "key": "OFFICE_SUPPLIES",
+            "name": "Ofis Malzemeleri",
+            "group": "GENERAL_MERCHANDISE"
+        },
+        {
+            "code": 608,
+            "key": "PARTY_SUPPLIES",
+            "name": "Parti Malzemeleri",
+            "group": "GENERAL_MERCHANDISE"
+        },
+        {
+            "code": 609,
+            "key": "TRAVEL_LUGGAGE",
+            "name": "Bavul ve Seyahat Ürünleri",
+            "group": "GENERAL_MERCHANDISE"
+        },
+        {
+            "code": 699,
+            "key": "GENERAL_MERCHANDISE_OTHER",
+            "name": "Diğer – Genel Ürün Perakendesi",
+            "group": "GENERAL_MERCHANDISE"
+        }
+    ]
+}

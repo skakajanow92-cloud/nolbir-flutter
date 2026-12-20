@@ -1,0 +1,873 @@
+{
+  "modules": [
+    {
+      "code": 3000,
+      "key": "PLATFORM_OPERATIONS",
+      "name": "Platform Operasyonları",
+      "audience": "PLATFORM",
+      "required_licenses_any": [
+        "OPERATIONS_UI_MANAGEMENT"
+      ]
+    },
+    {
+      "code": 3100,
+      "key": "PLATFORM_FINANCE",
+      "name": "Platform Finans",
+      "audience": "PLATFORM",
+      "required_licenses_any": [
+        "FINANCE_BANK_AGREEMENTS"
+      ]
+    },
+    {
+      "code": 3200,
+      "key": "PLATFORM_VERIFICATION",
+      "name": "Kimlik Doğrulama",
+      "audience": "PLATFORM",
+      "required_licenses_any": [
+        "VERIFICATION_INTERVIEWS"
+      ]
+    },
+    {
+      "code": 3300,
+      "key": "PLATFORM_ARBITRATION",
+      "name": "Platform Hakemlik",
+      "audience": "PLATFORM",
+      "required_licenses_any": [
+        "OPERATIONS_UI_MANAGEMENT"
+      ]
+    },
+    {
+      "code": 3400,
+      "key": "PLATFORM_AUDIT",
+      "name": "Denetim ve İzleme",
+      "audience": "PLATFORM",
+      "required_licenses_any": [
+        "OPERATIONS_UI_MANAGEMENT"
+      ]
+    }
+  ],
+  "permissions": [
+    {
+      "code": 3001,
+      "key": "FEATURE_FLAG_MANAGE",
+      "name": "Özellik bayraklarını yönet",
+      "module": "PLATFORM_OPERATIONS",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/ops/feature-flags"
+    },
+    {
+      "code": 3002,
+      "key": "SYSTEM_NOTIFICATION_SEND",
+      "name": "Sistem bildirimi gönder",
+      "module": "PLATFORM_OPERATIONS",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/ops/notifications"
+    },
+    {
+      "code": 3003,
+      "key": "COMMISSION_CONFIG_MANAGE",
+      "name": "Komisyon ayarlarını yönet",
+      "module": "PLATFORM_OPERATIONS",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/ops/commissions"
+    },
+    {
+      "code": 3004,
+      "key": "TAX_RULES_MANAGE",
+      "name": "Vergi kurallarını yönet",
+      "module": "PLATFORM_OPERATIONS",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/ops/tax-rules"
+    },
+    {
+      "code": 3005,
+      "key": "JURISDICTION_RULES_MANAGE",
+      "name": "Hakemlik ve fesih kurallarını yönet",
+      "module": "PLATFORM_OPERATIONS",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/ops/jurisdiction"
+    },
+    {
+      "code": 3006,
+      "key": "CATEGORY_COUNTRY_RULES_MANAGE",
+      "name": "Kategori-ülke kurallarını yönet",
+      "module": "PLATFORM_OPERATIONS",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/ops/category-rules"
+    },
+    {
+      "code": 3007,
+      "key": "LICENSE_ASSIGN",
+      "name": "Lisans ver, devret ve iptal et",
+      "module": "PLATFORM_OPERATIONS",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": true,
+      "primary_screen": "/ops/licenses"
+    },
+    {
+      "code": 3008,
+      "key": "FORMATION_APPLICATION_REVIEW",
+      "name": "Şirket kurma başvurusunu değerlendir",
+      "module": "PLATFORM_OPERATIONS",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/ops/formation-applications"
+    },
+    {
+      "code": 3009,
+      "key": "BRANCH_APPLICATION_REVIEW",
+      "name": "Şube başvurusunu değerlendir",
+      "module": "PLATFORM_OPERATIONS",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/ops/branch-applications"
+    },
+    {
+      "code": 3010,
+      "key": "INSTITUTION_SUSPEND",
+      "name": "Kurumu dondur ve ihraç et",
+      "module": "PLATFORM_OPERATIONS",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": true,
+      "primary_screen": "/ops/institutions/suspend"
+    },
+    {
+      "code": 3011,
+      "key": "USER_DOCUMENT_REVIEW",
+      "name": "Kullanıcı belgelerini incele",
+      "module": "PLATFORM_OPERATIONS",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/ops/user-documents"
+    },
+    {
+      "code": 3012,
+      "key": "GDPR_REQUEST_PROCESS",
+      "name": "KVKK ve GDPR taleplerini işle",
+      "module": "PLATFORM_OPERATIONS",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/ops/gdpr"
+    },
+    {
+      "code": 3013,
+      "key": "PERMISSION_CATALOG_MANAGE",
+      "name": "Yetki kataloğunu yönet",
+      "module": "PLATFORM_OPERATIONS",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/ops/permission-catalog"
+    },
+    {
+      "code": 3014,
+      "key": "USER_SUPPORT_VIEW",
+      "name": "Kullanıcı destek kayıtlarını görüntüle",
+      "module": "PLATFORM_OPERATIONS",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/ops/user-support"
+    },
+    {
+      "code": 3015,
+      "key": "COMPLAINT_ESCALATION_HANDLE",
+      "name": "Yükseltilen şikayetleri işle",
+      "module": "PLATFORM_OPERATIONS",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/ops/complaints"
+    },
+    {
+      "code": 3016,
+      "key": "PRIVILEGE_TIER_MANAGE",
+      "name": "İmtiyaz eşiklerini yönet",
+      "module": "PLATFORM_OPERATIONS",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/ops/privilege-tiers"
+    },
+    {
+      "code": 3017,
+      "key": "OPERATING_RULES_MANAGE",
+      "name": "Kurum işletme kurallarını yönet",
+      "module": "PLATFORM_OPERATIONS",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/ops/operating-rules"
+    },
+    {
+      "code": 3018,
+      "key": "INSTITUTION_PERMIT_REVIEW",
+      "name": "Kurum izin belgelerini incele",
+      "module": "PLATFORM_OPERATIONS",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/ops/permit-review"
+    },
+    {
+      "code": 3101,
+      "key": "PARTNER_BANK_MANAGE",
+      "name": "Anlaşmalı bankaları yönet",
+      "module": "PLATFORM_FINANCE",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/fin/partner-banks"
+    },
+    {
+      "code": 3102,
+      "key": "RESERVE_ACCOUNT_MANAGE",
+      "name": "Rezerv ve işletme hesaplarını yönet",
+      "module": "PLATFORM_FINANCE",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/fin/reserve-accounts"
+    },
+    {
+      "code": 3103,
+      "key": "BANK_MOVEMENT_ENTER",
+      "name": "Banka hareketi gir",
+      "module": "PLATFORM_FINANCE",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/fin/bank-movements"
+    },
+    {
+      "code": 3104,
+      "key": "DEPOSIT_VERIFY",
+      "name": "Para yatırma talebini doğrula",
+      "module": "PLATFORM_FINANCE",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/fin/deposits/verify"
+    },
+    {
+      "code": 3105,
+      "key": "DEPOSIT_APPROVE",
+      "name": "Para yatırma talebini onayla",
+      "module": "PLATFORM_FINANCE",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": true,
+      "primary_screen": "/fin/deposits/approve"
+    },
+    {
+      "code": 3106,
+      "key": "RESERVE_RECONCILE",
+      "name": "Rezerv mutabakatı yap",
+      "module": "PLATFORM_FINANCE",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/fin/reconciliation"
+    },
+    {
+      "code": 3107,
+      "key": "RESERVE_RECONCILE_APPROVE",
+      "name": "Rezerv mutabakatını onayla",
+      "module": "PLATFORM_FINANCE",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": true,
+      "primary_screen": "/fin/reconciliation/approve"
+    },
+    {
+      "code": 3108,
+      "key": "VOUCHER_BATCH_CREATE",
+      "name": "Kupon partisi oluştur",
+      "module": "PLATFORM_FINANCE",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/fin/vouchers/create"
+    },
+    {
+      "code": 3109,
+      "key": "VOUCHER_BATCH_APPROVE",
+      "name": "Kupon partisini onayla",
+      "module": "PLATFORM_FINANCE",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": true,
+      "primary_screen": "/fin/vouchers/approve"
+    },
+    {
+      "code": 3110,
+      "key": "EXCHANGE_RATE_SOURCE_MANAGE",
+      "name": "Kur kaynaklarını yönet",
+      "module": "PLATFORM_FINANCE",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/fin/exchange-sources"
+    },
+    {
+      "code": 3111,
+      "key": "SYSTEM_WALLET_VIEW",
+      "name": "Sistem komisyon cüzdanlarını görüntüle",
+      "module": "PLATFORM_FINANCE",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/fin/system-wallets"
+    },
+    {
+      "code": 3201,
+      "key": "VERIFICATION_SESSION_SCHEDULE",
+      "name": "Doğrulama görüşmesi planla",
+      "module": "PLATFORM_VERIFICATION",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/verify/schedule"
+    },
+    {
+      "code": 3202,
+      "key": "VERIFICATION_SESSION_CONDUCT",
+      "name": "Doğrulama görüşmesi yürüt",
+      "module": "PLATFORM_VERIFICATION",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/verify/session"
+    },
+    {
+      "code": 3203,
+      "key": "VERIFICATION_RECORDING_VIEW",
+      "name": "Görüşme kayıtlarını görüntüle",
+      "module": "PLATFORM_VERIFICATION",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/verify/recordings"
+    },
+    {
+      "code": 3204,
+      "key": "VERIFICATION_LEVEL_GRANT",
+      "name": "Doğrulama seviyesi ver",
+      "module": "PLATFORM_VERIFICATION",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/verify/levels"
+    },
+    {
+      "code": 3301,
+      "key": "DISPUTE_PLATFORM_HANDLE",
+      "name": "Platform ekibi uyuşmazlıklarını yürüt",
+      "module": "PLATFORM_ARBITRATION",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/arb/disputes"
+    },
+    {
+      "code": 3302,
+      "key": "ARBITRATOR_APPOINT",
+      "name": "Hakem ata",
+      "module": "PLATFORM_ARBITRATION",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/arb/arbitrators"
+    },
+    {
+      "code": 3303,
+      "key": "AWARD_ISSUE",
+      "name": "Hakem kararı kaydet",
+      "module": "PLATFORM_ARBITRATION",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/arb/awards"
+    },
+    {
+      "code": 3401,
+      "key": "AUDIT_LOG_VIEW",
+      "name": "Denetim kayıtlarını görüntüle",
+      "module": "PLATFORM_AUDIT",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/audit/logs"
+    },
+    {
+      "code": 3402,
+      "key": "SYNC_MONITOR_VIEW",
+      "name": "Senkronizasyon durumunu izle",
+      "module": "PLATFORM_AUDIT",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/audit/sync"
+    },
+    {
+      "code": 3403,
+      "key": "DEAD_LETTER_MANAGE",
+      "name": "Hatalı mesaj kuyruğunu yönet",
+      "module": "PLATFORM_AUDIT",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/audit/dead-letters"
+    },
+    {
+      "code": 3404,
+      "key": "IOT_STAGING_VIEW",
+      "name": "IoT ham veri akışını izle",
+      "module": "PLATFORM_AUDIT",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/audit/iot"
+    },
+    {
+      "code": 3405,
+      "key": "SLA_METRICS_MANAGE",
+      "name": "SLA metrik kaydı gir",
+      "module": "PLATFORM_AUDIT",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/audit/sla"
+    }
+  ],
+  "screens": [
+    {
+      "code": 3001,
+      "route": "/ops/feature-flags",
+      "name": "Özellik Bayrakları",
+      "module": "PLATFORM_OPERATIONS",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "FEATURE_FLAG_MANAGE"
+      ]
+    },
+    {
+      "code": 3002,
+      "route": "/ops/notifications",
+      "name": "Sistem Bildirimleri",
+      "module": "PLATFORM_OPERATIONS",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "SYSTEM_NOTIFICATION_SEND"
+      ]
+    },
+    {
+      "code": 3003,
+      "route": "/ops/commissions",
+      "name": "Komisyon Ayarları",
+      "module": "PLATFORM_OPERATIONS",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "COMMISSION_CONFIG_MANAGE"
+      ]
+    },
+    {
+      "code": 3004,
+      "route": "/ops/tax-rules",
+      "name": "Vergi Kuralları",
+      "module": "PLATFORM_OPERATIONS",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "TAX_RULES_MANAGE"
+      ]
+    },
+    {
+      "code": 3005,
+      "route": "/ops/jurisdiction",
+      "name": "Hakemlik ve Fesih Kuralları",
+      "module": "PLATFORM_OPERATIONS",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "JURISDICTION_RULES_MANAGE"
+      ]
+    },
+    {
+      "code": 3006,
+      "route": "/ops/category-rules",
+      "name": "Kategori-Ülke Kuralları",
+      "module": "PLATFORM_OPERATIONS",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "CATEGORY_COUNTRY_RULES_MANAGE"
+      ]
+    },
+    {
+      "code": 3007,
+      "route": "/ops/licenses",
+      "name": "Lisans Yönetimi",
+      "module": "PLATFORM_OPERATIONS",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "LICENSE_ASSIGN"
+      ]
+    },
+    {
+      "code": 3008,
+      "route": "/ops/formation-applications",
+      "name": "Şirket Kurma Başvuruları",
+      "module": "PLATFORM_OPERATIONS",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "FORMATION_APPLICATION_REVIEW"
+      ]
+    },
+    {
+      "code": 3009,
+      "route": "/ops/branch-applications",
+      "name": "Şube Başvuruları",
+      "module": "PLATFORM_OPERATIONS",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "BRANCH_APPLICATION_REVIEW"
+      ]
+    },
+    {
+      "code": 3010,
+      "route": "/ops/institutions/suspend",
+      "name": "Kurum Dondurma",
+      "module": "PLATFORM_OPERATIONS",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "INSTITUTION_SUSPEND"
+      ]
+    },
+    {
+      "code": 3011,
+      "route": "/ops/user-documents",
+      "name": "Kullanıcı Belge İncelemesi",
+      "module": "PLATFORM_OPERATIONS",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "USER_DOCUMENT_REVIEW"
+      ]
+    },
+    {
+      "code": 3012,
+      "route": "/ops/gdpr",
+      "name": "KVKK ve GDPR Talepleri",
+      "module": "PLATFORM_OPERATIONS",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "GDPR_REQUEST_PROCESS"
+      ]
+    },
+    {
+      "code": 3013,
+      "route": "/ops/permission-catalog",
+      "name": "Yetki Kataloğu",
+      "module": "PLATFORM_OPERATIONS",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "PERMISSION_CATALOG_MANAGE"
+      ]
+    },
+    {
+      "code": 3014,
+      "route": "/ops/user-support",
+      "name": "Kullanıcı Destek",
+      "module": "PLATFORM_OPERATIONS",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "USER_SUPPORT_VIEW"
+      ]
+    },
+    {
+      "code": 3015,
+      "route": "/ops/complaints",
+      "name": "Yükseltilen Şikayetler",
+      "module": "PLATFORM_OPERATIONS",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "COMPLAINT_ESCALATION_HANDLE"
+      ]
+    },
+    {
+      "code": 3016,
+      "route": "/ops/privilege-tiers",
+      "name": "İmtiyaz Eşikleri",
+      "module": "PLATFORM_OPERATIONS",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "PRIVILEGE_TIER_MANAGE"
+      ]
+    },
+    {
+      "code": 3017,
+      "route": "/ops/operating-rules",
+      "name": "İşletme Kuralları",
+      "module": "PLATFORM_OPERATIONS",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "OPERATING_RULES_MANAGE"
+      ]
+    },
+    {
+      "code": 3018,
+      "route": "/ops/permit-review",
+      "name": "Kurum İzin İncelemesi",
+      "module": "PLATFORM_OPERATIONS",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "INSTITUTION_PERMIT_REVIEW"
+      ]
+    },
+    {
+      "code": 3101,
+      "route": "/fin/partner-banks",
+      "name": "Anlaşmalı Bankalar",
+      "module": "PLATFORM_FINANCE",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "PARTNER_BANK_MANAGE"
+      ]
+    },
+    {
+      "code": 3102,
+      "route": "/fin/reserve-accounts",
+      "name": "Rezerv Hesapları",
+      "module": "PLATFORM_FINANCE",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "RESERVE_ACCOUNT_MANAGE"
+      ]
+    },
+    {
+      "code": 3103,
+      "route": "/fin/bank-movements",
+      "name": "Banka Hareketleri",
+      "module": "PLATFORM_FINANCE",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "BANK_MOVEMENT_ENTER"
+      ]
+    },
+    {
+      "code": 3104,
+      "route": "/fin/deposits/verify",
+      "name": "Yatırım Doğrulama",
+      "module": "PLATFORM_FINANCE",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "DEPOSIT_VERIFY"
+      ]
+    },
+    {
+      "code": 3105,
+      "route": "/fin/deposits/approve",
+      "name": "Yatırım Onayı",
+      "module": "PLATFORM_FINANCE",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "DEPOSIT_APPROVE"
+      ]
+    },
+    {
+      "code": 3106,
+      "route": "/fin/reconciliation",
+      "name": "Rezerv Mutabakatı",
+      "module": "PLATFORM_FINANCE",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "RESERVE_RECONCILE"
+      ]
+    },
+    {
+      "code": 3107,
+      "route": "/fin/reconciliation/approve",
+      "name": "Mutabakat Onayı",
+      "module": "PLATFORM_FINANCE",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "RESERVE_RECONCILE_APPROVE"
+      ]
+    },
+    {
+      "code": 3108,
+      "route": "/fin/vouchers/create",
+      "name": "Kupon Partisi Oluştur",
+      "module": "PLATFORM_FINANCE",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "VOUCHER_BATCH_CREATE"
+      ]
+    },
+    {
+      "code": 3109,
+      "route": "/fin/vouchers/approve",
+      "name": "Kupon Partisi Onayı",
+      "module": "PLATFORM_FINANCE",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "VOUCHER_BATCH_APPROVE"
+      ]
+    },
+    {
+      "code": 3110,
+      "route": "/fin/exchange-sources",
+      "name": "Kur Kaynakları",
+      "module": "PLATFORM_FINANCE",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "EXCHANGE_RATE_SOURCE_MANAGE"
+      ]
+    },
+    {
+      "code": 3111,
+      "route": "/fin/system-wallets",
+      "name": "Sistem Cüzdanları",
+      "module": "PLATFORM_FINANCE",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "SYSTEM_WALLET_VIEW"
+      ]
+    },
+    {
+      "code": 3201,
+      "route": "/verify/schedule",
+      "name": "Görüşme Planlama",
+      "module": "PLATFORM_VERIFICATION",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "VERIFICATION_SESSION_SCHEDULE"
+      ]
+    },
+    {
+      "code": 3202,
+      "route": "/verify/session",
+      "name": "Görüşme Ekranı",
+      "module": "PLATFORM_VERIFICATION",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "VERIFICATION_SESSION_CONDUCT"
+      ]
+    },
+    {
+      "code": 3203,
+      "route": "/verify/recordings",
+      "name": "Görüşme Kayıtları",
+      "module": "PLATFORM_VERIFICATION",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "VERIFICATION_RECORDING_VIEW"
+      ]
+    },
+    {
+      "code": 3204,
+      "route": "/verify/levels",
+      "name": "Seviye Verme",
+      "module": "PLATFORM_VERIFICATION",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "VERIFICATION_LEVEL_GRANT"
+      ]
+    },
+    {
+      "code": 3301,
+      "route": "/arb/disputes",
+      "name": "Platform Uyuşmazlıkları",
+      "module": "PLATFORM_ARBITRATION",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "DISPUTE_PLATFORM_HANDLE"
+      ]
+    },
+    {
+      "code": 3302,
+      "route": "/arb/arbitrators",
+      "name": "Hakem Atama",
+      "module": "PLATFORM_ARBITRATION",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "ARBITRATOR_APPOINT"
+      ]
+    },
+    {
+      "code": 3303,
+      "route": "/arb/awards",
+      "name": "Hakem Kararları",
+      "module": "PLATFORM_ARBITRATION",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "AWARD_ISSUE"
+      ]
+    },
+    {
+      "code": 3401,
+      "route": "/audit/logs",
+      "name": "Denetim Kayıtları",
+      "module": "PLATFORM_AUDIT",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "AUDIT_LOG_VIEW"
+      ]
+    },
+    {
+      "code": 3402,
+      "route": "/audit/sync",
+      "name": "Senkronizasyon İzleme",
+      "module": "PLATFORM_AUDIT",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "SYNC_MONITOR_VIEW"
+      ]
+    },
+    {
+      "code": 3403,
+      "route": "/audit/dead-letters",
+      "name": "Hatalı Mesajlar",
+      "module": "PLATFORM_AUDIT",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "DEAD_LETTER_MANAGE"
+      ]
+    },
+    {
+      "code": 3404,
+      "route": "/audit/iot",
+      "name": "IoT Ham Veri",
+      "module": "PLATFORM_AUDIT",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "IOT_STAGING_VIEW"
+      ]
+    },
+    {
+      "code": 3405,
+      "route": "/audit/sla",
+      "name": "SLA Kayıtları",
+      "module": "PLATFORM_AUDIT",
+      "audience": "PLATFORM",
+      "requires_all": [
+        "SLA_METRICS_MANAGE"
+      ]
+    }
+  ]
+}

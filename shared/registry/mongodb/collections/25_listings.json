@@ -1,0 +1,481 @@
+{
+  "collections": [
+    {
+      "name": "listings",
+      "table": "listings",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [
+        "reviewed_by_user_id"
+      ],
+      "notes": "Arama için tek text index (Mongo koleksiyon başına 1 text index'e izin verir). Fiyat/stok kararı Postgres'ten.",
+      "indexes": [
+        {
+          "name": "uq_listings_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_listings_browse",
+          "key": {
+            "categoryCode": 1,
+            "countryCode": 1,
+            "listingStatus": 1,
+            "isActive": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_listings_institution",
+          "key": {
+            "institutionId": 1,
+            "listingStatus": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_listings_seller_user",
+          "key": {
+            "sellerUserId": 1,
+            "listingStatus": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_listings_price",
+          "key": {
+            "categoryCode": 1,
+            "currency": 1,
+            "price": 1
+          }
+        },
+        {
+          "name": "ix_listings_text",
+          "key": {
+            "listingTitle": "text",
+            "listingDescription": "text"
+          },
+          "weights": {
+            "listingTitle": 10,
+            "listingDescription": 1
+          },
+          "default_language": "none"
+        }
+      ]
+    },
+    {
+      "name": "private_seller_profiles",
+      "table": "private_seller_profiles",
+      "key": {
+        "user_id": "userId"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_psp_userId",
+          "key": {
+            "userId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_psp_status",
+          "key": {
+            "countryCode": 1,
+            "sellerStatus": 1
+          }
+        },
+        {
+          "name": "ix_psp_converted",
+          "key": {
+            "convertedInstitutionId": 1
+          },
+          "sparse": true
+        }
+      ]
+    },
+    {
+      "name": "listing_media",
+      "table": "listing_media",
+      "key": {
+        "listing_id": "listingId",
+        "media_asset_id": "mediaAssetId"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_lm_listing_media",
+          "key": {
+            "listingId": 1,
+            "mediaAssetId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_lm_cover",
+          "key": {
+            "listingId": 1
+          },
+          "unique": true,
+          "partialFilterExpression": {
+            "mediaRole": 1
+          }
+        },
+        {
+          "name": "ix_lm_media",
+          "key": {
+            "mediaAssetId": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "medical_listing_details",
+      "table": "medical_listing_details",
+      "key": {
+        "listing_id": "listingId"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_mld_listingId",
+          "key": {
+            "listingId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_mld_institution",
+          "key": {
+            "institutionId": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "real_estate_listing_details",
+      "table": "real_estate_listing_details",
+      "key": {
+        "listing_id": "listingId"
+      },
+      "exclude": [],
+      "computed": {
+        "location": "GeoJSON Point { type: 'Point', coordinates: [longitude, latitude] }; latitude veya longitude NULL ise alan hiç yazılmaz"
+      },
+      "indexes": [
+        {
+          "name": "uq_reld_listingId",
+          "key": {
+            "listingId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_reld_search",
+          "key": {
+            "propertyType": 1,
+            "listingKind": 1,
+            "squareMeters": 1
+          }
+        },
+        {
+          "name": "ix_reld_geo",
+          "key": {
+            "location": "2dsphere"
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_reld_institution",
+          "key": {
+            "institutionId": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "financial_instrument_details",
+      "table": "financial_instrument_details",
+      "key": {
+        "listing_id": "listingId"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_fid_listingId",
+          "key": {
+            "listingId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_fid_type_risk",
+          "key": {
+            "instrumentType": 1,
+            "riskScore": 1,
+            "interestRate": -1
+          }
+        },
+        {
+          "name": "ix_fid_institution",
+          "key": {
+            "institutionId": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "betting_market_details",
+      "table": "betting_market_details",
+      "key": {
+        "listing_id": "listingId"
+      },
+      "exclude": [],
+      "notes": "current_odds okuma kopyası; bahis anındaki oran kanıtı Postgres betting_odds_history'de.",
+      "indexes": [
+        {
+          "name": "uq_bmd_listingId",
+          "key": {
+            "listingId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_bmd_event",
+          "key": {
+            "eventReference": 1,
+            "marketType": 1
+          }
+        },
+        {
+          "name": "ix_bmd_settles",
+          "key": {
+            "settlesAt": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_bmd_institution",
+          "key": {
+            "institutionId": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "content_listing_details",
+      "table": "content_listing_details",
+      "key": {
+        "listing_id": "listingId"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_cld_listingId",
+          "key": {
+            "listingId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_cld_type",
+          "key": {
+            "contentType": 1,
+            "releaseDate": -1
+          }
+        },
+        {
+          "name": "ix_cld_rights_expiry",
+          "key": {
+            "rightsExpiresAt": 1
+          },
+          "sparse": true
+        },
+        {
+          "name": "ix_cld_institution",
+          "key": {
+            "institutionId": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "content_listing_territories",
+      "table": "content_listing_territories",
+      "key": {
+        "listing_id": "listingId",
+        "country_code": "countryCode"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_clt_listing_country",
+          "key": {
+            "listingId": 1,
+            "countryCode": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_clt_country",
+          "key": {
+            "countryCode": 1,
+            "listingId": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "content_view_licenses",
+      "table": "content_view_licenses",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_cvl_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_cvl_order_item",
+          "key": {
+            "orderItemId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_cvl_user_listing",
+          "key": {
+            "userId": 1,
+            "listingId": 1
+          }
+        },
+        {
+          "name": "ix_cvl_expiry",
+          "key": {
+            "expiresAt": 1
+          },
+          "sparse": true
+        }
+      ]
+    },
+    {
+      "name": "second_hand_listings",
+      "table": "second_hand_listings",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "notes": "Bireysel ilan; listeler tablo (listings) ayrıdır. İkinci el satış kararı Postgres'ten.",
+      "indexes": [
+        {
+          "name": "uq_shl_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_shl_seller",
+          "key": {
+            "sellerUserId": 1,
+            "listingStatus": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_shl_browse",
+          "key": {
+            "categoryCode": 1,
+            "countryCode": 1,
+            "listingStatus": 1,
+            "createdAt": -1
+          },
+          "partialFilterExpression": {
+            "listingStatus": 1
+          }
+        },
+        {
+          "name": "ix_shl_price",
+          "key": {
+            "categoryCode": 1,
+            "currency": 1,
+            "price": 1
+          }
+        },
+        {
+          "name": "ix_shl_text",
+          "key": {
+            "title": "text",
+            "description": "text"
+          },
+          "weights": {
+            "title": 10,
+            "description": 1
+          },
+          "default_language": "none"
+        }
+      ]
+    },
+    {
+      "name": "second_hand_listing_media",
+      "table": "second_hand_listing_media",
+      "key": {
+        "listing_id": "listingId",
+        "media_asset_id": "mediaAssetId"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_shlm_listing_media",
+          "key": {
+            "listingId": 1,
+            "mediaAssetId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_shlm_cover",
+          "key": {
+            "listingId": 1
+          },
+          "unique": true,
+          "partialFilterExpression": {
+            "mediaRole": 0
+          }
+        },
+        {
+          "name": "uq_shlm_video",
+          "key": {
+            "listingId": 1
+          },
+          "unique": true,
+          "partialFilterExpression": {
+            "mediaRole": 2
+          }
+        },
+        {
+          "name": "ix_shlm_listing_order",
+          "key": {
+            "listingId": 1,
+            "mediaRole": 1,
+            "sortOrder": 1
+          }
+        },
+        {
+          "name": "ix_shlm_media",
+          "key": {
+            "mediaAssetId": 1
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="utf-8">
+    <title>Nolbir — Oturum Testi</title>
+    <style>
+        :root {
+            --bg: #0f1115;
+            --panel: #171a21;
+            --panel-2: #1e222b;
+            --border: #2a2f3a;
+            --text: #e6e8ec;
+            --muted: #8a93a3;
+            --accent: #4f8cff;
+            --ok: #3fb950;
+            --err: #f85149;
+            --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font: 14px/1.45 -apple-system, "Segoe UI", Roboto, sans-serif;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 56px 1fr;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        header {
+            grid-column: 1/-1;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 0 20px;
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+        }
+
+        header h1 {
+            font-size: 15px;
+            margin: 0;
+        }
+
+        header .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--muted);
+        }
+
+        header .dot.ok {
+            background: var(--ok);
+            box-shadow: 0 0 8px var(--ok);
+        }
+
+        header .dot.err {
+            background: var(--err);
+            box-shadow: 0 0 8px var(--err);
+        }
+
+        header .who {
+            margin-left: auto;
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .col {
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .col.right {
+            border-left: 1px solid var(--border);
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px 16px;
+        }
+
+        .card h2 {
+            font-size: 13px;
+            margin: 0 0 10px;
+            color: var(--accent);
+            letter-spacing: .4px;
+            text-transform: uppercase;
+        }
+
+        .field {
+            margin-bottom: 10px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 11px;
+            color: var(--muted);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+            letter-spacing: .5px;
+        }
+
+        .field input,
+        .field textarea {
+            width: 100%;
+            background: var(--panel-2);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 8px 10px;
+            font-family: var(--mono);
+            font-size: 12.5px;
+        }
+
+        .field textarea {
+            min-height: 52px;
+            resize: vertical;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+
+        button {
+            background: var(--accent);
+            color: #fff;
+            border: 0;
+            padding: 9px 14px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            filter: brightness(1.1);
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        button.ghost {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        button.danger {
+            background: transparent;
+            color: var(--err);
+            border: 1px solid #5a2a2a;
+        }
+
+        .resp {
+            background: #0b0d11;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 10px;
+            margin-top: 8px;
+            font-family: var(--mono);
+            font-size: 12px;
+            white-space: pre-wrap;
+            word-break: break-all;
+            max-height: 300px;
+            overflow: auto;
+        }
+
+        .hint {
+            font-size: 11.5px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .status {
+            font-size: 12px;
+            font-family: var(--mono);
+        }
+
+        .status.ok {
+            color: var(--ok);
+        }
+
+        .status.err {
+            color: var(--err);
+        }
+
+        .token-box {
+            background: #0b0d11;
+            padding: 8px 10px;
+            border-radius: 6px;
+            font-family: var(--mono);
+            font-size: 11px;
+            word-break: break-all;
+            border: 1px solid var(--border);
+            margin-top: 6px;
+            max-height: 80px;
+            overflow: auto;
+        }
+
+        .sid-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sid-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 10px;
+            background: var(--panel-2);
+            border-radius: 6px;
+            margin-bottom: 6px;
+            font-size: 12px;
+        }
+
+        .sid-list code {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--muted);
+        }
+
+        .sid-list .cur {
+            color: var(--ok);
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Oturum Testi</h1>
+        <span class="dot" id="serverDot" title="sunucu"></span>
+        <span class="dot" id="sessionDot" title="oturum"></span>
+        <div class="who" id="who">anonim</div>
+    </header>
+
+    <main class="col left">
+        <div class="card">
+            <h2>Sunucu</h2>
+            <div class="field">
+                <label>Base URL</label>
+                <input id="baseUrl" value="http://localhost:3000">
+            </div>
+            <div class="actions">
+                <button id="checkHealth" class="ghost">Health</button>
+                <button id="clearAll" class="danger">Temizle</button>
+            </div>
+            <div class="hint" id="healthHint">—</div>
+        </div>
+
+        <div class="card">
+            <h2>Kayıt Ol</h2>
+            <div class="field"><label>E-posta</label><input id="regEmail" type="email" placeholder="yeni@example.com">
+            </div>
+            <div class="field"><label>Parola (min 8)</label><input id="regPassword" type="password"
+                    placeholder="••••••••"></div>
+            <div class="field"><label>Kullanıcı adı (opsiyonel)</label><input id="regUserName"
+                    placeholder="kullanici_adi"></div>
+            <div class="actions"><button id="doRegister">Kayıt Ol</button></div>
+            <pre class="resp" id="regResp" style="display:none"></pre>
+        </div>
+
+        <div class="card">
+            <h2>Giriş Yap</h2>
+            <div class="field"><label>E-posta</label><input id="loginEmail" type="email" placeholder="yeni@example.com">
+            </div>
+            <div class="field"><label>Parola</label><input id="loginPassword" type="password" placeholder="••••••••">
+            </div>
+            <div class="actions">
+                <button id="doLogin">Giriş</button>
+                <button id="doLoginRefresh" class="ghost">Giriş + /me</button>
+            </div>
+            <pre class="resp" id="loginResp" style="display:none"></pre>
+        </div>
+    </main>
+
+    <main class="col right">
+        <div class="card">
+            <h2>Mevcut Oturum</h2>
+            <div class="hint">Token:</div>
+            <div class="token-box" id="curToken">—</div>
+            <div class="actions">
+                <button id="doMe" class="ghost">/me</button>
+                <button id="doRefresh" class="ghost">/refresh</button>
+                <button id="doListSessions" class="ghost">Oturumlar</button>
+                <button id="doLogout" class="danger">Logout</button>
+                <button id="doLogoutAll" class="danger">Hepsinden Çık</button>
+            </div>
+            <pre class="resp" id="sessResp" style="display:none"></pre>
+        </div>
+
+        <div class="card">
+            <h2>Aktif Oturumlar</h2>
+            <ul class="sid-list" id="sessionList">
+                <li><code>—</code></li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>Korumalı Endpoint Testi</h2>
+            <div class="hint">Sadece Authorization: Bearer başlığıyla. Session middleware tarafından doğrulanır.</div>
+            <div class="field">
+                <label>Path</label>
+                <input id="customPath" value="/api/v1/auth/me">
+            </div>
+            <div class="field">
+                <label>Gövde (opsiyonel JSON)</label>
+                <textarea id="customBody" placeholder="{}"></textarea>
+            </div>
+            <div class="actions">
+                <button id="doCustomGet" class="ghost">GET</button>
+                <button id="doCustomPost" class="ghost">POST</button>
+            </div>
+            <pre class="resp" id="customResp" style="display:none"></pre>
+        </div>
+    </main>
+
+    <script>
+        // ============================================================================
+        // durum
+        // ============================================================================
+        const state = {
+            baseUrl: localStorage.getItem('nb.baseUrl') || 'http://localhost:3000',
+            token: localStorage.getItem('nb.token') || '',
+            sid: localStorage.getItem('nb.sid') || '',
+        };
+
+        // ============================================================================
+        // yardımcı
+        // ============================================================================
+        const $ = (id) => document.getElementById(id);
+        function show(id, body, kind) {
+            const el = $(id);
+            el.style.display = 'block';
+            el.textContent = typeof body === 'string' ? body : JSON.stringify(body, null, 2);
+        }
+        function setDot(id, ok) { $(id).className = 'dot ' + (ok ? 'ok' : 'err'); }
+        function refreshWho() {
+            if (state.token) {
+                try {
+                    const payload = JSON.parse(atob(state.token.split('.')[1]));
+                    $('who').textContent = `uid=${payload.sub} · jti=${payload.jti?.slice(0, 8)}…`;
+                    $('curToken').textContent = state.token;
+                    setDot('sessionDot', true);
+                } catch {
+                    $('who').textContent = 'token çözülemedi';
+                    setDot('sessionDot', false);
+                }
+            } else {
+                $('who').textContent = 'anonim';
+                $('curToken').textContent = '—';
+                setDot('sessionDot', false);
+            }
+        }
+
+        function base() { return $('baseUrl').value.trim().replace(/\/+$/, ''); }
+
+        async function api(method, path, body, opts = {}) {
+            const headers = { 'Accept': 'application/json' };
+            if (state.token) headers['Authorization'] = `Bearer ${state.token}`;
+            let payload;
+            if (body !== undefined && body !== null) {
+                headers['Content-Type'] = 'application/json';
+                payload = typeof body === 'string' ? body : JSON.stringify(body);
+            }
+            const t0 = performance.now();
+            try {
+                const res = await fetch(base() + path, {
+                    method, headers, body: payload,
+                    credentials: 'include',               // cookie de gitsin
+                    signal: AbortSignal.timeout(15000),
+                });
+                const ms = Math.round(performance.now() - t0);
+                const text = await res.text();
+                let parsed;
+                try { parsed = JSON.parse(text); } catch { parsed = text; }
+                return { ok: res.ok, status: res.status, ms, body: parsed };
+            } catch (e) {
+                return { ok: false, status: 0, ms: Math.round(performance.now() - t0), body: { error: e.message } };
+            }
+        }
+
+        // ============================================================================
+        // health
+        // ============================================================================
+        async function checkHealth() {
+            const r = await api('GET', '/health');
+            setDot('serverDot', r.ok);
+            $('healthHint').innerHTML = r.ok
+                ? `<span class="status ok">HTTP ${r.status} · ${r.ms}ms</span> <code>${JSON.stringify(r.body).slice(0, 80)}</code>`
+                : `<span class="status err">HTTP ${r.status || '—'} · bağlantı yok</span> <code>${r.body.error || ''}</code>`;
+        }
+
+        // ============================================================================
+        // register / login
+        // ============================================================================
+        async function doRegister() {
+            const body = {
+                email: $('regEmail').value.trim(),
+                password: $('regPassword').value,
+            };
+            const un = $('regUserName').value.trim();
+            if (un) body.user_name = un;
+
+            $('doRegister').disabled = true;
+            const r = await api('POST', '/api/v1/auth/register', body);
+            show('regResp', r.body);
+            $('doRegister').disabled = false;
+            if (r.ok) {
+                // Otomatik login için formu doldur
+                $('loginEmail').value = body.email;
+                $('loginPassword').value = body.password;
+            }
+        }
+
+        async function doLogin(autoMe = false) {
+            const body = {
+                email: $('loginEmail').value.trim(),
+                password: $('loginPassword').value,
+            };
+            $('doLogin').disabled = true;
+            const r = await api('POST', '/api/v1/auth/login', body);
+            show('loginResp', r.body);
+            $('doLogin').disabled = false;
+            if (r.ok && r.body.token) {
+                state.token = r.body.token;
+                state.sid = r.body.sid || '';
+                localStorage.setItem('nb.token', state.token);
+                localStorage.setItem('nb.sid', state.sid);
+                refreshWho();
+                if (autoMe) await doMe();
+            }
+        }
+
+        // ============================================================================
+        // session
+        // ============================================================================
+        async function doMe() {
+            const r = await api('GET', '/api/v1/auth/me');
+            show('sessResp', r.body);
+        }
+        async function doRefresh() {
+            const r = await api('POST', '/api/v1/auth/refresh');
+            show('sessResp', r.body);
+            if (r.ok && r.body.token) {
+                state.token = r.body.token;
+                state.sid = r.body.sid || '';
+                localStorage.setItem('nb.token', state.token);
+                localStorage.setItem('nb.sid', state.sid);
+                refreshWho();
+            }
+        }
+        async function doLogout() {
+            const r = await api('POST', '/api/v1/auth/logout');
+            show('sessResp', r.body);
+            state.token = ''; state.sid = '';
+            localStorage.removeItem('nb.token'); localStorage.removeItem('nb.sid');
+            refreshWho();
+            renderSessions([]);
+        }
+        async function doLogoutAll() {
+            const r = await api('POST', '/api/v1/auth/logout-all');
+            show('sessResp', r.body);
+            state.token = ''; state.sid = '';
+            localStorage.removeItem('nb.token'); localStorage.removeItem('nb.sid');
+            refreshWho();
+            renderSessions([]);
+        }
+        async function doListSessions() {
+            const r = await api('GET', '/api/v1/auth/sessions');
+            show('sessResp', r.body);
+            if (r.ok && Array.isArray(r.body.sessions)) renderSessions(r.body.sessions);
+        }
+        function renderSessions(list) {
+            const ul = $('sessionList');
+            ul.innerHTML = '';
+            if (!list.length) { ul.innerHTML = '<li><code>—</code></li>'; return; }
+            for (const s of list) {
+                const li = document.createElement('li');
+                li.innerHTML = `
+      <div>
+        <div><code>${s.id.slice(0, 8)}…</code> ${s.is_current ? '<span class="cur">(bu cihaz)</span>' : ''}</div>
+        <div style="font-size:11px;color:var(--muted)">${(s.device_info || '').slice(0, 60) || '(cihaz yok)'} · ${s.ip_address || '-'}</div>
+      </div>
+      <div style="font-size:11px;color:var(--muted)">${new Date(s.issued_at).toLocaleString('tr-TR')}</div>
+    `;
+                ul.appendChild(li);
+            }
+        }
+
+        // ============================================================================
+        // custom
+        // ============================================================================
+        async function doCustom(method) {
+            const p = $('customPath').value.trim();
+            const bodyRaw = $('customBody').value.trim();
+            let body;
+            if (bodyRaw) { try { body = JSON.parse(bodyRaw); } catch (e) { show('customResp', { error: 'JSON hatası: ' + e.message }); return; } }
+            const r = await api(method, p, body);
+            show('customResp', { status: r.status, ms: r.ms, body: r.body });
+        }
+
+        // ============================================================================
+        // bağla
+        // ============================================================================
+        function wire() {
+            $('baseUrl').value = state.baseUrl;
+            $('baseUrl').addEventListener('change', e => {
+                state.baseUrl = e.target.value;
+                localStorage.setItem('nb.baseUrl', state.baseUrl);
+                checkHealth();
+            });
+            $('checkHealth').onclick = checkHealth;
+            $('clearAll').onclick = () => {
+                ['nb.baseUrl', 'nb.token', 'nb.sid'].forEach(k => localStorage.removeItem(k));
+                state.token = ''; state.sid = '';
+                refreshWho();
+                ['regResp', 'loginResp', 'sessResp', 'customResp'].forEach(id => $(id).style.display = 'none');
+                renderSessions([]);
+            };
+            $('doRegister').onclick = doRegister;
+            $('doLogin').onclick = () => doLogin(false);
+            $('doLoginRefresh').onclick = () => doLogin(true);
+            $('doMe').onclick = doMe;
+            $('doRefresh').onclick = doRefresh;
+            $('doLogout').onclick = doLogout;
+            $('doLogoutAll').onclick = doLogoutAll;
+            $('doListSessions').onclick = doListSessions;
+            $('doCustomGet').onclick = () => doCustom('GET');
+            $('doCustomPost').onclick = () => doCustom('POST');
+        }
+
+        wire();
+        refreshWho();
+        checkHealth();
+        setInterval(checkHealth, 10000);
+    </script>
+</body>
+
+</html>

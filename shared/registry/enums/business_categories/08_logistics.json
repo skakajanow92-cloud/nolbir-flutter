@@ -1,0 +1,101 @@
+{
+  "groups": [
+    {
+      "code": 2000,
+      "key": "FREIGHT_CARGO_COURIER",
+      "name": "Kargo, Kurye ve Lojistik",
+      "kind": "LOGISTICS",
+      "licenses": [
+        "FREIGHT_LOGISTICS",
+        "CARGO_SHIPPING",
+        "COURIER_LAST_MILE"
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "code": 2001,
+      "key": "DOMESTIC_PARCEL",
+      "name": "Yurt İçi Kargo",
+      "group": "FREIGHT_CARGO_COURIER"
+    },
+    {
+      "code": 2002,
+      "key": "INTERNATIONAL_PARCEL",
+      "name": "Uluslararası Kargo",
+      "group": "FREIGHT_CARGO_COURIER"
+    },
+    {
+      "code": 2003,
+      "key": "EXPRESS_COURIER",
+      "name": "Ekspres Kurye",
+      "group": "FREIGHT_CARGO_COURIER"
+    },
+    {
+      "code": 2004,
+      "key": "SAME_DAY_CITY_COURIER",
+      "name": "Aynı Gün Şehir İçi Kurye",
+      "group": "FREIGHT_CARGO_COURIER"
+    },
+    {
+      "code": 2005,
+      "key": "FREIGHT_ROAD",
+      "name": "Karayolu Yük",
+      "group": "FREIGHT_CARGO_COURIER"
+    },
+    {
+      "code": 2006,
+      "key": "FREIGHT_SEA",
+      "name": "Denizyolu Yük",
+      "group": "FREIGHT_CARGO_COURIER"
+    },
+    {
+      "code": 2007,
+      "key": "FREIGHT_AIR",
+      "name": "Havayolu Yük",
+      "group": "FREIGHT_CARGO_COURIER"
+    },
+    {
+      "code": 2008,
+      "key": "FREIGHT_RAIL",
+      "name": "Demiryolu Yük",
+      "group": "FREIGHT_CARGO_COURIER"
+    },
+    {
+      "code": 2009,
+      "key": "WAREHOUSING_FULFILLMENT",
+      "name": "Depolama ve Fulfillment",
+      "group": "FREIGHT_CARGO_COURIER"
+    },
+    {
+      "code": 2010,
+      "key": "MOVING_RELOCATION",
+      "name": "Evden Eve ve Ofis Taşıma",
+      "group": "FREIGHT_CARGO_COURIER"
+    },
+    {
+      "code": 2011,
+      "key": "COLD_CHAIN",
+      "name": "Soğuk Zincir",
+      "group": "FREIGHT_CARGO_COURIER"
+    },
+    {
+      "code": 2012,
+      "key": "CUSTOMS_BROKERAGE",
+      "name": "Gümrük Müşavirliği",
+      "group": "FREIGHT_CARGO_COURIER"
+    },
+    {
+      "code": 2013,
+      "key": "HEAVY_OVERSIZED_CARGO",
+      "name": "Ağır ve Gabari Dışı Yük",
+      "group": "FREIGHT_CARGO_COURIER"
+    },
+    {
+      "code": 2099,
+      "key": "FREIGHT_CARGO_COURIER_OTHER",
+      "name": "Diğer – Kargo, Kurye ve Lojistik",
+      "group": "FREIGHT_CARGO_COURIER"
+    }
+  ]
+}

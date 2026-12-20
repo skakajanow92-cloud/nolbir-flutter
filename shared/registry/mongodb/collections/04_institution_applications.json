@@ -1,0 +1,201 @@
+{
+  "collections": [
+    {
+      "name": "institution_formation_applications",
+      "table": "institution_formation_applications",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [
+        "reviewed_by_user_id"
+      ],
+      "indexes": [
+        {
+          "name": "uq_ifa_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_ifa_applicant",
+          "key": {
+            "applicantUserId": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_ifa_status",
+          "key": {
+            "institutionFormationApplicationStatus": 1,
+            "createdAt": -1
+          }
+        }
+      ]
+    },
+    {
+      "name": "institution_branch_applications",
+      "table": "institution_branch_applications",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [
+        "reviewed_by_user_id"
+      ],
+      "indexes": [
+        {
+          "name": "uq_iba_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_iba_institution",
+          "key": {
+            "institutionId": 1,
+            "createdAt": -1
+          }
+        },
+        {
+          "name": "ix_iba_applicant",
+          "key": {
+            "applicantUserId": 1
+          }
+        },
+        {
+          "name": "ix_iba_status",
+          "key": {
+            "institutionBranchApplicationStatus": 1,
+            "createdAt": -1
+          }
+        }
+      ]
+    },
+    {
+      "name": "institution_business_permits",
+      "table": "institution_business_permits",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [
+        "reviewed_by_user_id"
+      ],
+      "indexes": [
+        {
+          "name": "uq_ibp_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_ibp_institution",
+          "key": {
+            "institutionId": 1,
+            "permitType": 1,
+            "verificationStatus": 1
+          }
+        },
+        {
+          "name": "ix_ibp_expiry",
+          "key": {
+            "validUntil": 1
+          },
+          "sparse": true
+        }
+      ]
+    },
+    {
+      "name": "institution_partner_application_details",
+      "table": "institution_partner_application_details",
+      "key": {
+        "approval_id": "approvalId"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_ipad_approval",
+          "key": {
+            "approvalId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_ipad_institution_open",
+          "key": {
+            "institutionId": 1,
+            "isOpen": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "institution_partner_exit_details",
+      "table": "institution_partner_exit_details",
+      "key": {
+        "approval_id": "approvalId"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_iped_approval",
+          "key": {
+            "approvalId": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_iped_shareholder",
+          "key": {
+            "shareholderId": 1
+          }
+        },
+        {
+          "name": "ix_iped_institution_open",
+          "key": {
+            "institutionId": 1,
+            "isOpen": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "institution_capital_contributions",
+      "table": "institution_capital_contributions",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "indexes": [
+        {
+          "name": "uq_icc_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_icc_institution_status",
+          "key": {
+            "institutionId": 1,
+            "institutionCapitalContributionStatus": 1
+          }
+        },
+        {
+          "name": "ix_icc_contributor",
+          "key": {
+            "contributorUserId": 1
+          }
+        },
+        {
+          "name": "ix_icc_approval",
+          "key": {
+            "approvalId": 1
+          },
+          "sparse": true
+        }
+      ]
+    }
+  ]
+}

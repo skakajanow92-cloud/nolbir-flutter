@@ -1,0 +1,490 @@
+{
+  "modules": [
+    {
+      "code": 5000,
+      "key": "USER_ACCOUNT",
+      "name": "Hesap ve Kimlik",
+      "audience": "USER",
+      "required_licenses_any": []
+    },
+    {
+      "code": 5100,
+      "key": "USER_WALLET",
+      "name": "Cüzdan",
+      "audience": "USER",
+      "required_licenses_any": []
+    },
+    {
+      "code": 5200,
+      "key": "USER_MARKETPLACE",
+      "name": "Pazaryeri",
+      "audience": "USER",
+      "required_licenses_any": []
+    },
+    {
+      "code": 5300,
+      "key": "USER_SOCIAL",
+      "name": "Bildirim ve Geri Bildirim",
+      "audience": "USER",
+      "required_licenses_any": []
+    },
+    {
+      "code": 5400,
+      "key": "USER_INSTITUTION",
+      "name": "Kurum İlişkileri",
+      "audience": "USER",
+      "required_licenses_any": []
+    }
+  ],
+  "permissions": [],
+  "screens": [
+    {
+      "code": 5001,
+      "route": "/app/welcome",
+      "name": "Karşılama",
+      "module": "USER_ACCOUNT",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5002,
+      "route": "/app/register",
+      "name": "Kayıt",
+      "module": "USER_ACCOUNT",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5003,
+      "route": "/app/login",
+      "name": "Giriş",
+      "module": "USER_ACCOUNT",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5004,
+      "route": "/app/pin",
+      "name": "PIN Girişi",
+      "module": "USER_ACCOUNT",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5005,
+      "route": "/app/profile",
+      "name": "Profil",
+      "module": "USER_ACCOUNT",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5006,
+      "route": "/app/profile/edit",
+      "name": "Profil Düzenle",
+      "module": "USER_ACCOUNT",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5007,
+      "route": "/app/verification",
+      "name": "Doğrulama Seviyeleri",
+      "module": "USER_ACCOUNT",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5008,
+      "route": "/app/verification/documents",
+      "name": "Belgelerim",
+      "module": "USER_ACCOUNT",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5009,
+      "route": "/app/verification/interview",
+      "name": "Görüşme Randevusu",
+      "module": "USER_ACCOUNT",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5010,
+      "route": "/app/security/sessions",
+      "name": "Oturumlarım",
+      "module": "USER_ACCOUNT",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5011,
+      "route": "/app/privacy/gdpr",
+      "name": "Veri Gizliliği Talepleri",
+      "module": "USER_ACCOUNT",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5012,
+      "route": "/app/settings",
+      "name": "Ayarlar",
+      "module": "USER_ACCOUNT",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5101,
+      "route": "/app/wallet",
+      "name": "Cüzdanlarım",
+      "module": "USER_WALLET",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5102,
+      "route": "/app/wallet/detail",
+      "name": "Cüzdan Detayı",
+      "module": "USER_WALLET",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5103,
+      "route": "/app/wallet/send",
+      "name": "Para Gönder",
+      "module": "USER_WALLET",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5104,
+      "route": "/app/wallet/receive-qr",
+      "name": "QR ile Para Al",
+      "module": "USER_WALLET",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5105,
+      "route": "/app/wallet/convert",
+      "name": "Kur Dönüşümü",
+      "module": "USER_WALLET",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5106,
+      "route": "/app/wallet/voucher",
+      "name": "Kupon Yükle",
+      "module": "USER_WALLET",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5107,
+      "route": "/app/wallet/withdraw",
+      "name": "Nakit Çek",
+      "module": "USER_WALLET",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5108,
+      "route": "/app/wallet/withdraw/status",
+      "name": "Çekim Durumu",
+      "module": "USER_WALLET",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5109,
+      "route": "/app/transactions",
+      "name": "İşlem Geçmişi",
+      "module": "USER_WALLET",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5110,
+      "route": "/app/transactions/detail",
+      "name": "İşlem Detayı",
+      "module": "USER_WALLET",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5201,
+      "route": "/app/market",
+      "name": "Keşfet",
+      "module": "USER_MARKETPLACE",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5202,
+      "route": "/app/market/category",
+      "name": "Kategori",
+      "module": "USER_MARKETPLACE",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5203,
+      "route": "/app/market/search",
+      "name": "Arama",
+      "module": "USER_MARKETPLACE",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5204,
+      "route": "/app/market/listing",
+      "name": "İlan Detayı",
+      "module": "USER_MARKETPLACE",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5205,
+      "route": "/app/market/institution",
+      "name": "Kurum Sayfası",
+      "module": "USER_MARKETPLACE",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5206,
+      "route": "/app/cart",
+      "name": "Sepet",
+      "module": "USER_MARKETPLACE",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5207,
+      "route": "/app/checkout",
+      "name": "Ödeme",
+      "module": "USER_MARKETPLACE",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5208,
+      "route": "/app/orders",
+      "name": "Siparişlerim",
+      "module": "USER_MARKETPLACE",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5209,
+      "route": "/app/orders/detail",
+      "name": "Sipariş Detayı",
+      "module": "USER_MARKETPLACE",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5210,
+      "route": "/app/orders/tracking",
+      "name": "Kargo Takibi",
+      "module": "USER_MARKETPLACE",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5211,
+      "route": "/app/bookings",
+      "name": "Rezervasyonlarım",
+      "module": "USER_MARKETPLACE",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5212,
+      "route": "/app/tickets",
+      "name": "Biletlerim",
+      "module": "USER_MARKETPLACE",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5213,
+      "route": "/app/subscriptions",
+      "name": "Aboneliklerim",
+      "module": "USER_MARKETPLACE",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5214,
+      "route": "/app/library",
+      "name": "İçerik Kütüphanem",
+      "module": "USER_MARKETPLACE",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5215,
+      "route": "/app/enrollments",
+      "name": "Eğitimlerim",
+      "module": "USER_MARKETPLACE",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5216,
+      "route": "/app/insurance/policies",
+      "name": "Poliçelerim",
+      "module": "USER_MARKETPLACE",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5217,
+      "route": "/app/insurance/claims",
+      "name": "Hasar Başvurularım",
+      "module": "USER_MARKETPLACE",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5218,
+      "route": "/app/bets",
+      "name": "Bahislerim",
+      "module": "USER_MARKETPLACE",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5219,
+      "route": "/app/auctions",
+      "name": "Açık Artırmalarım",
+      "module": "USER_MARKETPLACE",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5220,
+      "route": "/app/sell",
+      "name": "Bireysel Satış",
+      "module": "USER_MARKETPLACE",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5301,
+      "route": "/app/notifications",
+      "name": "Bildirimler",
+      "module": "USER_SOCIAL",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5302,
+      "route": "/app/ratings/give",
+      "name": "Değerlendirme Yap",
+      "module": "USER_SOCIAL",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5303,
+      "route": "/app/ratings/received",
+      "name": "Aldığım Değerlendirmeler",
+      "module": "USER_SOCIAL",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5304,
+      "route": "/app/complaints",
+      "name": "Şikayetlerim",
+      "module": "USER_SOCIAL",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5305,
+      "route": "/app/complaints/new",
+      "name": "Şikayet Oluştur",
+      "module": "USER_SOCIAL",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5306,
+      "route": "/app/disputes",
+      "name": "İtiraz ve İadelerim",
+      "module": "USER_SOCIAL",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5307,
+      "route": "/app/disputes/new",
+      "name": "İtiraz Başlat",
+      "module": "USER_SOCIAL",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5308,
+      "route": "/app/promotions",
+      "name": "Kampanyalar",
+      "module": "USER_SOCIAL",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5401,
+      "route": "/app/institutions",
+      "name": "Kurumlarım",
+      "module": "USER_INSTITUTION",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5402,
+      "route": "/app/institutions/new",
+      "name": "Şirket Kurma Başvurusu",
+      "module": "USER_INSTITUTION",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5403,
+      "route": "/app/jobs",
+      "name": "İş İlanları ve Başvurular",
+      "module": "USER_INSTITUTION",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5404,
+      "route": "/app/partnerships",
+      "name": "Ortaklık Başvuruları",
+      "module": "USER_INSTITUTION",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5405,
+      "route": "/app/voting",
+      "name": "Oylamalarım",
+      "module": "USER_INSTITUTION",
+      "audience": "USER",
+      "requires_all": []
+    },
+    {
+      "code": 5406,
+      "route": "/app/workspace/switch",
+      "name": "Kurum Çalışma Alanına Geç",
+      "module": "USER_INSTITUTION",
+      "audience": "USER",
+      "requires_all": []
+    }
+  ]
+}

@@ -1,0 +1,258 @@
+{
+  "modules": [
+    {
+      "code": 1300,
+      "key": "LOGISTICS_OPS",
+      "name": "Sevkiyat ve Teslimat",
+      "audience": "INSTITUTION",
+      "required_licenses_any": [
+        "FREIGHT_LOGISTICS",
+        "CARGO_SHIPPING",
+        "COURIER_LAST_MILE",
+        "TAXI_RIDE_HAILING",
+        "VEHICLE_RENTAL"
+      ]
+    },
+    {
+      "code": 1400,
+      "key": "PRODUCTION_SUPPLY",
+      "name": "Üretim ve Hammadde",
+      "audience": "INSTITUTION",
+      "required_licenses_any": [
+        "MANUFACTURING",
+        "FOOD_PROCESSING",
+        "BAKERY_PATISSERIE",
+        "CATERING_FOOD_SERVICE",
+        "RESTAURANT_CAFE",
+        "FURNITURE_HOME_GOODS",
+        "CROP_FARMING",
+        "LIVESTOCK",
+        "FISHERY_AQUACULTURE"
+      ]
+    }
+  ],
+  "permissions": [
+    {
+      "code": 1301,
+      "key": "SHIPMENT_VIEW",
+      "name": "Sevkiyatları görüntüle",
+      "module": "LOGISTICS_OPS",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/shipments"
+    },
+    {
+      "code": 1302,
+      "key": "SHIPMENT_MANAGE",
+      "name": "Sevkiyat yönet",
+      "module": "LOGISTICS_OPS",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/shipments/detail"
+    },
+    {
+      "code": 1303,
+      "key": "SHIPMENT_STATUS_UPDATE",
+      "name": "Sevkiyat durumunu güncelle",
+      "module": "LOGISTICS_OPS",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/shipments/status"
+    },
+    {
+      "code": 1304,
+      "key": "CARRIER_ASSIGN",
+      "name": "Taşıyıcı ve kurye ata",
+      "module": "LOGISTICS_OPS",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/shipments/assign"
+    },
+    {
+      "code": 1305,
+      "key": "CUSTOMS_DOCS_MANAGE",
+      "name": "Gümrük belgelerini yönet",
+      "module": "LOGISTICS_OPS",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/shipments/customs"
+    },
+    {
+      "code": 1401,
+      "key": "RAW_MATERIAL_VIEW",
+      "name": "Hammaddeleri görüntüle",
+      "module": "PRODUCTION_SUPPLY",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/production/materials"
+    },
+    {
+      "code": 1402,
+      "key": "RAW_MATERIAL_MANAGE",
+      "name": "Hammadde yönet",
+      "module": "PRODUCTION_SUPPLY",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/production/materials/edit"
+    },
+    {
+      "code": 1403,
+      "key": "RECIPE_MANAGE",
+      "name": "Reçete yönet",
+      "module": "PRODUCTION_SUPPLY",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/production/recipes"
+    },
+    {
+      "code": 1404,
+      "key": "PRODUCTION_SCHEDULE_MANAGE",
+      "name": "Üretim planı yönet",
+      "module": "PRODUCTION_SUPPLY",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/production/schedules"
+    },
+    {
+      "code": 1405,
+      "key": "PRODUCTION_RUN_EXECUTE",
+      "name": "Üretim partisi yürüt",
+      "module": "PRODUCTION_SUPPLY",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/production/runs"
+    },
+    {
+      "code": 1406,
+      "key": "WASTE_RECORD",
+      "name": "Fire kaydı gir",
+      "module": "PRODUCTION_SUPPLY",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/production/waste"
+    }
+  ],
+  "screens": [
+    {
+      "code": 1301,
+      "route": "/inst/shipments",
+      "name": "Sevkiyatlar",
+      "module": "LOGISTICS_OPS",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "SHIPMENT_VIEW"
+      ]
+    },
+    {
+      "code": 1302,
+      "route": "/inst/shipments/detail",
+      "name": "Sevkiyat Detayı",
+      "module": "LOGISTICS_OPS",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "SHIPMENT_MANAGE"
+      ]
+    },
+    {
+      "code": 1303,
+      "route": "/inst/shipments/status",
+      "name": "Durum Güncelle",
+      "module": "LOGISTICS_OPS",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "SHIPMENT_STATUS_UPDATE"
+      ]
+    },
+    {
+      "code": 1304,
+      "route": "/inst/shipments/assign",
+      "name": "Kurye Atama",
+      "module": "LOGISTICS_OPS",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "CARRIER_ASSIGN"
+      ]
+    },
+    {
+      "code": 1305,
+      "route": "/inst/shipments/customs",
+      "name": "Gümrük Belgeleri",
+      "module": "LOGISTICS_OPS",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "CUSTOMS_DOCS_MANAGE"
+      ]
+    },
+    {
+      "code": 1401,
+      "route": "/inst/production/materials",
+      "name": "Hammaddeler",
+      "module": "PRODUCTION_SUPPLY",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "RAW_MATERIAL_VIEW"
+      ]
+    },
+    {
+      "code": 1402,
+      "route": "/inst/production/materials/edit",
+      "name": "Hammadde Düzenle",
+      "module": "PRODUCTION_SUPPLY",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "RAW_MATERIAL_MANAGE"
+      ]
+    },
+    {
+      "code": 1403,
+      "route": "/inst/production/recipes",
+      "name": "Reçeteler",
+      "module": "PRODUCTION_SUPPLY",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "RECIPE_MANAGE"
+      ]
+    },
+    {
+      "code": 1404,
+      "route": "/inst/production/schedules",
+      "name": "Üretim Planı",
+      "module": "PRODUCTION_SUPPLY",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "PRODUCTION_SCHEDULE_MANAGE"
+      ]
+    },
+    {
+      "code": 1405,
+      "route": "/inst/production/runs",
+      "name": "Üretim Partileri",
+      "module": "PRODUCTION_SUPPLY",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "PRODUCTION_RUN_EXECUTE"
+      ]
+    },
+    {
+      "code": 1406,
+      "route": "/inst/production/waste",
+      "name": "Fire Kaydı",
+      "module": "PRODUCTION_SUPPLY",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "WASTE_RECORD"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,273 @@
+{
+  "modules": [
+    {
+      "code": 300,
+      "key": "WORKFORCE_HR",
+      "name": "Personel ve İK",
+      "audience": "INSTITUTION",
+      "required_licenses_any": []
+    },
+    {
+      "code": 400,
+      "key": "PAYROLL",
+      "name": "Bordro",
+      "audience": "INSTITUTION",
+      "required_licenses_any": []
+    }
+  ],
+  "permissions": [
+    {
+      "code": 301,
+      "key": "EMPLOYEE_SELF_SERVICE",
+      "name": "Kendi pozisyon ve izin bilgilerini görüntüle",
+      "module": "WORKFORCE_HR",
+      "is_sensitive": false,
+      "is_default_for_employee": true,
+      "four_eyes": false,
+      "primary_screen": "/inst/me/positions"
+    },
+    {
+      "code": 302,
+      "key": "WORKER_VIEW",
+      "name": "Çalışanları görüntüle",
+      "module": "WORKFORCE_HR",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/workers"
+    },
+    {
+      "code": 303,
+      "key": "WORKER_MANAGE",
+      "name": "Çalışan pozisyonlarını yönet",
+      "module": "WORKFORCE_HR",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/workers/edit"
+    },
+    {
+      "code": 304,
+      "key": "EMPLOYMENT_APPLICATIONS_REVIEW",
+      "name": "İş başvurularını değerlendir",
+      "module": "WORKFORCE_HR",
+      "is_sensitive": false,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/hiring/applications"
+    },
+    {
+      "code": 305,
+      "key": "WORKER_TERMINATE",
+      "name": "Çalışan işten çıkar",
+      "module": "WORKFORCE_HR",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/workers/terminate"
+    },
+    {
+      "code": 306,
+      "key": "SALARY_VIEW",
+      "name": "Maaş bilgilerini görüntüle",
+      "module": "WORKFORCE_HR",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/workers/salary"
+    },
+    {
+      "code": 307,
+      "key": "SALARY_MANAGE",
+      "name": "Maaş ve komisyon belirle",
+      "module": "WORKFORCE_HR",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/workers/salary"
+    },
+    {
+      "code": 308,
+      "key": "EXIT_SETTLEMENT_VIEW",
+      "name": "Ayrılış hesaplaşmasını görüntüle",
+      "module": "WORKFORCE_HR",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/exits/settlements"
+    },
+    {
+      "code": 309,
+      "key": "EXIT_SETTLEMENT_MANAGE",
+      "name": "Ayrılış hesaplaşmasını yönet",
+      "module": "WORKFORCE_HR",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/exits/settlements/manage"
+    },
+    {
+      "code": 401,
+      "key": "PAYROLL_VIEW",
+      "name": "Bordroları görüntüle",
+      "module": "PAYROLL",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/payroll/runs"
+    },
+    {
+      "code": 402,
+      "key": "PAYROLL_PREPARE",
+      "name": "Bordro hazırla",
+      "module": "PAYROLL",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": false,
+      "primary_screen": "/inst/payroll/prepare"
+    },
+    {
+      "code": 403,
+      "key": "PAYROLL_APPROVE",
+      "name": "Bordro onayla",
+      "module": "PAYROLL",
+      "is_sensitive": true,
+      "is_default_for_employee": false,
+      "four_eyes": true,
+      "primary_screen": "/inst/payroll/approve"
+    }
+  ],
+  "screens": [
+    {
+      "code": 301,
+      "route": "/inst/me/positions",
+      "name": "Pozisyonlarım",
+      "module": "WORKFORCE_HR",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "EMPLOYEE_SELF_SERVICE"
+      ]
+    },
+    {
+      "code": 302,
+      "route": "/inst/workers",
+      "name": "Çalışanlar",
+      "module": "WORKFORCE_HR",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "WORKER_VIEW"
+      ]
+    },
+    {
+      "code": 303,
+      "route": "/inst/workers/detail",
+      "name": "Çalışan Detayı",
+      "module": "WORKFORCE_HR",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "WORKER_VIEW"
+      ]
+    },
+    {
+      "code": 304,
+      "route": "/inst/workers/edit",
+      "name": "Çalışan Pozisyonu Düzenle",
+      "module": "WORKFORCE_HR",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "WORKER_MANAGE"
+      ]
+    },
+    {
+      "code": 305,
+      "route": "/inst/hiring/applications",
+      "name": "İş Başvuruları",
+      "module": "WORKFORCE_HR",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "EMPLOYMENT_APPLICATIONS_REVIEW"
+      ]
+    },
+    {
+      "code": 306,
+      "route": "/inst/workers/terminate",
+      "name": "İşten Çıkarma",
+      "module": "WORKFORCE_HR",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "WORKER_TERMINATE"
+      ]
+    },
+    {
+      "code": 307,
+      "route": "/inst/workers/salary",
+      "name": "Maaş ve Komisyon",
+      "module": "WORKFORCE_HR",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "SALARY_VIEW",
+        "SALARY_MANAGE"
+      ]
+    },
+    {
+      "code": 308,
+      "route": "/inst/exits/settlements",
+      "name": "Ayrılış Hesaplaşmaları",
+      "module": "WORKFORCE_HR",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "EXIT_SETTLEMENT_VIEW"
+      ]
+    },
+    {
+      "code": 309,
+      "route": "/inst/exits/settlements/manage",
+      "name": "Hesaplaşma Düzenle",
+      "module": "WORKFORCE_HR",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "EXIT_SETTLEMENT_MANAGE"
+      ]
+    },
+    {
+      "code": 401,
+      "route": "/inst/me/payslips",
+      "name": "Maaş Bordrolarım",
+      "module": "PAYROLL",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "EMPLOYEE_SELF_SERVICE"
+      ]
+    },
+    {
+      "code": 402,
+      "route": "/inst/payroll/runs",
+      "name": "Bordro Dönemleri",
+      "module": "PAYROLL",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "PAYROLL_VIEW"
+      ]
+    },
+    {
+      "code": 403,
+      "route": "/inst/payroll/prepare",
+      "name": "Bordro Hazırla",
+      "module": "PAYROLL",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "PAYROLL_PREPARE"
+      ]
+    },
+    {
+      "code": 404,
+      "route": "/inst/payroll/approve",
+      "name": "Bordro Onayı",
+      "module": "PAYROLL",
+      "audience": "INSTITUTION",
+      "requires_all": [
+        "PAYROLL_APPROVE"
+      ]
+    }
+  ]
+}

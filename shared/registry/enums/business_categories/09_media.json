@@ -1,0 +1,214 @@
+{
+  "groups": [
+    {
+      "code": 2100,
+      "key": "NEWS_PUBLISHING",
+      "name": "Haber ve Yayıncılık",
+      "kind": "DIGITAL_CONTENT",
+      "licenses": [
+        "NEWS_MEDIA",
+        "MUSIC_PUBLISHING"
+      ]
+    },
+    {
+      "code": 2200,
+      "key": "VIDEO_STREAMING_FILM",
+      "name": "Video, Film ve Belgesel",
+      "kind": "DIGITAL_CONTENT",
+      "licenses": [
+        "STREAMING_VIDEO",
+        "DOCUMENTARY_PRODUCTION",
+        "CINEMA"
+      ]
+    },
+    {
+      "code": 2300,
+      "key": "PERFORMING_ARTS_MUSIC",
+      "name": "Sahne Sanatları ve Müzik",
+      "kind": "DIGITAL_CONTENT",
+      "licenses": [
+        "THEATER_PERFORMING_ARTS",
+        "MUSIC_PUBLISHING"
+      ]
+    },
+    {
+      "code": 2500,
+      "key": "ADVERTISING_MARKETING",
+      "name": "Reklam ve Pazarlama",
+      "kind": "SERVICE",
+      "licenses": [
+        "ADVERTISING_AGENCY"
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "code": 2101,
+      "key": "NEWS_SUBSCRIPTION",
+      "name": "Haber Aboneliği",
+      "group": "NEWS_PUBLISHING"
+    },
+    {
+      "code": 2102,
+      "key": "MAGAZINE",
+      "name": "Dergi",
+      "group": "NEWS_PUBLISHING"
+    },
+    {
+      "code": 2103,
+      "key": "BOOK_EBOOK_PUBLISHING",
+      "name": "Kitap ve E-Kitap Yayıncılığı",
+      "group": "NEWS_PUBLISHING"
+    },
+    {
+      "code": 2104,
+      "key": "AUDIOBOOK_PODCAST",
+      "name": "Sesli Kitap ve Podcast",
+      "group": "NEWS_PUBLISHING"
+    },
+    {
+      "code": 2199,
+      "key": "NEWS_PUBLISHING_OTHER",
+      "name": "Diğer – Haber ve Yayıncılık",
+      "group": "NEWS_PUBLISHING"
+    },
+    {
+      "code": 2201,
+      "key": "SVOD_SUBSCRIPTION",
+      "name": "Abonelikli Video Yayını",
+      "group": "VIDEO_STREAMING_FILM"
+    },
+    {
+      "code": 2202,
+      "key": "PAY_PER_VIEW_FILM",
+      "name": "İzleme Başı Ödemeli Film",
+      "group": "VIDEO_STREAMING_FILM"
+    },
+    {
+      "code": 2203,
+      "key": "DOCUMENTARY_CONTENT",
+      "name": "Belgesel",
+      "group": "VIDEO_STREAMING_FILM"
+    },
+    {
+      "code": 2204,
+      "key": "SERIES_TV",
+      "name": "Dizi ve TV Programı",
+      "group": "VIDEO_STREAMING_FILM"
+    },
+    {
+      "code": 2205,
+      "key": "LIVE_BROADCAST",
+      "name": "Canlı Yayın",
+      "group": "VIDEO_STREAMING_FILM"
+    },
+    {
+      "code": 2206,
+      "key": "FILM_PRODUCTION_SERVICE",
+      "name": "Film ve Video Yapım Hizmeti",
+      "group": "VIDEO_STREAMING_FILM"
+    },
+    {
+      "code": 2299,
+      "key": "VIDEO_STREAMING_FILM_OTHER",
+      "name": "Diğer – Video, Film ve Belgesel",
+      "group": "VIDEO_STREAMING_FILM"
+    },
+    {
+      "code": 2301,
+      "key": "THEATER_PRODUCTION",
+      "name": "Tiyatro Prodüksiyonu",
+      "group": "PERFORMING_ARTS_MUSIC"
+    },
+    {
+      "code": 2302,
+      "key": "CONCERT_PERFORMANCE",
+      "name": "Konser ve Canlı Performans",
+      "group": "PERFORMING_ARTS_MUSIC"
+    },
+    {
+      "code": 2303,
+      "key": "MUSIC_STREAMING",
+      "name": "Müzik Yayını ve Satışı",
+      "group": "PERFORMING_ARTS_MUSIC"
+    },
+    {
+      "code": 2304,
+      "key": "ART_GALLERY_EXHIBITION",
+      "name": "Sanat Galerisi ve Sergi",
+      "group": "PERFORMING_ARTS_MUSIC"
+    },
+    {
+      "code": 2305,
+      "key": "CIRCUS_SHOW",
+      "name": "Gösteri ve Sirk",
+      "group": "PERFORMING_ARTS_MUSIC"
+    },
+    {
+      "code": 2399,
+      "key": "PERFORMING_ARTS_MUSIC_OTHER",
+      "name": "Diğer – Sahne Sanatları ve Müzik",
+      "group": "PERFORMING_ARTS_MUSIC"
+    },
+    {
+      "code": 2501,
+      "key": "DIGITAL_ADS",
+      "name": "Dijital Reklam",
+      "group": "ADVERTISING_MARKETING"
+    },
+    {
+      "code": 2502,
+      "key": "OUTDOOR_ADS",
+      "name": "Açık Hava Reklamı",
+      "group": "ADVERTISING_MARKETING"
+    },
+    {
+      "code": 2503,
+      "key": "PRINT_BROADCAST_ADS",
+      "name": "Basılı ve Yayın Reklamı",
+      "group": "ADVERTISING_MARKETING"
+    },
+    {
+      "code": 2504,
+      "key": "SOCIAL_MEDIA_MANAGEMENT",
+      "name": "Sosyal Medya Yönetimi",
+      "group": "ADVERTISING_MARKETING"
+    },
+    {
+      "code": 2505,
+      "key": "BRANDING_DESIGN",
+      "name": "Marka ve Tasarım",
+      "group": "ADVERTISING_MARKETING"
+    },
+    {
+      "code": 2506,
+      "key": "MARKET_RESEARCH",
+      "name": "Pazar Araştırması",
+      "group": "ADVERTISING_MARKETING"
+    },
+    {
+      "code": 2507,
+      "key": "PR_COMMUNICATIONS",
+      "name": "Halkla İlişkiler ve İletişim",
+      "group": "ADVERTISING_MARKETING"
+    },
+    {
+      "code": 2508,
+      "key": "PROMOTIONAL_PRODUCTS",
+      "name": "Promosyon Ürünleri",
+      "group": "ADVERTISING_MARKETING"
+    },
+    {
+      "code": 2509,
+      "key": "PHOTO_VIDEO_PRODUCTION",
+      "name": "Foto ve Video Prodüksiyon",
+      "group": "ADVERTISING_MARKETING"
+    },
+    {
+      "code": 2599,
+      "key": "ADVERTISING_MARKETING_OTHER",
+      "name": "Diğer – Reklam ve Pazarlama",
+      "group": "ADVERTISING_MARKETING"
+    }
+  ]
+}

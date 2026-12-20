@@ -1,0 +1,3891 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="utf-8">
+    <title>Nolbir — Node.js Test Paneli</title>
+    <style>
+        :root {
+            --bg: #0f1115;
+            --panel: #171a21;
+            --panel-2: #1e222b;
+            --border: #2a2f3a;
+            --text: #e6e8ec;
+            --muted: #8a93a3;
+            --accent: #4f8cff;
+            --accent-2: #7c5cff;
+            --ok: #3fb950;
+            --err: #f85149;
+            --warn: #d29922;
+            --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            height: 100%;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            grid-template-rows: 56px 1fr;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        header {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 0 20px;
+            background: var(--panel);
+            border-bottom: 1px solid var(--border);
+        }
+
+        header h1 {
+            font-size: 15px;
+            font-weight: 600;
+            margin: 0;
+            letter-spacing: .3px;
+        }
+
+        header .tag {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(79, 140, 255, .15);
+            color: var(--accent);
+            border: 1px solid rgba(79, 140, 255, .35);
+        }
+
+        header .server-config {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        header input[type="text"] {
+            background: var(--panel-2);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-family: var(--mono);
+            font-size: 12px;
+            width: 220px;
+        }
+
+        aside {
+            background: var(--panel);
+            border-right: 1px solid var(--border);
+            overflow-y: auto;
+            padding: 12px 8px;
+        }
+
+        aside .group {
+            margin-bottom: 18px;
+        }
+
+        aside .group h3 {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--muted);
+            margin: 0 8px 6px;
+            font-weight: 600;
+        }
+
+        .endpoint {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            color: var(--text);
+            font-size: 13px;
+            transition: background .12s;
+        }
+
+        .endpoint:hover {
+            background: var(--panel-2);
+        }
+
+        .endpoint.active {
+            background: rgba(79, 140, 255, .12);
+            color: var(--accent);
+        }
+
+        .endpoint .method {
+            font-family: var(--mono);
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
+            min-width: 44px;
+            text-align: center;
+        }
+
+        .method.GET {
+            background: rgba(63, 185, 80, .18);
+            color: #7ee787;
+        }
+
+        .method.POST {
+            background: rgba(79, 140, 255, .18);
+            color: #8ab4ff;
+        }
+
+        .method.PATCH {
+            background: rgba(210, 153, 34, .18);
+            color: #e3b341;
+        }
+
+        .method.DELETE {
+            background: rgba(248, 81, 73, .18);
+            color: #ff8a80;
+        }
+
+        main {
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            gap: 16px;
+            overflow-y: auto;
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 16px 18px;
+        }
+
+        .card h2 {
+            margin: 0 0 12px;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card h2 .method {
+            font-family: var(--mono);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 4px;
+        }
+
+        .card h2 .path {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 400;
+        }
+
+        .field {
+            margin-bottom: 10px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 11px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            margin-bottom: 4px;
+        }
+
+        .field input,
+        .field select,
+        .field textarea {
+            width: 100%;
+            background: var(--panel-2);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 8px 10px;
+            font-family: var(--mono);
+            font-size: 12.5px;
+            resize: vertical;
+        }
+
+        .field textarea {
+            min-height: 80px;
+        }
+
+        .field input:focus,
+        .field select:focus,
+        .field textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 4px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: var(--accent);
+            color: white;
+            border: 0;
+            padding: 9px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: filter .12s;
+        }
+
+        button:hover {
+            filter: brightness(1.1);
+        }
+
+        button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        button.ghost {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .resp-meta {
+            margin-left: auto;
+            font-size: 12px;
+            color: var(--muted);
+            font-family: var(--mono);
+        }
+
+        .status-ok {
+            color: var(--ok);
+        }
+
+        .status-err {
+            color: var(--err);
+        }
+
+        .resp-body {
+            background: #0b0d11;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 12px;
+            margin-top: 8px;
+            font-family: var(--mono);
+            font-size: 12.5px;
+            max-height: 400px;
+            overflow: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .empty {
+            color: var(--muted);
+            font-style: italic;
+            padding: 20px 0;
+            text-align: center;
+        }
+
+        .hint {
+            font-size: 11.5px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .pulse {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            background: var(--muted);
+            margin-right: 6px;
+        }
+
+        .pulse.ok {
+            background: var(--ok);
+            box-shadow: 0 0 8px var(--ok);
+        }
+
+        .pulse.err {
+            background: var(--err);
+            box-shadow: 0 0 8px var(--err);
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Nolbir Test Paneli</h1>
+        <span class="tag">Node.js API</span>
+        <div class="server-config">
+            <span class="pulse" id="healthPulse" title="Sunucu durumu"></span>
+            <label for="baseUrl">Sunucu</label>
+            <input type="text" id="baseUrl" value="http://localhost:3000">
+        </div>
+    </header>
+
+    <aside id="sidebar"></aside>
+
+    <main id="main"></main>
+
+    <script>
+        // ============================================================================
+        // Endpoint tanımları
+        // ============================================================================
+        const ENDPOINTS = [
+            {
+                group: "Sistem",
+                items: [
+                    {
+                        id: "health",
+                        method: "GET",
+                        path: "/health",
+                        auth: false,
+                        fields: [],
+                        note: "Sunucunun ayakta olup olmadığını döner. Kimlik doğrulaması gerekmez.",
+                    },
+                ],
+            },
+            {
+                group: "Kimlik Doğrulama",
+                items: [
+                    {
+                        id: "auth-register",
+                        method: "POST",
+                        path: "/api/v1/auth/register",
+                        auth: false,
+                        fields: [
+                            { name: "email", label: "E-posta", type: "text", placeholder: "yeni@example.com", value: "" },
+                            { name: "password", label: "Parola", type: "password", placeholder: "min 8 karakter", value: "" },
+                            { name: "user_name", label: "Kullanıcı adı", type: "text", placeholder: "kullanici_adi", value: "" },
+                            { name: "full_name", label: "Tam ad", type: "text", placeholder: "Ad Soyad", value: "" },
+                            { name: "phone_no", label: "Telefon (opsiyonel, A2 için gerekli)", type: "text", placeholder: "+993...", value: "" },
+                        ],
+                        note: "Kayıt başarılıysa token otomatik olarak sağ üstteki Bearer alanına yazılır.",
+                        onSuccess: (data) => {
+                            if (data && data.data && data.data.token) {
+                                document.getElementById("bearerToken").value = data.data.token;
+                                state.token = data.data.token;
+                                localStorage.setItem("nolbir.token", state.token);
+                                updateTokenIndicator();
+                                showToast("Kayıt başarılı, oturum açıldı.");
+                            }
+                        },
+                    },
+                    {
+                        id: "auth-login",
+                        method: "POST",
+                        path: "/api/v1/auth/login",
+                        auth: false,
+                        fields: [
+                            { name: "email", label: "E-posta", type: "text", placeholder: "kayitli@example.com", value: "" },
+                            { name: "password", label: "Parola", type: "password", placeholder: "••••••••", value: "" },
+                        ],
+                        onSuccess: (data) => {
+                            if (data && data.data && data.data.token) {
+                                document.getElementById("bearerToken").value = data.data.token;
+                                state.token = data.data.token;
+                                localStorage.setItem("nolbir.token", state.token);
+                                updateTokenIndicator();
+                                showToast("Giriş başarılı.");
+                            }
+                        },
+                    },
+                    {
+                        id: "auth-me",
+                        method: "GET",
+                        path: "/api/v1/auth/me",
+                        auth: true,
+                        fields: [],
+                        note: "Mevcut kullanıcı. Bearer token gerekir.",
+                    },
+                    {
+                        id: "auth-sessions",
+                        method: "GET",
+                        path: "/api/v1/auth/sessions",
+                        auth: true,
+                        fields: [],
+                        note: "Bu hesabın tüm canlı oturumları (cihaz, IP, son görülme).",
+                    },
+                    {
+                        id: "auth-logout",
+                        method: "POST",
+                        path: "/api/v1/auth/logout",
+                        auth: true,
+                        fields: [],
+                        onSuccess: () => {
+                            state.token = "";
+                            document.getElementById("bearerToken").value = "";
+                            localStorage.removeItem("nolbir.token");
+                            updateTokenIndicator();
+                            showToast("Çıkış yapıldı, token silindi.");
+                        },
+                    },
+                    {
+                        id: "auth-logout-all",
+                        method: "POST",
+                        path: "/api/v1/auth/logout-all",
+                        auth: true,
+                        fields: [],
+                        note: "Bu cihaz hariç tüm oturumları kapatır.",
+                    },
+                    {
+                        id: "auth-email-request",
+                        method: "POST",
+                        path: "/api/v1/auth/email/request",
+                        auth: true,
+                        fields: [],
+                        note: "A1: yeni email doğrulama token üret. Test modunda response'da token döner.",
+                        onSuccess: (data) => {
+                            if (data?.data?.token) {
+                                showToast("Email token: " + data.data.token.slice(0, 12) + "… (test)");
+                            }
+                        },
+                    },
+                    {
+                        id: "auth-email-verify",
+                        method: "POST",
+                        path: "/api/v1/auth/email/verify",
+                        auth: false,
+                        fields: [
+                            { name: "token", label: "Email doğrulama token", type: "text", value: "" },
+                        ],
+                        note: "A1: token doğrula → trigger A1 açar + is_active=true.",
+                        onSuccess: () => showToast("E-posta doğrulandı."),
+                    },
+                    {
+                        id: "auth-phone-request",
+                        method: "POST",
+                        path: "/api/v1/auth/phone/request",
+                        auth: true,
+                        fields: [],
+                        note: "Development'ta opsiyonel; doğrudan verify da çağrılabilir.",
+                        onSuccess: (data) => {
+                            if (data?.data?.code) showToast("SMS kodu (test): " + data.data.code);
+                            else showToast("SMS kodu gönderildi.");
+                        },
+                    },
+                    {
+                        id: "auth-phone-verify",
+                        method: "POST",
+                        path: "/api/v1/auth/phone/verify",
+                        auth: true,
+                        fields: [
+                            { name: "code", label: "SMS kodu (development: herhangi bir sayı)", type: "text", value: "123456" },
+                        ],
+                        note: "Development'ta herhangi bir sayı geçerli (sadece boş olmasın). Production'da gerçek SMS kodu.",
+                        onSuccess: () => showToast("Telefon doğrulandı (A2)."),
+                    },
+                    {
+                        id: "verification-my",
+                        method: "GET",
+                        path: "/api/v1/auth/verification/me",
+                        auth: true,
+                        fields: [],
+                        note: "Aktif seviyeler + bekleyen başvurular + belgelerim.",
+                    },
+                    {
+                        id: "verification-b1",
+                        method: "POST",
+                        path: "/api/v1/auth/verification/b1",
+                        auth: true,
+                        multipart: true,
+                        fields: [
+                            { name: "id_document", label: "Kimlik/İkamet belgesi (zorunlu)", type: "file" },
+                            { name: "document_type", label: "Belge türü (0=PASSPORT, 2=RESIDENCE_PERMIT)", type: "number", value: "0" },
+                            { name: "document_number", label: "Belge numarası (zorunlu)", type: "text", value: "TR-TEST-0001993" },
+                            { name: "country_code", label: "Ülke kodu (0=TM,1=TR,...)", type: "number", value: "0" },
+                            { name: "valid_from", label: "Geçerlilik başlangıç (YYYY-MM-DD)", type: "text", value: "2024-03-01" },
+                            { name: "valid_until", label: "Geçerlilik bitiş (YYYY-MM-DD)", type: "text", value: "2034-03-01" },
+                        ],
+                        note: "B1 başvurusu açar (approval + document). Worker onayı sonraki tur.",
+                    },
+                    {
+                        id: "verification-b2",
+                        method: "POST",
+                        path: "/api/v1/auth/verification/b2",
+                        auth: true,
+                        multipart: true,
+                        fields: [
+                            { name: "id_document", label: "Pasaport (zorunlu)", type: "file" },
+                            { name: "document_type", label: "Belge türü (0=PASSPORT, 2=RESIDENCE_PERMIT)", type: "number", value: "0" },
+                            { name: "document_number", label: "Belge numarası (zorunlu)", type: "text", value: "TR-TEST-0001993" },
+                            { name: "country_code", label: "Ülke kodu", type: "number", value: "0" },
+                            { name: "valid_from", label: "Geçerlilik başlangıç (YYYY-MM-DD)", type: "text", value: "2024-03-01" },
+                            { name: "valid_until", label: "Geçerlilik bitiş (YYYY-MM-DD)", type: "text", value: "2034-03-01" },
+                        ],
+                        note: "B2 başvurusu açar. Önce B1 onaylı olmalı.",
+                    },
+                    {
+                        id: "verification-c1",
+                        method: "POST",
+                        path: "/api/v1/auth/verification/c1",
+                        auth: true,
+                        fields: [
+                            { name: "note", label: "Not (opsiyonel)", type: "text", value: "" },
+                        ],
+                        note: "C1 başvurusu açar. Ön koşul: B1 + B2 aktif. Worker görüşme planlayacak.",
+                        onSuccess: (data) => {
+                            if (data?.data?.approval_id) {
+                                showToast("C1 başvurusu açıldı: " + data.data.approval_id.slice(0, 8) + "…");
+                            }
+                        },
+                    },
+                    // ===== PROFİL =====
+                    {
+                        id: "profile-update",
+                        method: "PATCH",
+                        path: "/api/v1/auth/profile",
+                        auth: true,
+                        fields: [
+                            { name: "full_name", label: "Tam ad", type: "text", value: "" },
+                            { name: "birth_date", label: "Doğum tarihi (YYYY-MM-DD)", type: "text", value: "" },
+                            { name: "gender", label: "Cinsiyet (0=belirtilmemiş,1=erkek,2=kadın)", type: "number", value: "" },
+                            { name: "nationality_country_code", label: "Vatandaşlık ülke kodu", type: "number", value: "" },
+                        ],
+                        note: "user_name değiştirilemez. Boş bırakılan alanlar güncellenmez.",
+                    },
+                    // ===== ŞİFRE =====
+                    {
+                        id: "password-change",
+                        method: "POST",
+                        path: "/api/v1/auth/password/change",
+                        auth: true,
+                        fields: [
+                            { name: "current_password", label: "Mevcut şifre", type: "password", value: "" },
+                            { name: "new_password", label: "Yeni şifre (min 8)", type: "password", value: "" },
+                        ],
+                        note: "Mevcut oturum hariç tüm oturumlar kapatılır.",
+                    },
+                    {
+                        id: "password-forgot",
+                        method: "POST",
+                        path: "/api/v1/auth/password/forgot",
+                        auth: false,
+                        fields: [
+                            { name: "email", label: "E-posta", type: "text", value: "" },
+                        ],
+                        note: "Test modunda token response'da döner.",
+                        onSuccess: (data) => {
+                            if (data?.data?.token) showToast("Reset token: " + data.data.token.slice(0, 12) + "…");
+                        },
+                    },
+                    {
+                        id: "password-reset",
+                        method: "POST",
+                        path: "/api/v1/auth/password/reset",
+                        auth: false,
+                        fields: [
+                            { name: "token", label: "Reset token", type: "text", value: "" },
+                            { name: "new_password", label: "Yeni şifre (min 8)", type: "password", value: "" },
+                        ],
+                        note: "Tüm oturumlar kapatılır.",
+                    },
+                    // ===== PIN =====
+                    {
+                        id: "pin-set",
+                        method: "POST",
+                        path: "/api/v1/auth/pin/set",
+                        auth: true,
+                        fields: [
+                            { name: "pin", label: "PIN (4-8 hane)", type: "text", value: "" },
+                            { name: "current_password", label: "Mevcut şifre (doğrulama)", type: "password", value: "" },
+                        ],
+                        note: "PIN yoksa oluştur. Varsa change kullan.",
+                    },
+                    {
+                        id: "pin-change",
+                        method: "POST",
+                        path: "/api/v1/auth/pin/change",
+                        auth: true,
+                        fields: [
+                            { name: "current_pin", label: "Mevcut PIN", type: "text", value: "" },
+                            { name: "new_pin", label: "Yeni PIN (4-8 hane)", type: "text", value: "" },
+                        ],
+                    },
+                    {
+                        id: "pin-forgot",
+                        method: "POST",
+                        path: "/api/v1/auth/pin/forgot",
+                        auth: true,
+                        fields: [],
+                        note: "Test modunda token response'da döner.",
+                        onSuccess: (data) => {
+                            if (data?.data?.token) showToast("PIN reset token: " + data.data.token.slice(0, 12) + "…");
+                        },
+                    },
+                    {
+                        id: "pin-reset",
+                        method: "POST",
+                        path: "/api/v1/auth/pin/reset",
+                        auth: false,
+                        fields: [
+                            { name: "token", label: "PIN reset token", type: "text", value: "" },
+                            { name: "new_pin", label: "Yeni PIN (4-8 hane)", type: "text", value: "" },
+                        ],
+                    },
+                    // ===== EMAIL DEĞİŞİMİ =====
+                    {
+                        id: "email-change-request",
+                        method: "POST",
+                        path: "/api/v1/auth/email/change",
+                        auth: true,
+                        fields: [
+                            { name: "new_email", label: "Yeni e-posta", type: "text", value: "" },
+                        ],
+                        note: "Yeni e-postaya doğrulama bağlantısı gider. Test modunda token response'da.",
+                        onSuccess: (data) => {
+                            if (data?.data?.token) showToast("Email change token: " + data.data.token.slice(0, 12) + "…");
+                        },
+                    },
+                    {
+                        id: "email-change-confirm",
+                        method: "POST",
+                        path: "/api/v1/auth/email/change/confirm",
+                        auth: false,
+                        fields: [
+                            { name: "token", label: "Doğrulama token", type: "text", value: "" },
+                        ],
+                    },
+                    // ===== TELEFON DEĞİŞİMİ =====
+                    {
+                        id: "phone-change-request",
+                        method: "POST",
+                        path: "/api/v1/auth/phone/change",
+                        auth: true,
+                        fields: [
+                            { name: "new_phone", label: "Yeni telefon", type: "text", value: "" },
+                        ],
+                        note: "Yeni telefona SMS kodu gider. Test modunda kod response'da.",
+                        onSuccess: (data) => {
+                            if (data?.data?.code) showToast("SMS kodu: " + data.data.code);
+                        },
+                    },
+                    {
+                        id: "phone-change-confirm",
+                        method: "POST",
+                        path: "/api/v1/auth/phone/change/confirm",
+                        auth: true,
+                        fields: [
+                            { name: "code", label: "SMS kodu", type: "text", value: "" },
+                        ],
+                    },
+                ],
+            },
+            {
+                group: "Cüzdan",
+                items: [
+                    {
+                        id: "wallet-create",
+                        method: "POST",
+                        path: "/api/v1/wallets",
+                        auth: true,
+                        fields: [
+                            { name: "currency_code", label: "Para birimi kodu (0=SAP,1=USD,2=EUR,3=TRY,4=TMT)", type: "number", value: "3" },
+                        ],
+                        note: "Cüzdan açar (idempotent). Zaten varsa aynı cüzdanı döner.",
+                    },
+                    {
+                        id: "wallet-list",
+                        method: "GET",
+                        path: "/api/v1/wallets",
+                        auth: true,
+                        fields: [],
+                        note: "Kullanıcının tüm cüzdanları.",
+                    },
+                ],
+            },
+            {
+                group: "Sistem (Yönetim)",
+                items: [
+                    {
+                        id: "sys-info",
+                        method: "GET",
+                        path: "/api/v1/system/info",
+                        auth: true,
+                        fields: [],
+                        note: "Sunucu bilgisi (sürüm, uptime, veritabanı durumu).",
+                    },
+                    {
+                        id: "sys-enums",
+                        method: "GET",
+                        path: "/api/v1/system/enums",
+                        auth: true,
+                        fields: [],
+                        note: "enum_maps.json içeriği — kategori kodları, para birimleri vs.",
+                    },
+                    {
+                        id: "sys-dev-reset",
+                        method: "GET",
+                        path: "/api/dev/reset",
+                        auth: false,
+                        danger: true,
+                        fields: [],
+                        note: "⚠️ Yalnızca NODE_ENV=development iken çalışır. TÜM veritabanlarını sıfırlar. Test sırasında kullan.",
+                    },
+                ],
+            },
+            {
+                group: "Sistem (Genesis)",
+                items: [
+                    {
+                        id: "genesis-status",
+                        method: "GET",
+                        path: "/api/v1/system/genesis/status",
+                        auth: false,
+                        fields: [],
+                        note: "Kurulu şirketler + lisans + ortak + cüzdan özeti.",
+                    },
+                    {
+                        id: "genesis-run-all",
+                        method: "POST",
+                        path: "/api/v1/system/genesis/run-all",
+                        auth: false,
+                        danger: true,
+                        fields: [],
+                        note: "TEK KOMUT: genesis.config.json'daki tüm şirketleri kurar. Idempotent.",
+                    },
+
+                ],
+            },
+            {
+                group: "Sistem (Genesis Evrak)",
+                items: [
+                    // 1) Şirket evrakı
+                    {
+                        id: "genesis-company-docs",
+                        method: "POST",
+                        path: "/api/v1/system/genesis/docs/company",
+                        auth: false,
+                        multipart: true,
+                        fields: [
+                            { name: "company_id", label: "Kurum ID (zorunlu)", type: "number", value: "1" },
+                            { name: "company_tax_cert", label: "Vergi levhası", type: "file" },
+                            { name: "company_tax_cert_number", label: "Vergi levhası no", type: "text", value: "" },
+                            { name: "company_activity_permit", label: "Faaliyet izni", type: "file" },
+                            { name: "company_activity_permit_number", label: "Faaliyet izni no", type: "text", value: "" },
+                            { name: "incorporation_contract", label: "Kuruluş sözleşmesi", type: "file" },
+                            { name: "incorporation_contract_number", label: "Kuruluş sözleşmesi no", type: "text", value: "" },
+                            { name: "trade_registry_gazette", label: "Ticaret sicil gazetesi", type: "file" },
+                            { name: "trade_registry_gazette_number", label: "Gazete no", type: "text", value: "" },
+                            { name: "company_address_proof", label: "Adres belgesi (ops.)", type: "file" },
+                            { name: "company_address_proof_number", label: "Adres belgesi no", type: "text", value: "" },
+                            { name: "bank_authorization", label: "Banka yetki (ops.)", type: "file" },
+                            { name: "bank_authorization_number", label: "Banka yetki no", type: "text", value: "" },
+                            { name: "bank_statement", label: "Banka dekontu (ops.)", type: "file" },
+                            { name: "bank_statement_number", label: "Dekont no", type: "text", value: "" },
+                        ],
+                        note: "Şirket belgeleri (vergi, faaliyet, sözleşme, gazete, banka).",
+                    },
+                    // 2) Ortak evrakı (tek tek çağır)
+                    {
+                        id: "genesis-partner-docs",
+                        method: "POST",
+                        path: "/api/v1/system/genesis/docs/partner",
+                        auth: false,
+                        multipart: true,
+                        fields: [
+                            { name: "company_id", label: "Kurum ID (zorunlu)", type: "number", value: "1" },
+                            { name: "partner_email", label: "Ortağın e-postası (zorunlu)", type: "text", value: "founder@nolbir.local" },
+                            { name: "partner_id_document", label: "Kimlik belgesi (zorunlu)", type: "file" },
+                            { name: "partner_id_document_number", label: "Kimlik belge no (zorunlu)", type: "text", value: "TR-TEST-0001993" },
+                            { name: "partner_id_document_type", label: "Belge türü (0=PASSPORT)", type: "number", value: "0" },
+                            { name: "partner_id_document_country_code", label: "Ülke kodu", type: "number", value: "0" },
+                            { name: "partner_id_document_valid_from", label: "Geçerlilik başlangıç (YYYY-MM-DD)", type: "text", value: "2024-03-01" },
+                            { name: "partner_id_document_valid_until", label: "Geçerlilik bitiş (YYYY-MM-DD)", type: "text", value: "2034-03-01" },
+                            { name: "partner_verification_level", label: "Doğrulama seviyesi (2=B1, 3=B2)", type: "number", value: "3" },
+                        ],
+                        note: "Her ortak için AYRI çağır (partner_email ile ayırt). 3 şirkette 5 ortak varsa 5 kez.",
+                    },
+                ],
+            },
+            {
+                group: "Kullanıcı",
+                items: [
+                    {
+                        id: "user-profile",
+                        method: "GET",
+                        path: "/api/v1/users/:id",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kullanıcı ID", type: "number", placeholder: "1" },
+                        ],
+                        note: "Kullanıcı profili. :id path parametresi.",
+                    },
+                    {
+                        id: "user-update",
+                        method: "PATCH",
+                        path: "/api/v1/users/:id",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kullanıcı ID", type: "number", placeholder: "1" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "user_name": "yeni_ad"\n}'
+                            },
+                        ],
+                        note: "Kullanıcı bilgilerini güncelle.",
+                    },
+                ],
+            },
+            {
+                group: "Doğrulama (Worker)",
+                items: [
+                    {
+                        id: "verification-pending",
+                        method: "GET",
+                        path: "/api/v1/system/verification/pending",
+                        auth: true,
+                        fields: [],
+                        note: "Bekleyen B1/B2/C1 başvuruları.",
+                    },
+                    {
+                        id: "verification-document-url",
+                        method: "GET",
+                        path: "/api/v1/system/verification/document/:documentId/url",
+                        auth: true,
+                        fields: [
+                            { name: "documentId", label: "Document ID (uuid)", type: "text", value: "" },
+                        ],
+                        note: "Evrakı görüntülemek için presigned URL döner.",
+                    },
+                    {
+                        id: "verification-approve",
+                        method: "POST",
+                        path: "/api/v1/system/verification/approve",
+                        auth: true,
+                        fields: [
+                            { name: "approval_id", label: "Approval ID (uuid)", type: "text", value: "" },
+                            { name: "reviewer_notes", label: "Notlar (opsiyonel)", type: "text", value: "" },
+                            { name: "valid_until", label: "Son geçerlilik (YYYY-MM-DD, boş = süresiz)", type: "text", value: "" },
+                            { name: "session_id", label: "Session ID (C1 için zorunlu)", type: "text", value: "" },
+                        ],
+                        note: "B1/B2/C1 onayı. C1 için session_id eklenmeli.",
+                    },
+                    {
+                        id: "verification-reject",
+                        method: "POST",
+                        path: "/api/v1/system/verification/reject",
+                        auth: true,
+                        fields: [
+                            { name: "approval_id", label: "Approval ID (uuid)", type: "text", value: "" },
+                            { name: "rejection_reason", label: "Red gerekçesi", type: "text", value: "" },
+                        ],
+                        note: "Başvuruyu reddet.",
+                    },
+                    // ★ C1 SESSION'LARI ★
+                    {
+                        id: "verification-session-create",
+                        method: "POST",
+                        path: "/api/v1/system/verification/sessions",
+                        auth: true,
+                        fields: [
+                            { name: "target_user_id", label: "Kullanıcı ID (C1 için)", type: "number", value: "" },
+                            { name: "verification_method", label: "Yöntem (0=IN_PERSON, 1=LIVE_CALL)", type: "number", value: "1" },
+                            { name: "branch_id", label: "Şube ID (IN_PERSON için zorunlu)", type: "text", value: "" },
+                            { name: "scheduled_at", label: "Planlanan zaman (ISO, opsiyonel)", type: "text", value: "" },
+                            { name: "target_verification_tier", label: "Hedef seviye (default: 4 = C1)", type: "number", value: "4" },
+                            { name: "worker_notes", label: "Worker notu (opsiyonel)", type: "text", value: "" },
+                        ],
+                        note: "C1 görüşmesi planla. Önce kullanıcının bekleyen C1 başvurusu olmalı. LIVE_CALL için branch_id boş.",
+                    },
+                    {
+                        id: "verification-session-complete",
+                        method: "POST",
+                        path: "/api/v1/system/verification/sessions/:sessionId/complete",
+                        auth: true,
+                        fields: [
+                            { name: "sessionId", label: "Session ID (uuid)", type: "text", value: "" },
+                            { name: "conducted_at", label: "Görüşme zamanı (ISO, boş = şimdi)", type: "text", value: "" },
+                            { name: "recording_media_id", label: "Kayıt medya ID (production: zorunlu)", type: "text", value: "" },
+                            { name: "worker_notes", label: "Worker notu", type: "text", value: "" },
+                        ],
+                        note: "Görüşmeyi tamamla. Session status = 1 olur.",
+                    },
+                    {
+                        id: "verification-sessions-list",
+                        method: "GET",
+                        path: "/api/v1/system/verification/sessions",
+                        auth: true,
+                        fields: [
+                            { name: "status", label: "Durum (0=planlı, 1=tamam, 2=iptal, 3=gelmedi)", type: "number", value: "" },
+                            { name: "target_user_id", label: "Kullanıcı ID (opsiyonel)", type: "number", value: "" },
+                            { name: "limit", label: "Limit", type: "number", value: "50" },
+                        ],
+                        note: "C1 session'larını listele.",
+                    },
+                ],
+            },
+            {
+                group: "Kurum Yönetimi",
+                items: [
+                    {
+                        id: "inst-formation-submit",
+                        method: "POST",
+                        path: "/api/v1/institutions/applications",
+                        auth: true,
+                        multipart: true,
+                        fields: [
+                            { name: "institution_name", label: "Kurum adı", type: "text", value: "" },
+                            { name: "tax_number", label: "Vergi no", type: "text", value: "" },
+                            { name: "tax_office", label: "Vergi dairesi", type: "text", value: "" },
+                            { name: "country_code", label: "Ülke kodu", type: "number", value: "0" },
+                            { name: "registration_number", label: "Ticaret sicil no", type: "text", value: "" },
+                            { name: "legal_form", label: "Hukuki yapı (0-5)", type: "number", value: "3" },
+                            {
+                                name: "board_approval_threshold",
+                                label: "Kurul onay eşiği (0.0001 - 1.0)",
+                                type: "number",
+                                value: "0.5",
+                                step: "0.01",
+                                min: "0.01",
+                                max: "1",
+                            },
+                            { name: "office_address", label: "Adres", type: "text", value: "" },
+                            { name: "office_latitude", label: "Enlem (ops.)", type: "number", value: "" },
+                            { name: "office_longitude", label: "Boylam (ops.)", type: "number", value: "" },
+                            { name: "currency_code", label: "Para birimi (0=SAP,1=USD,2=EUR,3=TRY,4=TMT)", type: "number", value: "4" },
+                            // ★ YENİ ALANLAR ★
+                            {
+                                name: "licenses",
+                                label: "Lisanslar (JSON array: [20,21])",
+                                type: "text",
+                                value: "[20,21]",
+                                hint: "license_type kodları (virgülle veya JSON array)",
+                            },
+                            {
+                                name: "partners",
+                                label: "Ortaklar (JSON array)",
+                                type: "json",
+                                value: '[\n  {"email":"founder@nolbir.local","contribution_percentage":0.6,"position_type":3,"board_member":true},\n  {"email":"founder2@nolbir.local","contribution_percentage":0.4,"position_type":2,"board_member":true}\n]',
+                                hint: "Her ortak: email, contribution_percentage (toplam 1.0), position_type, board_member",
+                            },
+                            {
+                                name: "bank_accounts",
+                                label: "Banka hesapları (JSON array)",
+                                type: "json",
+                                value: '[\n  {"currency_code":4,"account_role":2}\n]',
+                                hint: "account_role: 1=PLATFORM_RESERVE, 2=PLATFORM_OPERATING",
+                            },
+                            {
+                                name: "fixed_assets",
+                                label: "Maddi varlıklar (JSON array)",
+                                type: "json",
+                                value: "[]",
+                                hint: "asset_type, asset_name, acquisition_value, currency_code, acquisition_date",
+                            },
+                            { name: "incorporation_contract", label: "Kuruluş sözleşmesi (dosya)", type: "file" },
+                            { name: "trade_registry_gazette", label: "Ticaret sicil gazetesi (dosya)", type: "file" },
+                            {
+                                name: "wallet_currencies",
+                                label: "Ek cüzdan para birimleri (JSON array: [0,1])",
+                                type: "json",
+                                value: "[0, 1]",
+                                hint: "Ana para birimi her zaman zorunlu; buraya sadece EK para birimleri yazın",
+                            },
+                            {
+                                name: "partner_banks",
+                                label: "Partner bankalar (JSON array)",
+                                type: "json",
+                                value: '[\n  {"licensed_bank_id":1,"valid_from":"2024-01-01","valid_until":null,"notes":"Ana banka"}\n]',
+                                hint: "licensed_bank_id: GET /api/v1/system/licensed-banks'ten alın",
+                            },
+
+                        ],
+                        note: "Yeni kurum oluşturma başvurusu. Belgeler zorunlu. partners boşsa başvuran tek ortak %100 olur.",
+                    },
+                    {
+                        id: "inst-partner-apps-list",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id/partner-applications",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                        ],
+                        note: "Kurumun ortaklık başvuruları (approvals + detay + oy sayısı).",
+                    },
+                    {
+                        id: "inst-employment-apps-list",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id/employment-applications",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                        ],
+                        note: "Kurumun iş başvuruları. Yetki: kurul üyesi veya EMPLOYMENT_APPLICATIONS_REVIEW.",
+                    },
+                    {
+                        id: "inst-employment-pending",
+                        method: "GET",
+                        path: "/api/v1/institutions/employment-applications/pending",
+                        auth: true,
+                        fields: [],
+                        note: "Bekleyen iş başvuruları. Moderatör tümünü, yetkili personel kendi kurumlarını görür.",
+                    },
+                    {
+                        id: "inst-formation-mine",
+                        method: "GET",
+                        path: "/api/v1/institutions/applications/mine",
+                        auth: true,
+                        fields: [
+                            { name: "limit", label: "Limit", type: "number", value: "20" },
+                        ],
+                        note: "Kendi başvurularım.",
+                    },
+                    {
+                        id: "inst-formation-pending",
+                        method: "GET",
+                        path: "/api/v1/institutions/applications/pending",
+                        auth: true,
+                        fields: [
+                            { name: "limit", label: "Limit", type: "number", value: "20" },
+                        ],
+                        note: "Platform review (moderatör).",
+                    },
+                    {
+                        id: "inst-search",
+                        method: "GET",
+                        path: "/api/v1/institutions/search",
+                        auth: false,
+                        fields: [
+                            { name: "q", label: "Arama", type: "text", value: "" },
+                            { name: "country_code", label: "Ülke (ops.)", type: "number", value: "" },
+                            { name: "limit", label: "Limit", type: "number", value: "20" },
+                        ],
+                        note: "Kurum arama.",
+                    },
+                    {
+                        id: "inst-get",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id",
+                        auth: false,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                        ],
+                        note: "Kurum profili.",
+                    },
+                    {
+                        id: "inst-partner-apply",
+                        method: "POST",
+                        path: "/api/v1/institutions/:id/partner-applications",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "application_kind": 0,\n  "position_type": 2,\n  "currency_code": 4,\n  "company_value": 100000,\n  "contributions": [{"type": 0, "cash_amount": 10000}]\n}'
+                            },
+                        ],
+                        note: "Ortaklık başvurusu.",
+                    },
+                    {
+                        id: "inst-employ-apply",
+                        method: "POST",
+                        path: "/api/v1/institutions/:id/employment-applications",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "position_type": 0,\n  "proposed_monthly_salary": 5000\n}'
+                            },
+                        ],
+                        note: "İş başvurusu.",
+                    },
+                    {
+                        id: "inst-employ-decide",
+                        method: "POST",
+                        path: "/api/v1/institutions/employment-applications/:id/decide",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Application ID (uuid)", type: "text", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "approve": true,\n  "review_note": "Kabul"\n}'
+                            },
+                        ],
+                        note: "İşe alım kararı (kurul üyesi).",
+                    },
+                    {
+                        id: "user-public-profile",
+                        method: "GET",
+                        path: "/api/v1/users/:id/profile",
+                        auth: false,
+                        fields: [
+                            { name: "id", label: "Kullanıcı ID", type: "number", value: "" },
+                        ],
+                        note: "Kullanıcı public profili (gizli hesap kontrolü).",
+                    },
+                    {
+                        id: "inst-branch-apply",
+                        method: "POST",
+                        path: "/api/v1/institutions/:id/branch-applications",
+                        auth: true,
+                        multipart: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "branch_code", label: "Şube kodu", type: "text", value: "BR-001" },
+                            { name: "branch_name", label: "Şube adı", type: "text", value: "Yeni Şube" },
+                            { name: "country_code", label: "Ülke kodu", type: "number", value: "0" },
+                            { name: "address", label: "Adres", type: "text", value: "" },
+                            { name: "latitude", label: "Enlem (ops.)", type: "number", value: "" },
+                            { name: "longitude", label: "Boylam (ops.)", type: "number", value: "" },
+                            { name: "local_tax_number", label: "Yerel vergi no (yurt dışı için)", type: "text", value: "" },
+                            { name: "local_tax_office", label: "Yerel vergi dairesi", type: "text", value: "" },
+                            { name: "local_registration_number", label: "Yerel sicil no", type: "text", value: "" },
+                            { name: "address_proof", label: "Adres belgesi (zorunlu)", type: "file" },
+                            { name: "local_registration", label: "Yerel sicil belgesi (ops.)", type: "file" },
+                        ],
+                        note: "Şube açılış başvurusu. address_proof zorunlu.",
+                    },
+                    {
+                        id: "inst-branch-list",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id/branch-applications",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "limit", label: "Limit", type: "number", value: "50" },
+                        ],
+                        note: "Kurumun şube başvuruları.",
+                    },
+                    {
+                        id: "inst-branch-pending",
+                        method: "GET",
+                        path: "/api/v1/institutions/branch-applications/pending",
+                        auth: true,
+                        fields: [
+                            { name: "limit", label: "Limit", type: "number", value: "50" },
+                        ],
+                        note: "Bekleyen şube başvuruları (moderatör).",
+                    },
+                    {
+                        id: "inst-formation-approvals",
+                        method: "GET",
+                        path: "/api/v1/institutions/applications/:id/approvals",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Formation Application ID (uuid)", type: "text", value: "" },
+                        ],
+                        note: "Kurum kuruluşunun iç/dış onay durumu.",
+                    },
+                    {
+                        id: "sys-licensed-banks",
+                        method: "GET",
+                        path: "/api/v1/system/licensed-banks",
+                        auth: false,
+                        fields: [
+                            { name: "country_code", label: "Ülke kodu (ops.)", type: "number", value: "" },
+                        ],
+                        note: "Lisanslı banka beyaz listesi. partner_banks için licensed_bank_id alınır.",
+                    },
+                    {
+                        id: "inst-partner-exit",
+                        method: "POST",
+                        path: "/api/v1/institutions/:id/partner-exits",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "shareholder_id": 1,\n  "redistribution_mode": 1,\n  "reason": "Gönüllü ayrılık"\n}'
+                            },
+                        ],
+                        note: "Ortak çıkış başvurusu (iç onay açılır).",
+                    },
+                    {
+                        id: "inst-partner-exits-list",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id/partner-exits",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                        ],
+                        note: "Ortak çıkış başvuruları (iç/dış onay durumu).",
+                    },
+                    {
+                        id: "inst-worker-termination",
+                        method: "POST",
+                        path: "/api/v1/institutions/:id/worker-terminations",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "position_id": 1,\n  "reason": "İstifa veya görevden alma"\n}'
+                            },
+                        ],
+                        note: "İşten çıkarma başvurusu (iç onay açılır).",
+                    },
+                    {
+                        id: "inst-worker-terminations-list",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id/worker-terminations",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "limit", label: "Limit", type: "number", value: "50" },
+                        ],
+                        note: "İşten çıkarma başvuruları (iç/dış onay durumu).",
+                    },
+                    {
+                        id: "inst-closure-apply",
+                        method: "POST",
+                        path: "/api/v1/institutions/:id/closure-applications",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "reason": "Kapatma gerekçesi",\n  "closure_path": 0,\n  "platform_institution_id": null\n}'
+                            },
+                        ],
+                        note: "Kurum kapatma. closure_path: 0=ortak kararı, 2=platform zorunlu, 3=iflas, 4=diğer zorunlu. Yol 2/3/4 için platform_institution_id zorunlu.",
+                    },
+                    {
+                        id: "inst-closure-list",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id/closure-applications",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                        ],
+                        note: "Kapatma başvuruları (iç/dış onay durumu).",
+                    },
+                    {
+                        id: "inst-closure-finalize",
+                        method: "POST",
+                        path: "/api/v1/institutions/closure-applications/:id/finalize",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Closure Application ID (uuid)", type: "text", value: "" },
+                        ],
+                        note: "Kapatmayı kesinleştir. Dış onay sonrası manuel çağrılır.",
+                    },
+                    {
+                        id: "inst-suspension",
+                        method: "POST",
+                        path: "/api/v1/institutions/:id/suspension",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "reason": "Compliance ihlali",\n  "effective_until": null\n}'
+                            },
+                        ],
+                        note: "Kurum askıya alma (platform dış onayı).",
+                    },
+                    {
+                        id: "inst-reactivation",
+                        method: "POST",
+                        path: "/api/v1/institutions/:id/reactivation",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "reason": "İnceleme tamamlandı"\n}'
+                            },
+                        ],
+                        note: "Kurum askıdan çıkarma (platform dış onayı).",
+                    },
+                    {
+                        id: "inst-suspension-log",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id/suspension-log",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "limit", label: "Limit", type: "number", value: "50" },
+                        ],
+                        note: "Askıya alma/çıkarma geçmişi.",
+                    },
+                    // ===== ŞUBE KAPATMA =====
+                    {
+                        id: "branch-closure-apply",
+                        method: "POST",
+                        path: "/api/v1/institutions/:id/branches/:branchId/closure",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "branchId", label: "Şube ID (uuid)", type: "text", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "reason": "Şube kapatma gerekçesi",\n  "closure_path": 0\n}'
+                            },
+                        ],
+                        note: "Şube kapatma. closure_path: 0=kurul, 2=platform zorunlu. Yol 2 için platform_institution_id zorunlu.",
+                    },
+                    {
+                        id: "branch-closure-list",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id/branches/:branchId/closure",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "branchId", label: "Şube ID (uuid)", type: "text", value: "" },
+                            { name: "limit", label: "Limit", type: "number", value: "50" },
+                        ],
+                        note: "Şube kapatma başvuruları (iç/dış onay durumu).",
+                    },
+                    {
+                        id: "branch-closures-all",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id/branch-closures",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "limit", label: "Limit", type: "number", value: "50" },
+                        ],
+                        note: "Kurumun tüm şube kapatma başvuruları.",
+                    },
+                    // ===== ŞUBE ASKIYA ALMA / ÇIKARMA =====
+                    {
+                        id: "branch-suspension",
+                        method: "POST",
+                        path: "/api/v1/institutions/:id/branches/:branchId/suspension",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "branchId", label: "Şube ID (uuid)", type: "text", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "reason": "Uyum ihlali nedeniyle askıya alma"\n}'
+                            },
+                        ],
+                        note: "Şube askıya alma (yalnızca platform kurul üyesi).",
+                    },
+                    {
+                        id: "branch-reactivation",
+                        method: "POST",
+                        path: "/api/v1/institutions/:id/branches/:branchId/reactivation",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "branchId", label: "Şube ID (uuid)", type: "text", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "reason": "İnceleme tamamlandı, askıdan çıkarılıyor"\n}'
+                            },
+                        ],
+                        note: "Şube askıdan çıkarma (yalnızca platform kurul üyesi).",
+                    },
+                    {
+                        id: "branch-suspension-log",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id/branches/:branchId/suspension-log",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "branchId", label: "Şube ID (uuid)", type: "text", value: "" },
+                            { name: "limit", label: "Limit", type: "number", value: "50" },
+                        ],
+                        note: "Şube askıya alma/çıkarma geçmişi.",
+                    },
+                ],
+            },
+            {
+                group: "Şube Yönetimi",
+                items: [
+                    {
+                        id: "branch-types",
+                        method: "GET",
+                        path: "/api/v1/branches/types",
+                        auth: false,
+                        fields: [],
+                        note: "Şube türleri listesi (HEADQUARTERS, RETAIL_STORE, FACTORY, ...).",
+                    },
+                    {
+                        id: "branch-list",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id/branches",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "branch_type", label: "Tür filtresi (ops., 0-7)", type: "number", value: "" },
+                            { name: "is_active", label: "Aktif (true/false, ops.)", type: "text", value: "" },
+                            { name: "limit", label: "Limit", type: "number", value: "100" },
+                        ],
+                        note: "Kurumun şubeleri (branch_type filtresi opsiyonel).",
+                    },
+                    {
+                        id: "branch-get",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id/branches/:branchId",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "branchId", label: "Şube ID (uuid)", type: "text", value: "" },
+                        ],
+                        note: "Tek şube detayı.",
+                    },
+                    {
+                        id: "branch-create",
+                        method: "POST",
+                        path: "/api/v1/institutions/:id/branches",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "branch_code": "MAG-001",\n  "branch_name": "Merkez Mağaza",\n  "branch_type": 1,\n  "country_code": 0,\n  "address": "Magtymguly şaýoly 17"\n}'
+                            },
+                        ],
+                        note: "Şube oluştur (admin/genesis). Normalde başvuru akışı kullanılır.",
+                    },
+                    {
+                        id: "branch-update",
+                        method: "PATCH",
+                        path: "/api/v1/institutions/:id/branches/:branchId",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "branchId", label: "Şube ID (uuid)", type: "text", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "branch_type": 3,\n  "branch_name": "Fabrika-1"\n}'
+                            },
+                        ],
+                        note: "Şube güncelle: branch_type, branch_name, manager_user_id, address, lat/lng.",
+                    },
+                ],
+            },
+            {
+                group: "Departman Yönetimi",
+                items: [
+                    {
+                        id: "dept-types",
+                        method: "GET",
+                        path: "/api/v1/departments/types",
+                        auth: false,
+                        fields: [],
+                        note: "Departman türleri (OPERATIONS, SALES, FINANCE, HR, PRODUCTION, ...).",
+                    },
+                    {
+                        id: "dept-list",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id/departments",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "branch_id", label: "Şube ID filtresi (ops., 'null' = kurum geneli)", type: "text", value: "" },
+                            { name: "department_type", label: "Tür filtresi (ops., 0-9)", type: "number", value: "" },
+                            { name: "is_active", label: "Aktif (true/false, ops.)", type: "text", value: "" },
+                        ],
+                        note: "Kurumun departmanları (şube filtresi opsiyonel).",
+                    },
+                    {
+                        id: "dept-get",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id/departments/:departmentId",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "departmentId", label: "Departman ID (uuid)", type: "text", value: "" },
+                        ],
+                        note: "Tek departman detayı.",
+                    },
+                    {
+                        id: "dept-create",
+                        method: "POST",
+                        path: "/api/v1/institutions/:id/departments",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "department_code": "SALES",\n  "department_name": "Satış Departmanı",\n  "department_type": 1,\n  "branch_id": null\n}'
+                            },
+                        ],
+                        note: "Departman oluştur. branch_id null = kurum geneli, uuid = şubeye özel.",
+                    },
+                    {
+                        id: "dept-update",
+                        method: "PATCH",
+                        path: "/api/v1/institutions/:id/departments/:departmentId",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "departmentId", label: "Departman ID (uuid)", type: "text", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "department_name": "Satış ve Pazarlama",\n  "manager_user_id": 1\n}'
+                            },
+                        ],
+                        note: "Departman güncelle: name, type, parent, manager, is_active.",
+                    },
+                    {
+                        id: "dept-deactivate",
+                        method: "DELETE",
+                        path: "/api/v1/institutions/:id/departments/:departmentId",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "departmentId", label: "Departman ID (uuid)", type: "text", value: "" },
+                        ],
+                        note: "Departmanı pasife al (soft-delete). Aktif çalışan varsa hata verir.",
+                    },
+                ],
+            },
+            {
+                group: "Pozisyon Yönetimi",
+                items: [
+                    {
+                        id: "pos-types",
+                        method: "GET",
+                        path: "/api/v1/positions/types",
+                        auth: false,
+                        fields: [],
+                        note: "Pozisyon türleri (SALARIED_EMPLOYEE, COMMISSION_WORKER, EQUITY_PARTNER, MANAGING_PARTNER).",
+                    },
+                    {
+                        id: "pos-work-modes",
+                        method: "GET",
+                        path: "/api/v1/positions/work-modes",
+                        auth: false,
+                        fields: [],
+                        note: "Çalışma modları (ONSITE, REMOTE, HYBRID).",
+                    },
+                    {
+                        id: "pos-list",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id/positions",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "branch_id", label: "Şube ID filtresi (ops., 'null' = şubesiz)", type: "text", value: "" },
+                            { name: "department_id", label: "Departman ID filtresi (ops., 'null' = departmansız)", type: "text", value: "" },
+                            { name: "work_mode", label: "Çalışma modu (0=ONSITE,1=REMOTE,2=HYBRID)", type: "number", value: "" },
+                            { name: "position_type", label: "Pozisyon türü (0-3)", type: "number", value: "" },
+                            { name: "is_active", label: "Aktif (true/false, ops.)", type: "text", value: "" },
+                            { name: "limit", label: "Limit", type: "number", value: "100" },
+                        ],
+                        note: "Kurumun çalışan pozisyonları (şube/departman/mod filtreleri).",
+                    },
+                    {
+                        id: "pos-get",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id/positions/:positionId",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "positionId", label: "Pozisyon ID", type: "number", value: "" },
+                        ],
+                        note: "Tek pozisyon detayı (kullanıcı + şube + departman).",
+                    },
+                    {
+                        id: "pos-create",
+                        method: "POST",
+                        path: "/api/v1/institutions/:id/positions",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "user_id": 2,\n  "position_type": 0,\n  "job_title": "Kasiyer",\n  "work_mode": 0,\n  "monthly_salary": 5000,\n  "currency": 4\n}'
+                            },
+                        ],
+                        note: "Doğrudan pozisyon aç (admin/genesis). Normalde başvuru + decide akışı kullanılır.",
+                    },
+                    {
+                        id: "pos-update",
+                        method: "PATCH",
+                        path: "/api/v1/institutions/:id/positions/:positionId",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "positionId", label: "Pozisyon ID", type: "number", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "work_mode": 1,\n  "job_title": "Online Destek Uzmanı",\n  "branch_id": null\n}'
+                            },
+                        ],
+                        note: "Pozisyon güncelle: work_mode, department_id, job_title, branch_id, salary/commission.",
+                    },
+                    {
+                        id: "pos-apply-preset",
+                        method: "POST",
+                        path: "/api/v1/institutions/:id/positions/:positionId/apply-preset",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "positionId", label: "Pozisyon ID", type: "number", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "preset_key": "STORE_MANAGER"\n}'
+                            },
+                        ],
+                        note: "Pozisyona rol preset'i uygula. Mevcut yetkiler preset'e göre ayarlanır (verilen/geri alınan).",
+                    },
+                ],
+            },
+            {
+                group: "Yetki Yönetimi",
+                items: [
+                    {
+                        id: "perm-catalog",
+                        method: "GET",
+                        path: "/api/v1/permissions/catalog",
+                        auth: false,
+                        fields: [],
+                        note: "Tüm yetki kataloğu (permission_key, description, screen_key, sensitive).",
+                    },
+                    {
+                        id: "perm-catalog-detail",
+                        method: "GET",
+                        path: "/api/v1/permissions/catalog/:permissionKey",
+                        auth: false,
+                        fields: [
+                            { name: "permissionKey", label: "Permission key (smallint)", type: "number", value: "" },
+                        ],
+                        note: "Tek yetki detayı.",
+                    },
+                    {
+                        id: "perm-position-list",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id/positions/:positionId/permissions",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "positionId", label: "Pozisyon ID", type: "number", value: "" },
+                        ],
+                        note: "Pozisyonun tüm yetkileri (aktif + iptal).",
+                    },
+                    {
+                        id: "perm-effective",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id/users/:userId/effective-permissions",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "userId", label: "Kullanıcı ID", type: "number", value: "" },
+                        ],
+                        note: "Kullanıcının fiili yetkileri (fn_effective_permission_keys).",
+                    },
+                    {
+                        id: "perm-check",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id/users/:userId/permission/:permissionKey",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "userId", label: "Kullanıcı ID", type: "number", value: "" },
+                            { name: "permissionKey", label: "Permission key (smallint)", type: "number", value: "" },
+                        ],
+                        note: "Tek yetki sorgusu: has_permission true/false.",
+                    },
+                    {
+                        id: "perm-grant",
+                        method: "POST",
+                        path: "/api/v1/institutions/:id/positions/:positionId/permissions",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "positionId", label: "Pozisyon ID", type: "number", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "permission_keys": [101, 102, 103]\n}'
+                            },
+                        ],
+                        note: "Toplu yetki verme (sp_grant_worker_permission).",
+                    },
+                    {
+                        id: "perm-revoke",
+                        method: "DELETE",
+                        path: "/api/v1/institutions/:id/positions/:positionId/permissions/:permissionKey",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "positionId", label: "Pozisyon ID", type: "number", value: "" },
+                            { name: "permissionKey", label: "Permission key (smallint)", type: "number", value: "" },
+                        ],
+                        note: "Tek yetki geri alma (sp_revoke_worker_permission).",
+                    },
+                    {
+                        id: "perm-clear-all",
+                        method: "POST",
+                        path: "/api/v1/institutions/:id/positions/:positionId/permissions/clear-all",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "positionId", label: "Pozisyon ID", type: "number", value: "" },
+                        ],
+                        note: "Pozisyonun tüm aktif yetkilerini geri al.",
+                    },
+                    {
+                        id: "perm-audit",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id/permission-audit",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "limit", label: "Limit", type: "number", value: "50" },
+                        ],
+                        note: "Hassas yetki değişiklikleri (audit_logs, son 30 gün).",
+                    },
+                ],
+            },
+            {
+                group: "Onaylar (Oylama)",
+                items: [
+                    {
+                        id: "approval-get",
+                        method: "GET",
+                        path: "/api/v1/approvals/:id",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Approval ID (uuid)", type: "text", value: "" },
+                        ],
+                        note: "Onay detayı + oylar + seçmenler. Ortaklık başvurusu oylaması için.",
+                    },
+                    {
+                        id: "approval-vote",
+                        method: "POST",
+                        path: "/api/v1/approvals/:id/vote",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Approval ID (uuid)", type: "text", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "vote": true,\n  "comment": "Onaylıyorum"\n}'
+                            },
+                        ],
+                        note: "Ortaklık başvurusuna oy ver. vote: true=KABUL, false=RET. Seçmen olmalısınız.",
+                        onSuccess: (data) => {
+                            const st = data?.data?.approval_status;
+                            if (st === 1) {
+                                showToast("Onay ONAYLANDI! Bir sonraki aşamaya geçildi veya işlem tamamlandı.");
+                            } else if (st === 2) {
+                                showToast("Onay REDDEDİLDİ.", "err");
+                            } else {
+                                showToast(`Oy kaydedildi (${data?.data?.approve_weight || 0}/${data?.data?.total_weight || 0})`);
+                            }
+                        },
+                    },
+                ],
+            },
+            {
+                group: "Dashboard / Raporlama",
+                items: [
+                    {
+                        id: "dash-institution",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id/dashboard",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                        ],
+                        note: "Kurum özet panosu: sayaçlar + TMT bakiye + itibar + 7 günlük trend.",
+                    },
+                    {
+                        id: "dash-workers",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id/dashboard/workers",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                        ],
+                        note: "Çalışan özet: tür/mode dağılımı + şube bazlı + departman bazlı.",
+                    },
+                    {
+                        id: "dash-orders",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id/dashboard/orders",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "days", label: "Gün sayısı (max 90)", type: "number", value: "30" },
+                        ],
+                        note: "Sipariş özet: durum bazlı + günlük trend.",
+                    },
+                    {
+                        id: "dash-stock",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id/dashboard/stock",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                        ],
+                        note: "Stok özet: düşük stoklu ürünler + hammadde uyarıları.",
+                    },
+                    {
+                        id: "dash-finance",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id/dashboard/finance",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                        ],
+                        note: "Finans özet: cüzdan bakiyeleri + 30 gün işlem hacmi + vergi hesapları.",
+                    },
+                    {
+                        id: "dash-branches",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id/dashboard/branches",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                        ],
+                        note: "Şube bazlı özet: çalışan/stok/POS/sipariş sayıları.",
+                    },
+                    {
+                        id: "dash-platform",
+                        method: "GET",
+                        path: "/api/v1/dashboard/platform",
+                        auth: true,
+                        fields: [],
+                        note: "Platform geneli pano (moderatör): kurum/kullanıcı/sipariş/onay/şikayet sayıları.",
+                    },
+                ],
+            },
+            {
+                group: "Finans / Kupon",
+                items: [
+                    {
+                        id: "voucher-batch-create",
+                        method: "POST",
+                        path: "/api/v1/institutions/:id/voucher-batches",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Finans şirketi ID", type: "number", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "reserve_real_world_account_id": 1,\n  "voucher_count": 100,\n  "total_amount": 10000,\n  "currency": 4,\n  "notes": "İlk kupon partisi"\n}'
+                            },
+                        ],
+                        note: "Kupon partisi oluştur (finans şirketi). Onay bekler.",
+                    },
+                    {
+                        id: "voucher-batch-approve",
+                        method: "POST",
+                        path: "/api/v1/voucher-batches/:batchId/approve",
+                        auth: true,
+                        fields: [
+                            { name: "batchId", label: "Parti ID", type: "number", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "notes": "Onaylandı"\n}'
+                            },
+                        ],
+                        note: "Parti onayla (iki kişi kuralı). Kuponlar üretilir. Sample kuponlar döner.",
+                    },
+                    {
+                        id: "voucher-batch-list",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id/voucher-batches",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Finans şirketi ID", type: "number", value: "" },
+                            { name: "limit", label: "Limit", type: "number", value: "50" },
+                        ],
+                        note: "Finans şirketinin kupon partileri (kullanım istatistikleri ile).",
+                    },
+                    {
+                        id: "voucher-list",
+                        method: "GET",
+                        path: "/api/v1/voucher-batches/:batchId/vouchers",
+                        auth: true,
+                        fields: [
+                            { name: "batchId", label: "Parti ID", type: "number", value: "" },
+                            { name: "limit", label: "Limit", type: "number", value: "100" },
+                        ],
+                        note: "Partideki kuponlar (kullanılan/kullanılmayan/iptal).",
+                    },
+                    {
+                        id: "voucher-redeem",
+                        method: "POST",
+                        path: "/api/v1/vouchers/redeem",
+                        auth: true,
+                        fields: [
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "hash_code": "VOUCHER_HASH_CODE"\n}'
+                            },
+                        ],
+                        note: "Kupon bozdur (kullanıcı QR ile). Cüzdana yüklenir.",
+                    },
+                    {
+                        id: "currency-quote",
+                        method: "POST",
+                        path: "/api/v1/currency-conversions/quote",
+                        auth: true,
+                        fields: [
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "from_currency": 4,\n  "to_currency": 1,\n  "amount": 100,\n  "quote_ttl_seconds": 60\n}'
+                            },
+                        ],
+                        note: "Kur teklifi oluştur (fn_quote_currency_conversion).",
+                    },
+                    {
+                        id: "currency-execute",
+                        method: "POST",
+                        path: "/api/v1/currency-conversions/:conversionId/execute",
+                        auth: true,
+                        fields: [
+                            { name: "conversionId", label: "Conversion ID (uuid)", type: "text", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "fx_pool_institution_id": 1\n}'
+                            },
+                        ],
+                        note: "Kur dönüşümünü gerçekleştir (sp_execute_wallet_currency_swap).",
+                    },
+                    {
+                        id: "apply-commission",
+                        method: "POST",
+                        path: "/api/v1/transactions/:transactionId/apply-commission",
+                        auth: true,
+                        fields: [
+                            { name: "transactionId", label: "Transaction ID (uuid)", type: "text", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "transaction_created_at": "2026-01-01T00:00:00Z",\n  "category_code": 101,\n  "base_amount": 100,\n  "currency": 4,\n  "commission_pool_wallet_id": "WALLET_UUID",\n  "user_id": 1\n}'
+                            },
+                        ],
+                        note: "İşleme komisyon uygula (sp_apply_transaction_commission).",
+                    },
+                    {
+                        id: "wallet-adjust",
+                        method: "POST",
+                        path: "/api/v1/wallets/:walletId/adjust",
+                        auth: true,
+                        fields: [
+                            { name: "walletId", label: "Cüzdan ID (uuid)", type: "text", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "amount": 100,\n  "reason": "Admin düzeltme"\n}'
+                            },
+                        ],
+                        note: "Cüzdan bakiye ayarlama (moderatör). Pozitif/negatif tutar.",
+                    },
+                    {
+                        id: "voucher-batch-pdf",
+                        method: "GET",
+                        path: "/api/v1/voucher-batches/:batchId/pdf",
+                        auth: true,
+                        fields: [
+                            { name: "batchId", label: "Parti ID", type: "number", value: "" },
+                        ],
+                        note: "Onaylı parti için PDF presigned URL döner. PDF ~1 saniye içinde hazır olur (worker).",
+                    },
+                    {
+                        id: "voucher-batch-audit",
+                        method: "GET",
+                        path: "/api/v1/voucher-batches/:batchId/audit",
+                        auth: true,
+                        fields: [
+                            { name: "batchId", label: "Parti ID", type: "number", value: "" },
+                            { name: "limit", label: "Limit", type: "number", value: "100" },
+                        ],
+                        note: "Kupon partisi denetim izi (CREATED, APPROVED, PDF_GENERATED, VOUCHER_REDEEMED).",
+                    },
+                ],
+            },
+            {
+                group: "Bordro / Kâr Dağıtımı",
+                items: [
+                    {
+                        id: "payroll-prepare",
+                        method: "POST",
+                        path: "/api/v1/institutions/:id/payroll-runs/prepare",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "currency": 4,\n  "period_start": "2026-01-01",\n  "period_end": "2026-01-31",\n  "salary_tax_type": 1\n}'
+                            },
+                        ],
+                        note: "Bordro taslağı hazırla (fn_prepare_payroll_run).",
+                    },
+                    {
+                        id: "payroll-approve",
+                        method: "POST",
+                        path: "/api/v1/payroll-runs/:runId/approve",
+                        auth: true,
+                        fields: [
+                            { name: "runId", label: "Bordro ID (uuid)", type: "text", value: "" },
+                        ],
+                        note: "Bordro onayla (iki kişi kuralı: hazırlayan onaylayamaz).",
+                    },
+                    {
+                        id: "payroll-pay",
+                        method: "POST",
+                        path: "/api/v1/payroll-runs/:runId/pay",
+                        auth: true,
+                        fields: [
+                            { name: "runId", label: "Bordro ID (uuid)", type: "text", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "expense_account_id": 13,\n  "wallet_account_id": 2\n}'
+                            },
+                        ],
+                        note: "Bordro öde (sp_pay_payroll_run). Gider + cüzdan GL hesabı gerekli.",
+                    },
+                    {
+                        id: "profit-distribute",
+                        method: "POST",
+                        path: "/api/v1/profit-distributions/:distributionId/distribute",
+                        auth: true,
+                        fields: [
+                            { name: "distributionId", label: "Dağıtım ID (uuid)", type: "text", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "equity_account_id": 9,\n  "wallet_account_id": 2,\n  "dividend_tax_type": 1\n}'
+                            },
+                        ],
+                        note: "Kâr dağıtımı uygula (fn_distribute_institution_profit). Ortaklara net ödeme + stopaj.",
+                    },
+                    {
+                        id: "payroll-list",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id/payroll-runs",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "limit", label: "Limit", type: "number", value: "50" },
+                        ],
+                        note: "Kurumun bordro dönemleri.",
+                    },
+                    {
+                        id: "profit-list",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id/profit-distributions",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "limit", label: "Limit", type: "number", value: "50" },
+                        ],
+                        note: "Kurumun kâr dağıtım kayıtları.",
+                    },
+                ],
+            },
+            {
+                group: "Stok Yönetimi",
+                items: [
+                    {
+                        id: "stock-locations-list",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id/stock-locations",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "branch_id", label: "Şube ID (ops.)", type: "text", value: "" },
+                            { name: "location_type", label: "Tür (0-5, ops.)", type: "number", value: "" },
+                        ],
+                        note: "Şube içi stok lokasyonları (raf/reyon/bölme).",
+                    },
+                    {
+                        id: "stock-location-create",
+                        method: "POST",
+                        path: "/api/v1/institutions/:id/stock-locations",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "branch_id": "BRANCH_UUID",\n  "location_code": "A-01-02",\n  "location_name": "A Rafları - Gıda Reyonu",\n  "location_type": 0\n}'
+                            },
+                        ],
+                        note: "Yeni stok lokasyonu oluştur.",
+                    },
+                    {
+                        id: "stock-status",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id/stock-status",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "branch_id", label: "Şube ID (ops.)", type: "text", value: "" },
+                            { name: "limit", label: "Limit", type: "number", value: "100" },
+                        ],
+                        note: "Stok durum katmanları (available = stock - reserved - wip - qc - damaged).",
+                    },
+                    {
+                        id: "stock-status-adjust",
+                        method: "POST",
+                        path: "/api/v1/institutions/:id/stock-status/adjust",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "listing_id": "LISTING_UUID",\n  "branch_id": "BRANCH_UUID",\n  "lot_no": null,\n  "wip_quantity": 10,\n  "qc_hold_quantity": 5,\n  "damaged_quantity": 2\n}'
+                            },
+                        ],
+                        note: "Stok durum katmanlarını ayarla (WIP, QC hold, damaged).",
+                    },
+                    {
+                        id: "stock-count-create",
+                        method: "POST",
+                        path: "/api/v1/institutions/:id/stock-counts",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "branch_id": "BRANCH_UUID",\n  "document_number": "SC-2026-0001",\n  "count_date": "2026-12-15",\n  "notes": "Aylık sayım"\n}'
+                            },
+                        ],
+                        note: "Stok sayım belgesi oluştur (DRAFT).",
+                    },
+                    {
+                        id: "stock-count-line-add",
+                        method: "POST",
+                        path: "/api/v1/stock-counts/:documentId/lines",
+                        auth: true,
+                        fields: [
+                            { name: "documentId", label: "Sayım Belgesi ID (uuid)", type: "text", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "listing_id": "LISTING_UUID",\n  "counted_quantity": 45,\n  "notes": "Raf A-01"\n}'
+                            },
+                        ],
+                        note: "Sayım satırı ekle. Sistem stoğu otomatik alınır, fark hesaplanır.",
+                    },
+                    {
+                        id: "stock-count-post",
+                        method: "POST",
+                        path: "/api/v1/stock-counts/:documentId/post",
+                        auth: true,
+                        fields: [
+                            { name: "documentId", label: "Sayım Belgesi ID (uuid)", type: "text", value: "" },
+                        ],
+                        note: "Sayımı kesinleştir (stok düzeltme hareketleri oluşur).",
+                    },
+                    {
+                        id: "stock-transfer-create",
+                        method: "POST",
+                        path: "/api/v1/institutions/:id/stock-transfers",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "transfer_number": "TR-2026-0001",\n  "from_branch_id": "FROM_BRANCH_UUID",\n  "to_branch_id": "TO_BRANCH_UUID",\n  "notes": "Mağaza - Depo transferi"\n}'
+                            },
+                        ],
+                        note: "Şubeler arası transfer belgesi oluştur (DRAFT).",
+                    },
+                    {
+                        id: "stock-transfer-line-add",
+                        method: "POST",
+                        path: "/api/v1/stock-transfers/:transferId/lines",
+                        auth: true,
+                        fields: [
+                            { name: "transferId", label: "Transfer ID (uuid)", type: "text", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "listing_id": "LISTING_UUID",\n  "quantity": 20\n}'
+                            },
+                        ],
+                        note: "Transfer satırı ekle.",
+                    },
+                    {
+                        id: "stock-transfer-ship",
+                        method: "POST",
+                        path: "/api/v1/stock-transfers/:transferId/ship",
+                        auth: true,
+                        fields: [
+                            { name: "transferId", label: "Transfer ID (uuid)", type: "text", value: "" },
+                        ],
+                        note: "Transferi sevk et (kaynak şubeden stok çıkışı).",
+                    },
+                    {
+                        id: "stock-transfer-receive",
+                        method: "POST",
+                        path: "/api/v1/stock-transfers/:transferId/receive",
+                        auth: true,
+                        fields: [
+                            { name: "transferId", label: "Transfer ID (uuid)", type: "text", value: "" },
+                        ],
+                        note: "Transferi teslim al (hedef şubeye stok girişi).",
+                    },
+                    {
+                        id: "stock-reservations-list",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id/stock-reservations",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "reservation_status", label: "Durum (0=ACTIVE, 1=RELEASED, 2=CONSUMED, ops.)", type: "number", value: "" },
+                        ],
+                        note: "Stok rezervasyonları.",
+                    },
+                    {
+                        id: "stock-reservation-create",
+                        method: "POST",
+                        path: "/api/v1/institutions/:id/stock-reservations",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "branch_id": "BRANCH_UUID",\n  "listing_id": "LISTING_UUID",\n  "order_item_id": "ORDER_ITEM_UUID",\n  "reservation_type": 0,\n  "quantity": 5\n}'
+                            },
+                        ],
+                        note: "Stok rezervasyonu oluştur.",
+                    },
+                    {
+                        id: "stock-reservation-release",
+                        method: "DELETE",
+                        path: "/api/v1/stock-reservations/:reservationId",
+                        auth: true,
+                        fields: [
+                            { name: "reservationId", label: "Rezervasyon ID (uuid)", type: "text", value: "" },
+                        ],
+                        note: "Rezervasyonu serbest bırak.",
+                    },
+                ],
+            },
+            {
+                group: "Üretim Yönetimi",
+                items: [
+                    {
+                        id: "work-centers-list",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id/work-centers",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                        ],
+                        note: "İş merkezleri listesi.",
+                    },
+                    {
+                        id: "work-center-create",
+                        method: "POST",
+                        path: "/api/v1/institutions/:id/work-centers",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "branch_id": "BRANCH_UUID",\n  "work_center_code": "WC-KESIM",\n  "work_center_name": "Kesim İstasyonu",\n  "work_center_type": 0,\n  "cost_rate_per_hour": 150,\n  "parallel_stations": 2\n}'
+                            },
+                        ],
+                        note: "İş merkezi oluştur (makine/manuel/hat/fason).",
+                    },
+                    {
+                        id: "prod-run-operations-list",
+                        method: "GET",
+                        path: "/api/v1/production-runs/:runId/operations",
+                        auth: true,
+                        fields: [
+                            { name: "runId", label: "Üretim Partisi ID (uuid)", type: "text", value: "" },
+                        ],
+                        note: "Üretim partisinin operasyon adımları.",
+                    },
+                    {
+                        id: "prod-run-operation-add",
+                        method: "POST",
+                        path: "/api/v1/production-runs/:runId/operations",
+                        auth: true,
+                        fields: [
+                            { name: "runId", label: "Üretim Partisi ID (uuid)", type: "text", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "operation_sequence": 1,\n  "operation_name": "Kesim",\n  "work_center_id": "WC_UUID",\n  "planned_start": "2026-12-15T08:00:00Z",\n  "planned_end": "2026-12-15T12:00:00Z"\n}'
+                            },
+                        ],
+                        note: "Üretim operasyonu ekle (sıra numarası ile).",
+                    },
+                    {
+                        id: "prod-operation-status",
+                        method: "PATCH",
+                        path: "/api/v1/production-operations/:operationId/status",
+                        auth: true,
+                        fields: [
+                            { name: "operationId", label: "Operasyon ID (uuid)", type: "text", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "operation_status": 2,\n  "qty_good": 100,\n  "qty_scrap": 3\n}'
+                            },
+                        ],
+                        note: "Operasyon durumunu güncelle (0=PENDING, 1=IN_PROGRESS, 2=DONE, 3=SKIPPED, 4=CANCELLED).",
+                    },
+                    {
+                        id: "mto-runs-list",
+                        method: "GET",
+                        path: "/api/v1/institutions/:id/mto-runs",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                        ],
+                        note: "MTO (sipariş için üretim) partileri.",
+                    },
+                    {
+                        id: "recipes-list",
+                        method: "GET",
+                        path: "/api/v1/listings/:listingId/recipes",
+                        auth: true,
+                        fields: [
+                            { name: "listingId", label: "İlan ID (uuid)", type: "text", value: "" },
+                        ],
+                        note: "İlanın tüm reçete versiyonları.",
+                    },
+                    {
+                        id: "recipe-create-version",
+                        method: "POST",
+                        path: "/api/v1/listings/:listingId/recipes",
+                        auth: true,
+                        fields: [
+                            { name: "listingId", label: "İlan ID (uuid)", type: "text", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "institution_id": 1,\n  "recipe_name": "Gömlek Reçetesi v2",\n  "output_quantity": 10,\n  "output_unit_type": 0,\n  "effective_from": "2026-12-15"\n}'
+                            },
+                        ],
+                        note: "Yeni reçete versiyonu oluştur. Eski versiyon otomatik pasife alınır.",
+                    },
+                    {
+                        id: "recipe-active",
+                        method: "GET",
+                        path: "/api/v1/listings/:listingId/recipes/active",
+                        auth: true,
+                        fields: [
+                            { name: "listingId", label: "İlan ID (uuid)", type: "text", value: "" },
+                            { name: "date", label: "Tarih (YYYY-MM-DD, ops.)", type: "text", value: "" },
+                            { name: "institution_id", label: "Kurum ID (ops.)", type: "number", value: "" },
+                        ],
+                        note: "Tarihe göre aktif reçete versiyonu.",
+                    },
+                ],
+            },
+            {
+                group: "Kurum Yaşam Döngüsü",
+                items: [
+                    {
+                        id: "formation-reject",
+                        method: "POST",
+                        path: "/api/v1/institutions/applications/:id/reject",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Başvuru ID (uuid)", type: "text", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "reason": "Belgeler eksik veya geçersiz"\n}'
+                            },
+                        ],
+                        note: "Kuruluş başvurusunu reddet (moderatör).",
+                    },
+                    {
+                        id: "branch-app-reject",
+                        method: "POST",
+                        path: "/api/v1/institutions/branch-applications/:id/reject",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Başvuru ID (uuid)", type: "text", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "reason": "Şube adresi doğrulanamadı"\n}'
+                            },
+                        ],
+                        note: "Şube başvurusunu reddet (moderatör).",
+                    },
+                    {
+                        id: "branch-closure-finalize",
+                        method: "POST",
+                        path: "/api/v1/institutions/:id/branch-closures/:approvalId/finalize",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "approvalId", label: "Approval ID (uuid)", type: "text", value: "" },
+                        ],
+                        note: "Şube kapatmayı kesinleştir (dış onay sonrası).",
+                    },
+                    {
+                        id: "worker-terminate",
+                        method: "POST",
+                        path: "/api/v1/institutions/:id/worker-positions/:positionId/terminate",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            { name: "positionId", label: "Pozisyon ID", type: "number", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "reason": "İstifa veya görevden alma",\n  "valid_days": 30\n}'
+                            },
+                        ],
+                        note: "Çalışan pozisyonunu sonlandır (tek yetkili onayı).",
+                    },
+                    {
+                        id: "worker-wallet-sweep-settle",
+                        method: "POST",
+                        path: "/api/v1/exit-settlements/:sweepId/settle",
+                        auth: true,
+                        fields: [
+                            { name: "sweepId", label: "Sweep ID (uuid)", type: "text", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "adjustment_amount": 0,\n  "notes": "Mutabakat tamam"\n}'
+                            },
+                        ],
+                        note: "Çalışan cüzdan mutabakatı (düzeltme + gerekçe).",
+                    },
+                    {
+                        id: "fixed-asset-dispose",
+                        method: "POST",
+                        path: "/api/v1/fixed-assets/:assetId/dispose",
+                        auth: true,
+                        fields: [
+                            { name: "assetId", label: "Varlık ID (uuid)", type: "text", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "disposal_status": 2,\n  "disposal_reason": "Satıldı"\n}'
+                            },
+                        ],
+                        note: "Maddi varlığı elden çıkar (2=satıldı, 3=hurda, 4=kayıp).",
+                    },
+                    {
+                        id: "founding-contribution",
+                        method: "POST",
+                        path: "/api/v1/institutions/:id/founding-contribution",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Kurum ID", type: "number", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "contribution_type": 0,\n  "cash_amount": 10000\n}'
+                            },
+                        ],
+                        note: "Kuruluş sermayesi kaydet (tek aktif ortak). Nakit veya maddi varlık.",
+                    },
+                ],
+            },
+            {
+                group: "İlan / Listing",
+                items: [
+                    {
+                        id: "listing-list",
+                        method: "GET",
+                        path: "/api/v1/listings",
+                        auth: true,
+                        fields: [
+                            { name: "limit", label: "Limit", type: "number", value: "20" },
+                            { name: "offset", label: "Offset", type: "number", value: "0" },
+                        ],
+                        note: "İlanları listele (sayfalama).",
+                    },
+                    {
+                        id: "listing-get",
+                        method: "GET",
+                        path: "/api/v1/listings/:id",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "İlan ID", type: "number", placeholder: "1" },
+                        ],
+                        note: "Tek ilan detayı.",
+                    },
+                    {
+                        id: "listing-create",
+                        method: "POST",
+                        path: "/api/v1/listings",
+                        auth: true,
+                        fields: [
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "title": "Test İlanı",\n  "description": "Deneme",\n  "price": 100.5,\n  "currency": "TRY"\n}'
+                            },
+                        ],
+                        note: "Yeni ilan oluştur.",
+                    },
+                ],
+            },
+            {
+                group: "Sosyal Medya",
+                items: [
+                    {
+                        id: "media-reel",
+                        method: "POST",
+                        path: "/api/v1/media/reels",
+                        auth: true,
+                        multipart: true,
+                        fields: [
+                            { name: "video", label: "Video (MP4/WebM)", type: "file" },
+                            { name: "caption", label: "Açıklama", type: "text", value: "" },
+                            { name: "visibility", label: "Görünürlük (0=public,1=followers,2=private)", type: "number", value: "0" },
+                        ],
+                        note: "Dikey video (reel). TTL 365 gün. media-public.",
+                    },
+                    {
+                        id: "media-photo-post",
+                        method: "POST",
+                        path: "/api/v1/media/posts",
+                        auth: true,
+                        multipart: true,
+                        fields: [
+                            { name: "images", label: "Fotoğraflar (birden fazla seç)", type: "file" },
+                            { name: "caption", label: "Açıklama", type: "text", value: "" },
+                            { name: "visibility", label: "Görünürlük (0=public)", type: "number", value: "0" },
+                        ],
+                        note: "En fazla 10 fotoğraf. TTL 365 gün.",
+                    },
+                    {
+                        id: "media-story",
+                        method: "POST",
+                        path: "/api/v1/media/stories",
+                        auth: true,
+                        multipart: true,
+                        fields: [
+                            { name: "media", label: "Medya (resim/video)", type: "file" },
+                            { name: "caption", label: "Açıklama", type: "text", value: "" },
+                        ],
+                        note: "24 saat sonra otomatik silinir.",
+                    },
+                    {
+                        id: "media-profile-photo",
+                        method: "POST",
+                        path: "/api/v1/media/profile-photo",
+                        auth: true,
+                        multipart: true,
+                        fields: [
+                            { name: "photo", label: "Profil fotoğrafı (JPEG/PNG/WebP)", type: "file" },
+                        ],
+                        note: "Yeni yükleyince eski otomatik silinir. Yüz doğrulama kuyruğa girer.",
+                    },
+                    {
+                        id: "media-dm",
+                        method: "POST",
+                        path: "/api/v1/media/dm",
+                        auth: true,
+                        multipart: true,
+                        fields: [
+                            { name: "recipient_user_id", label: "Alıcı ID", type: "number", value: "" },
+                            { name: "thread_type", label: "Tür (0=GENERAL,1=LISTING,2=COLD,3=FRIEND)", type: "number", value: "0" },
+                            { name: "related_listing_id", label: "İlan ID (sadece type=1)", type: "text", value: "" },
+                            { name: "message_text", label: "Mesaj (dosya yoksa zorunlu)", type: "text", value: "" },
+                            { name: "file", label: "Dosya (opsiyonel)", type: "file" },
+                        ],
+                        note: "Tür bazlı DM. COLD_DM günlük 5 limit. LISTING için ilan ID zorunlu.",
+                    },
+                    {
+                        id: "media-second-hand",
+                        method: "POST",
+                        path: "/api/v1/media/second-hand-listings",
+                        auth: true,
+                        multipart: true,
+                        fields: [
+                            { name: "title", label: "Başlık", type: "text", value: "" },
+                            { name: "description", label: "Açıklama", type: "text", value: "" },
+                            { name: "category_code", label: "Kategori kodu (business_category)", type: "number", value: "1005" },
+                            { name: "country_code", label: "Ülke kodu", type: "number", value: "0" },
+                            { name: "price", label: "Fiyat", type: "number", value: "100" },
+                            { name: "currency", label: "Para birimi (0=SAP,1=USD,2=EUR,3=TRY,4=TMT)", type: "number", value: "4" },
+                            { name: "item_condition", label: "Durum (0=yeni,1=ikinci el,2=yenilenmiş)", type: "number", value: "1" },
+                            { name: "location_city", label: "Şehir (opsiyonel)", type: "text", value: "Ashgabat" },
+                            { name: "images", label: "Fotoğraflar (1-10)", type: "file" },
+                            { name: "video", label: "Video (opsiyonel)", type: "file" },
+                            { name: "documents", label: "Belge (opsiyonel, PDF)", type: "file" },
+                        ],
+                        note: "İkinci el ilan. TTL 30 gün veya satılınca.",
+                    },
+                    {
+                        id: "gallery-add",
+                        method: "POST",
+                        path: "/api/v1/media/gallery",
+                        auth: true,
+                        multipart: true,
+                        fields: [
+                            { name: "photo", label: "Fotoğraf (JPEG/PNG/WebP)", type: "file" },
+                            { name: "caption", label: "Başlık (opsiyonel)", type: "text", value: "" },
+                        ],
+                        note: "Tinder tarzı galeriye foto ekle. Max 10 slot.",
+                    },
+                    {
+                        id: "gallery-list",
+                        method: "GET",
+                        path: "/api/v1/media/gallery",
+                        auth: true,
+                        fields: [],
+                        note: "Kendi galerini listele.",
+                    },
+                    {
+                        id: "gallery-replace",
+                        method: "PATCH",
+                        path: "/api/v1/media/gallery/:galleryPhotoId",
+                        auth: true,
+                        multipart: true,
+                        fields: [
+                            { name: "galleryPhotoId", label: "Galeri Foto ID (uuid)", type: "text", value: "" },
+                            { name: "photo", label: "Yeni fotoğraf", type: "file" },
+                        ],
+                        note: "Mevcut slot'taki fotoğrafı değiştir.",
+                    },
+                    {
+                        id: "gallery-remove",
+                        method: "DELETE",
+                        path: "/api/v1/media/gallery/:galleryPhotoId",
+                        auth: true,
+                        fields: [
+                            { name: "galleryPhotoId", label: "Galeri Foto ID (uuid)", type: "text", value: "" },
+                        ],
+                        note: "Slot'u boşalt (soft-delete).",
+                    },
+                    {
+                        id: "gallery-primary",
+                        method: "POST",
+                        path: "/api/v1/media/gallery/:galleryPhotoId/primary",
+                        auth: true,
+                        fields: [
+                            { name: "galleryPhotoId", label: "Galeri Foto ID (uuid)", type: "text", value: "" },
+                        ],
+                        note: "Bu fotoğrafı ana fotoğraf yap.",
+                    },
+                    {
+                        id: "gallery-reorder",
+                        method: "POST",
+                        path: "/api/v1/media/gallery/reorder",
+                        auth: true,
+                        fields: [
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "ordered_ids": []\n}'
+                            },
+                        ],
+                        note: "Sıralamayı değiştir (drag & drop).",
+                    },
+                    {
+                        id: "feed-reels",
+                        method: "GET",
+                        path: "/api/v1/media/reels",
+                        auth: false,
+                        fields: [
+                            { name: "limit", label: "Limit (max 50)", type: "number", value: "20" },
+                            { name: "cursor", label: "Cursor (opsiyonel)", type: "text", value: "" },
+                        ],
+                        note: "Reels feed. Public erişim. Cursor-based sayfalama.",
+                    },
+                    {
+                        id: "feed-posts",
+                        method: "GET",
+                        path: "/api/v1/media/posts",
+                        auth: false,
+                        fields: [
+                            { name: "limit", label: "Limit (max 50)", type: "number", value: "20" },
+                            { name: "cursor", label: "Cursor (opsiyonel)", type: "text", value: "" },
+                        ],
+                        note: "Fotoğraf post feed.",
+                    },
+                    {
+                        id: "feed-stories",
+                        method: "GET",
+                        path: "/api/v1/media/stories/feed",
+                        auth: true,
+                        fields: [],
+                        note: "Kendi aktif story'lerin.",
+                    },
+                    {
+                        id: "dm-list",
+                        method: "GET",
+                        path: "/api/v1/media/dm",
+                        auth: true,
+                        fields: [
+                            { name: "limit", label: "Limit", type: "number", value: "20" },
+                            { name: "thread_type", label: "Tür filtresi (0=GENERAL,1=LISTING,2=COLD,3=FRIEND)", type: "number", value: "" },
+                        ],
+                        note: "DM thread listesi. Tür filtresi opsiyonel.",
+                    },
+                    {
+                        id: "dm-messages",
+                        method: "GET",
+                        path: "/api/v1/media/dm/:threadId/messages",
+                        auth: true,
+                        fields: [
+                            { name: "threadId", label: "Thread ID (uuid)", type: "text", value: "" },
+                            { name: "limit", label: "Limit", type: "number", value: "50" },
+                            { name: "cursor", label: "Cursor", type: "text", value: "" },
+                        ],
+                        note: "Thread mesajları.",
+                    },
+                    {
+                        id: "media-url",
+                        method: "GET",
+                        path: "/api/v1/media/:assetId/url",
+                        auth: false,
+                        fields: [
+                            { name: "assetId", label: "Asset ID (uuid)", type: "text", value: "" },
+                        ],
+                        note: "Tek medya için URL. Public ise auth'suz.",
+                    },
+                    {
+                        id: "sh-list",
+                        method: "GET",
+                        path: "/api/v1/media/second-hand-listings",
+                        auth: false,
+                        fields: [
+                            { name: "category_code", label: "Kategori (business_category)", type: "number", value: "" },
+                            { name: "country_code", label: "Ülke kodu", type: "number", value: "" },
+                            { name: "city", label: "Şehir", type: "text", value: "" },
+                            { name: "currency", label: "Para birimi (0=SAP,1=USD,2=EUR,3=TRY,4=TMT)", type: "number", value: "" },
+                            { name: "item_condition", label: "Durum (0=yeni,1=ikinci el,2=yenilenmiş)", type: "number", value: "" },
+                            { name: "min_price", label: "Min fiyat", type: "number", value: "" },
+                            { name: "max_price", label: "Max fiyat", type: "number", value: "" },
+                            { name: "seller_user_id", label: "Satıcı user ID", type: "number", value: "" },
+                            { name: "q", label: "Arama (başlık+açıklama)", type: "text", value: "" },
+                            { name: "sort", label: "Sıralama (newest/price_asc/price_desc)", type: "text", value: "newest" },
+                            { name: "limit", label: "Limit (max 50)", type: "number", value: "20" },
+                            { name: "cursor", label: "Cursor", type: "text", value: "" },
+                        ],
+                        note: "İkinci el ilan listesi. Filtreleme + sayfalama.",
+                    },
+                    {
+                        id: "sh-detail",
+                        method: "GET",
+                        path: "/api/v1/media/second-hand-listings/:listingId",
+                        auth: false,
+                        fields: [
+                            { name: "listingId", label: "İlan ID (uuid)", type: "text", value: "" },
+                        ],
+                        note: "İlan detayı + medya URL'leri.",
+                    },
+                    {
+                        id: "sh-mine",
+                        method: "GET",
+                        path: "/api/v1/media/second-hand-listings/mine",
+                        auth: true,
+                        fields: [
+                            { name: "limit", label: "Limit", type: "number", value: "20" },
+                            { name: "cursor", label: "Cursor", type: "text", value: "" },
+                        ],
+                        note: "Kendi ilanların (tüm statüler).",
+                    },
+                    {
+                        id: "follow-user",
+                        method: "POST",
+                        path: "/api/v1/media/follow/:userId",
+                        auth: true,
+                        fields: [
+                            { name: "userId", label: "Takip edilecek user ID", type: "number", value: "" },
+                        ],
+                        note: "Kullanıcıyı takip et.",
+                    },
+                    {
+                        id: "unfollow-user",
+                        method: "DELETE",
+                        path: "/api/v1/media/follow/:userId",
+                        auth: true,
+                        fields: [
+                            { name: "userId", label: "Takipten çıkılacak user ID", type: "number", value: "" },
+                        ],
+                        note: "Takipten çık.",
+                    },
+                    {
+                        id: "follow-following",
+                        method: "GET",
+                        path: "/api/v1/media/following",
+                        auth: true,
+                        fields: [
+                            { name: "limit", label: "Limit", type: "number", value: "20" },
+                            { name: "cursor", label: "Cursor", type: "text", value: "" },
+                        ],
+                        note: "Takip ettiklerin.",
+                    },
+                    {
+                        id: "follow-followers",
+                        method: "GET",
+                        path: "/api/v1/media/followers",
+                        auth: true,
+                        fields: [
+                            { name: "limit", label: "Limit", type: "number", value: "20" },
+                            { name: "cursor", label: "Cursor", type: "text", value: "" },
+                        ],
+                        note: "Takipçilerin.",
+                    },
+                    {
+                        id: "follow-stats",
+                        method: "GET",
+                        path: "/api/v1/media/follow/stats/:userId",
+                        auth: false,
+                        fields: [
+                            { name: "userId", label: "User ID", type: "number", value: "" },
+                        ],
+                        note: "Follower/following sayıları + ilişki durumu.",
+                    },
+                    // Like / Comment / View
+                    {
+                        id: "like-post",
+                        method: "POST",
+                        path: "/api/v1/media/posts/:postId/like",
+                        auth: true,
+                        fields: [
+                            { name: "postId", label: "Post ID (uuid)", type: "text", value: "" },
+                        ],
+                        note: "Post'u beğen (idempotent).",
+                    },
+                    {
+                        id: "unlike-post",
+                        method: "DELETE",
+                        path: "/api/v1/media/posts/:postId/like",
+                        auth: true,
+                        fields: [
+                            { name: "postId", label: "Post ID (uuid)", type: "text", value: "" },
+                        ],
+                        note: "Beğeniyi geri al.",
+                    },
+                    {
+                        id: "like-list",
+                        method: "GET",
+                        path: "/api/v1/media/posts/:postId/like",
+                        auth: false,
+                        fields: [
+                            { name: "postId", label: "Post ID (uuid)", type: "text", value: "" },
+                            { name: "limit", label: "Limit", type: "number", value: "20" },
+                            { name: "cursor", label: "Cursor", type: "text", value: "" },
+                        ],
+                        note: "Beğenenler + benim durumum.",
+                    },
+                    {
+                        id: "comment-add",
+                        method: "POST",
+                        path: "/api/v1/media/posts/:postId/comments",
+                        auth: true,
+                        fields: [
+                            { name: "postId", label: "Post ID (uuid)", type: "text", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "text": "Harika!",\n  "parent_comment_id": null\n}'
+                            },
+                        ],
+                        note: "Yorum ekle.",
+                    },
+                    {
+                        id: "comment-delete",
+                        method: "DELETE",
+                        path: "/api/v1/media/comments/:commentId",
+                        auth: true,
+                        fields: [
+                            { name: "commentId", label: "Comment ID (bigint)", type: "text", value: "" },
+                        ],
+                        note: "Yorum sil (soft).",
+                    },
+                    {
+                        id: "comment-list",
+                        method: "GET",
+                        path: "/api/v1/media/posts/:postId/comments",
+                        auth: false,
+                        fields: [
+                            { name: "postId", label: "Post ID (uuid)", type: "text", value: "" },
+                            { name: "limit", label: "Limit", type: "number", value: "50" },
+                            { name: "cursor", label: "Cursor", type: "text", value: "" },
+                        ],
+                        note: "Yorumları listele (en yeni önce).",
+                    },
+                    {
+                        id: "view-post",
+                        method: "POST",
+                        path: "/api/v1/media/posts/:postId/view",
+                        auth: false,
+                        fields: [
+                            { name: "postId", label: "Post ID (uuid)", type: "text", value: "" },
+                        ],
+                        note: "Görüntüleme kaydet (anonim veya auth).",
+                    },
+                    {
+                        id: "notif-list",
+                        method: "GET",
+                        path: "/api/v1/media/notifications",
+                        auth: true,
+                        fields: [
+                            { name: "filter", label: "Filtre (all/unread/follow/like/comment/dm)", type: "text", value: "all" },
+                            { name: "limit", label: "Limit", type: "number", value: "20" },
+                            { name: "cursor", label: "Cursor", type: "text", value: "" },
+                        ],
+                        note: "Kullanıcı bildirimleri.",
+                    },
+                    {
+                        id: "notif-count",
+                        method: "GET",
+                        path: "/api/v1/media/notifications/count",
+                        auth: true,
+                        fields: [],
+                        note: "Okunmamış bildirim sayısı (rozet).",
+                    },
+                    {
+                        id: "notif-read",
+                        method: "PUT",
+                        path: "/api/v1/media/notifications/:notificationId/read",
+                        auth: true,
+                        fields: [
+                            { name: "notificationId", label: "Bildirim ID", type: "number", value: "" },
+                        ],
+                        note: "Okundu olarak işaretle.",
+                    },
+                    {
+                        id: "notif-read-all",
+                        method: "PUT",
+                        path: "/api/v1/media/notifications/read-all",
+                        auth: true,
+                        fields: [],
+                        note: "Hepsini okundu yap.",
+                    },
+                    {
+                        id: "notif-archive",
+                        method: "PUT",
+                        path: "/api/v1/media/notifications/:notificationId/archive",
+                        auth: true,
+                        fields: [
+                            { name: "notificationId", label: "Bildirim ID", type: "number", value: "" },
+                        ],
+                        note: "Arşivle.",
+                    },
+                    // Arama
+                    {
+                        id: "search-global",
+                        method: "GET",
+                        path: "/api/v1/media/search",
+                        auth: false,
+                        fields: [
+                            { name: "q", label: "Arama terimi (min 2 karakter)", type: "text", value: "" },
+                            { name: "types", label: "Tipler (virgülle: users,posts,listings)", type: "text", value: "" },
+                            { name: "limit", label: "Limit", type: "number", value: "10" },
+                        ],
+                        note: "Genel arama — kullanıcı + post + ilan.",
+                    },
+                    {
+                        id: "search-users",
+                        method: "GET",
+                        path: "/api/v1/media/search/users",
+                        auth: false,
+                        fields: [
+                            { name: "q", label: "Arama terimi", type: "text", value: "" },
+                            { name: "limit", label: "Limit", type: "number", value: "20" },
+                            { name: "cursor", label: "Cursor", type: "text", value: "" },
+                        ],
+                        note: "Kullanıcı ara (user_name + full_name).",
+                    },
+                    {
+                        id: "search-posts",
+                        method: "GET",
+                        path: "/api/v1/media/search/posts",
+                        auth: false,
+                        fields: [
+                            { name: "q", label: "Arama terimi", type: "text", value: "" },
+                            { name: "post_type", label: "Post türü (0=reel,1=photo)", type: "number", value: "" },
+                            { name: "limit", label: "Limit", type: "number", value: "20" },
+                            { name: "cursor", label: "Cursor", type: "text", value: "" },
+                        ],
+                        note: "Post/reel caption araması (Mongo text index).",
+                    },
+                    {
+                        id: "search-listings",
+                        method: "GET",
+                        path: "/api/v1/media/search/listings",
+                        auth: false,
+                        fields: [
+                            { name: "q", label: "Arama terimi", type: "text", value: "" },
+                            { name: "limit", label: "Limit", type: "number", value: "20" },
+                            { name: "cursor", label: "Cursor", type: "text", value: "" },
+                        ],
+                        note: "İkinci el ilan araması.",
+                    },
+                    {
+                        id: "report-content",
+                        method: "POST",
+                        path: "/api/v1/media/reports",
+                        auth: true,
+                        fields: [
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "target_type": 0,\n  "target_id": "POST_UUID",\n  "reason_code": 0,\n  "reason_description": "Spam içerik"\n}'
+                            },
+                        ],
+                        note: "İçerik şikayet et. target_type: 0=post,1=comment,2=user,3=story,4=dm.",
+                    },
+                    {
+                        id: "report-list",
+                        method: "GET",
+                        path: "/api/v1/media/reports",
+                        auth: true,
+                        fields: [
+                            { name: "status", label: "Durum (0=pending,1=valid,2=invalid)", type: "number", value: "0" },
+                            { name: "target_type", label: "Hedef türü (0=post,...)", type: "number", value: "" },
+                            { name: "limit", label: "Limit", type: "number", value: "50" },
+                        ],
+                        note: "Moderatör şikayet listesi.",
+                    },
+                    {
+                        id: "moderate-report",
+                        method: "PUT",
+                        path: "/api/v1/media/reports/:reportId/moderate",
+                        auth: true,
+                        fields: [
+                            { name: "reportId", label: "Report ID", type: "number", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "decision": 1,\n  "action_type": 0,\n  "reason": "Spam tespit edildi"\n}'
+                            },
+                        ],
+                        note: "decision: 1=VALID (aksiyon), 2=INVALID (red).",
+                    },
+                    {
+                        id: "ban-user",
+                        method: "POST",
+                        path: "/api/v1/media/users/:userId/ban",
+                        auth: true,
+                        fields: [
+                            { name: "userId", label: "User ID", type: "number", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "ban_type": 0,\n  "reason": "Kurallara aykırı davranış",\n  "expires_at": "2026-12-31T23:59:59Z"\n}'
+                            },
+                        ],
+                        note: "ban_type: 0=TEMPORARY, 1=PERMANENT.",
+                    },
+                    {
+                        id: "unban-user",
+                        method: "DELETE",
+                        path: "/api/v1/media/bans/:banId",
+                        auth: true,
+                        fields: [
+                            { name: "banId", label: "Ban ID", type: "number", value: "" },
+                            { name: "reason", label: "İptal gerekçesi (query)", type: "text", value: "" },
+                        ],
+                        note: "Banı kaldır.",
+                    },
+                    {
+                        id: "ban-status",
+                        method: "GET",
+                        path: "/api/v1/media/users/:userId/ban-status",
+                        auth: false,
+                        fields: [
+                            { name: "userId", label: "User ID", type: "number", value: "" },
+                        ],
+                        note: "Kullanıcının aktif banı var mı?",
+                    },
+                    {
+                        id: "mod-actions",
+                        method: "GET",
+                        path: "/api/v1/media/moderation/actions",
+                        auth: true,
+                        fields: [
+                            { name: "limit", label: "Limit", type: "number", value: "50" },
+                            { name: "cursor", label: "Cursor", type: "text", value: "" },
+                        ],
+                        note: "Moderatör eylem log'u.",
+                    },
+                    // Friendship (Tinder)
+                    {
+                        id: "friend-candidates",
+                        method: "GET",
+                        path: "/api/v1/media/friends/swipe-candidates",
+                        auth: true,
+                        fields: [
+                            { name: "limit", label: "Limit", type: "number", value: "20" },
+                            { name: "cursor", label: "Cursor", type: "text", value: "" },
+                        ],
+                        note: "Swipe keşif feed'i — galerili kullanıcılar.",
+                    },
+                    {
+                        id: "friend-swipe",
+                        method: "POST",
+                        path: "/api/v1/media/friends/swipe",
+                        auth: true,
+                        fields: [
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "target_user_id": 2,\n  "action": 0\n}'
+                            },
+                        ],
+                        note: "action: 0=LIKE, 1=PASS. Karşılıklı like → eşleşme.",
+                    },
+                    {
+                        id: "friend-unfriend",
+                        method: "DELETE",
+                        path: "/api/v1/media/friends/:friendUserId",
+                        auth: true,
+                        fields: [
+                            { name: "friendUserId", label: "Arkadaş user ID", type: "number", value: "" },
+                        ],
+                        note: "Arkadaşlıktan çık (çift taraflı).",
+                    },
+                    {
+                        id: "friend-list",
+                        method: "GET",
+                        path: "/api/v1/media/friends",
+                        auth: true,
+                        fields: [
+                            { name: "limit", label: "Limit", type: "number", value: "20" },
+                            { name: "cursor", label: "Cursor", type: "text", value: "" },
+                        ],
+                        note: "Arkadaş listesi.",
+                    },
+                    {
+                        id: "friend-status",
+                        method: "GET",
+                        path: "/api/v1/media/friends/:targetUserId/status",
+                        auth: true,
+                        fields: [
+                            { name: "targetUserId", label: "Hedef user ID", type: "number", value: "" },
+                        ],
+                        note: "A→B arkadaşlık durumu.",
+                    },
+                    // Kanal
+                    {
+                        id: "channel-create",
+                        method: "POST",
+                        path: "/api/v1/media/channels",
+                        auth: true,
+                        fields: [
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "channel_name": "My Channel",\n  "channel_handle": "my_channel",\n  "description": "Kanal açıklaması"\n}'
+                            },
+                        ],
+                        note: "Kanal oluştur.",
+                    },
+                    {
+                        id: "channel-list",
+                        method: "GET",
+                        path: "/api/v1/media/channels",
+                        auth: false,
+                        fields: [
+                            { name: "owner_user_id", label: "Sahip user ID (opsiyonel)", type: "number", value: "" },
+                            { name: "limit", label: "Limit", type: "number", value: "20" },
+                            { name: "cursor", label: "Cursor", type: "text", value: "" },
+                        ],
+                        note: "Kanal listesi. Owner filter opsiyonel.",
+                    },
+                    {
+                        id: "channel-get",
+                        method: "GET",
+                        path: "/api/v1/media/channels/:channelId",
+                        auth: false,
+                        fields: [
+                            { name: "channelId", label: "Channel ID (uuid)", type: "text", value: "" },
+                        ],
+                        note: "Tek kanal.",
+                    },
+                    {
+                        id: "channel-video-upload",
+                        method: "POST",
+                        path: "/api/v1/media/channels/:channelId/videos",
+                        auth: true,
+                        multipart: true,
+                        fields: [
+                            { name: "channelId", label: "Channel ID (uuid)", type: "text", value: "" },
+                            { name: "video", label: "Video (MP4/WebM, max 2 GB)", type: "file" },
+                            { name: "title", label: "Başlık", type: "text", value: "" },
+                            { name: "description", label: "Açıklama", type: "text", value: "" },
+                        ],
+                        note: "Kanal videosu yükle (uzun).",
+                    },
+                    {
+                        id: "channel-videos",
+                        method: "GET",
+                        path: "/api/v1/media/channels/:channelId/videos",
+                        auth: false,
+                        fields: [
+                            { name: "channelId", label: "Channel ID (uuid)", type: "text", value: "" },
+                            { name: "limit", label: "Limit", type: "number", value: "20" },
+                        ],
+                        note: "Kanal videoları.",
+                    },
+                    {
+                        id: "channel-video-get",
+                        method: "GET",
+                        path: "/api/v1/media/channels/:channelId/videos/:videoId",
+                        auth: false,
+                        fields: [
+                            { name: "channelId", label: "Channel ID (uuid)", type: "text", value: "" },
+                            { name: "videoId", label: "Video ID (uuid)", type: "text", value: "" },
+                        ],
+                        note: "Video detay (view count artırır).",
+                    },
+                    {
+                        id: "channel-subscribe",
+                        method: "POST",
+                        path: "/api/v1/media/channels/:channelId/subscribe",
+                        auth: true,
+                        fields: [
+                            { name: "channelId", label: "Channel ID (uuid)", type: "text", value: "" },
+                        ],
+                        note: "Abone ol (idempotent).",
+                    },
+                    {
+                        id: "channel-unsubscribe",
+                        method: "DELETE",
+                        path: "/api/v1/media/channels/:channelId/subscribe",
+                        auth: true,
+                        fields: [
+                            { name: "channelId", label: "Channel ID (uuid)", type: "text", value: "" },
+                        ],
+                        note: "Abonelikten çık.",
+                    },
+                    {
+                        id: "channel-my-subs",
+                        method: "GET",
+                        path: "/api/v1/media/subscriptions",
+                        auth: true,
+                        fields: [
+                            { name: "limit", label: "Limit", type: "number", value: "20" },
+                            { name: "cursor", label: "Cursor", type: "text", value: "" },
+                        ],
+                        note: "Abone olduğum kanallar.",
+                    },
+                    {
+                        id: "channel-playlist-create",
+                        method: "POST",
+                        path: "/api/v1/media/channels/:channelId/playlists",
+                        auth: true,
+                        fields: [
+                            { name: "channelId", label: "Channel ID (uuid)", type: "text", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "playlist_name": "Favoriler",\n  "visibility": 0\n}'
+                            },
+                        ],
+                        note: "Playlist oluştur.",
+                    },
+                    {
+                        id: "channel-playlists",
+                        method: "GET",
+                        path: "/api/v1/media/channels/:channelId/playlists",
+                        auth: false,
+                        fields: [
+                            { name: "channelId", label: "Channel ID (uuid)", type: "text", value: "" },
+                        ],
+                        note: "Kanalın playlist'leri.",
+                    },
+                    {
+                        id: "channel-playlist-add",
+                        method: "POST",
+                        path: "/api/v1/media/playlists/:playlistId/items",
+                        auth: true,
+                        fields: [
+                            { name: "playlistId", label: "Playlist ID (uuid)", type: "text", value: "" },
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "video_id": "VIDEO_UUID",\n  "sort_order": 0\n}'
+                            },
+                        ],
+                        note: "Playlist'e video ekle.",
+                    },
+                ],
+            },
+            {
+                group: "Graf Öneri (Neo4j)",
+                items: [
+                    {
+                        id: "graph-mutual-friends",
+                        method: "GET",
+                        path: "/api/v1/graph/mutual-friends/:targetUserId",
+                        auth: true,
+                        fields: [
+                            { name: "targetUserId", label: "Hedef user ID", type: "number", value: "" },
+                            { name: "limit", label: "Limit", type: "number", value: "20" },
+                        ],
+                        note: "Ortak arkadaşlar.",
+                    },
+                    {
+                        id: "graph-suggest-friends",
+                        method: "GET",
+                        path: "/api/v1/graph/suggest/friends",
+                        auth: true,
+                        fields: [
+                            { name: "limit", label: "Limit", type: "number", value: "20" },
+                        ],
+                        note: "Arkadaş önerisi (friends of friends).",
+                    },
+                    {
+                        id: "graph-suggest-follows",
+                        method: "GET",
+                        path: "/api/v1/graph/suggest/follows",
+                        auth: true,
+                        fields: [
+                            { name: "limit", label: "Limit", type: "number", value: "20" },
+                        ],
+                        note: "Takip önerisi (arkadaşların takipleri).",
+                    },
+                    {
+                        id: "graph-suggest-channels",
+                        method: "GET",
+                        path: "/api/v1/graph/suggest/channels",
+                        auth: true,
+                        fields: [
+                            { name: "limit", label: "Limit", type: "number", value: "20" },
+                        ],
+                        note: "Kanal önerisi (arkadaşların abonelikleri).",
+                    },
+                    {
+                        id: "graph-suggest-videos",
+                        method: "GET",
+                        path: "/api/v1/graph/suggest/videos",
+                        auth: true,
+                        fields: [
+                            { name: "limit", label: "Limit", type: "number", value: "20" },
+                        ],
+                        note: "Video önerisi (abone olunan kanalların son videoları).",
+                    },
+                    {
+                        id: "graph-mutual-channels",
+                        method: "GET",
+                        path: "/api/v1/graph/mutual-channels/:targetUserId",
+                        auth: true,
+                        fields: [
+                            { name: "targetUserId", label: "Hedef user ID", type: "number", value: "" },
+                            { name: "limit", label: "Limit", type: "number", value: "20" },
+                        ],
+                        note: "Ortak abone olunan kanallar.",
+                    },
+                    {
+                        id: "graph-neighborhood",
+                        method: "GET",
+                        path: "/api/v1/graph/neighborhood",
+                        auth: true,
+                        fields: [
+                            { name: "max_hops", label: "Max hops (1-4)", type: "number", value: "2" },
+                            { name: "limit", label: "Limit", type: "number", value: "20" },
+                        ],
+                        note: "N-hop graf gezintisi.",
+                    },
+                    {
+                        id: "graph-stats",
+                        method: "GET",
+                        path: "/api/v1/graph/stats/:userId",
+                        auth: true,
+                        fields: [
+                            { name: "userId", label: "User ID", type: "number", value: "" },
+                        ],
+                        note: "Graf istatistikleri.",
+                    },
+                ],
+            },
+            {
+                group: "Analiz (Python)",
+                items: [
+                    {
+                        id: "analysis-task",
+                        method: "POST",
+                        path: "/api/v1/analysis/task",
+                        auth: true,
+                        fields: [
+                            {
+                                name: "body", label: "Gövde (JSON)", type: "json",
+                                value: '{\n  "task": "stats.describe",\n  "payload": {}\n}'
+                            },
+                        ],
+                        note: "Python analiz sunucusuna RabbitMQ üzerinden iş gönderir. Sonucu görmek için /api/v1/analysis/status/:id endpoint'ini kullan.",
+                    },
+                    {
+                        id: "analysis-status",
+                        method: "GET",
+                        path: "/api/v1/analysis/status/:id",
+                        auth: true,
+                        fields: [
+                            { name: "id", label: "Görev ID", type: "text", placeholder: "uuid" },
+                        ],
+                        note: "Analiz görevinin durumu ve sonucu.",
+                    },
+                ],
+            },
+            {
+                group: "Özel İstek",
+                items: [
+                    {
+                        id: "custom",
+                        method: "GET",
+                        path: "/",
+                        auth: true,
+                        fields: [
+                            {
+                                name: "method", label: "HTTP Metodu", type: "select", value: "GET",
+                                options: ["GET", "POST", "PUT", "PATCH", "DELETE"]
+                            },
+                            { name: "path", label: "Yol", type: "text", value: "/api/v1/…" },
+                            { name: "body", label: "Gövde (JSON)", type: "json", value: "" },
+                        ],
+                        note: "Whitelist dışında herhangi bir endpoint'i denemek için.",
+                    },
+                ],
+            },
+        ];
+
+        // ============================================================================
+        // Durum
+        // ============================================================================
+        const state = {
+            baseUrl: localStorage.getItem("nolbir.baseUrl") || window.location.origin,
+            token: localStorage.getItem("nolbir.token") || "",
+            currentId: null,
+            responses: new Map(), // endpoint id → { status, ms, body, error }
+        };
+
+        // ============================================================================
+        // Yardımcılar
+        // ============================================================================
+        function el(tag, attrs = {}, ...children) {
+            const e = document.createElement(tag);
+            for (const [k, v] of Object.entries(attrs)) {
+                if (k === "class") e.className = v;
+                else if (k === "style") e.style.cssText = v;
+                else if (k.startsWith("on") && typeof v === "function") e[k.toLowerCase()] = v;
+                else if (k === "value") e.value = v;
+                else e.setAttribute(k, v);
+            }
+            for (const c of children) {
+                if (c == null) continue;
+                e.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+            }
+            return e;
+        }
+
+        function showToast(msg, kind = "ok") {
+            const t = el("div", {
+                style: `position:fixed;bottom:20px;right:20px;padding:12px 18px;border-radius:8px;
+            background:${kind === "err" ? "#3b1a1a" : "#1a3b23"};color:${kind === "err" ? "#ff8a80" : "#7ee787"};
+            border:1px solid ${kind === "err" ? "#5a2a2a" : "#2a5a35"};font-size:13px;
+            z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,.4);max-width:380px;
+            animation:slideIn .2s ease-out;`,
+            }, msg);
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 3500);
+        }
+
+        function buildPath(template, values) {
+            return template.replace(/:(\w+)/g, (_, name) => {
+                const v = values[name];
+                if (v === undefined || v === null || v === "") {
+                    throw new Error(`Path parametresi eksik: :${name}`);
+                }
+                return encodeURIComponent(String(v));
+            });
+        }
+
+        function buildQuery(values) {
+            const params = new URLSearchParams();
+            // GET/POST sırasında path dışındaki alanlar body'ye gider; query için özel işlem
+            return params.toString();
+        }
+
+        async function sendRequest(endpoint, values) {
+            const base = document.getElementById("baseUrl").value.trim().replace(/\/+$/, "");
+            if (!base) throw new Error("Sunucu adresi boş");
+
+            const method = (values.method || endpoint.method).toUpperCase();
+            const pathTemplate = values.path || endpoint.path;
+            const finalPath = buildPath(pathTemplate, values);
+            const url = `${base}${finalPath.startsWith("/") ? "" : "/"}${finalPath}`;
+
+            const headers = { "Accept": "application/json" };
+            if (state.token) headers["Authorization"] = `Bearer ${state.token}`;
+            if (values.genesis_secret) headers["x-genesis-secret"] = values.genesis_secret;
+
+            let body;
+
+            // JSON gövde varsa önce o kullanılır
+            if (values.body !== undefined && values.body !== "") {
+                headers["Content-Type"] = "application/json";
+                try { body = JSON.stringify(JSON.parse(values.body)); }
+                catch (e) { throw new Error(`Geçersiz JSON gövde: ${e.message}`); }
+            } else if (["POST", "PATCH", "PUT"].includes(endpoint.method) || ["POST", "PATCH", "PUT"].includes(method)) {
+                // Path dışı alanları body'ye koy
+                const payload = {};
+                for (const f of endpoint.fields) {
+                    if (["id", "method", "path", "body", "genesis_secret"].includes(f.name)) continue;
+                    if (values[f.name] === undefined || values[f.name] === "") continue;
+                    if (f.type === "file") continue; // multipart ayrı işlenir
+                    payload[f.name] = coerce(f, values[f.name]);
+                }
+                if (Object.keys(payload).length > 0) {
+                    headers["Content-Type"] = "application/json";
+                    body = JSON.stringify(payload);
+                }
+            }
+
+            // GET için query string
+            let finalUrl = url;
+            if (method === "GET") {
+                const params = new URLSearchParams();
+                for (const f of endpoint.fields) {
+                    if (["id", "method", "path", "body", "genesis_secret"].includes(f.name)) continue;
+                    if (values[f.name] === undefined || values[f.name] === "") continue;
+                    params.append(f.name, String(values[f.name]));
+                }
+                if (params.toString()) finalUrl = finalizeUrl(url, params);
+            }
+
+            const t0 = performance.now();
+            let res, text;
+            try {
+                res = await fetch(finalUrl, {
+                    method, headers, body,
+                    signal: AbortSignal.timeout(30_000),
+                });
+                text = await res.text();
+            } catch (e) {
+                const ms = Math.round(performance.now() - t0);
+                console.error('[sendRequest] fetch hatası:', e);  // ← doğru değişken: e
+                return { status: 0, ms, error: e.message };
+            }
+            const ms = Math.round(performance.now() - t0);
+            let parsed;
+            try { parsed = JSON.parse(text); } catch { parsed = text; }
+            return { status: res.status, ms, body: parsed };
+        }
+
+        function finalizeUrl(url, params) {
+            const s = params.toString();
+            return s ? `${url}${url.includes("?") ? "&" : "?"}${s}` : url;
+        }
+        function coerce(f, v) {
+            if (f.type === "number") return Number(v);
+            return v;
+        }
+
+        // ============================================================================
+        // Sidebar
+        // ============================================================================
+        function renderSidebar() {
+            const sb = document.getElementById("sidebar");
+            sb.innerHTML = "";
+            for (const group of ENDPOINTS) {
+                const g = el("div", { class: "group" });
+                g.appendChild(el("h3", {}, group.group));
+                for (const ep of group.items) {
+                    const item = el("div", {
+                        class: "endpoint" + (state.currentId === ep.id ? " active" : ""),
+                        onclick: () => selectEndpoint(ep.id),
+                    },
+                        el("span", { class: `method ${ep.method}` }, ep.method),
+                        el("span", {}, ep.path.replace(/:\w+/g, m => m)),
+                    );
+                    g.appendChild(item);
+                }
+                sb.appendChild(g);
+            }
+        }
+
+        function selectEndpoint(id) {
+            state.currentId = id;
+            renderSidebar();
+            renderMain();
+        }
+
+        // ============================================================================
+        // Main
+        // ============================================================================
+        function renderMain() {
+            const main = document.getElementById("main");
+            main.innerHTML = "";
+
+            // Bearer token çubuğu
+            const tokenCard = el("div", { class: "card" });
+            tokenCard.appendChild(el("h2", {}, "Kimlik Doğrulama"));
+            const tokenRow = el("div", { class: "row" });
+            const tokenInput = el("input", {
+                type: "text", id: "bearerToken",
+                placeholder: "Bearer token (giriş sonrası otomatik dolar)",
+                value: state.token,
+                oninput: (e) => { state.token = e.target.value; localStorage.setItem("nolbir.token", state.token); updateTokenIndicator(); },
+            });
+            tokenRow.appendChild(el("div", { class: "field" },
+                el("label", {}, "Bearer Token"),
+                tokenInput,
+                el("div", { class: "hint", id: "tokenIndicator" }, state.token ? "✓ token yüklü" : "token yok"),
+            ));
+            tokenRow.appendChild(el("div", { class: "field" },
+                el("label", {}, "İşlem"),
+                el("div", { class: "actions" },
+                    el("button", { class: "ghost", onclick: () => { state.token = ""; tokenInput.value = ""; localStorage.removeItem("nolbir.token"); updateTokenIndicator(); } }, "Token'ı Temizle"),
+                ),
+            ));
+            tokenCard.appendChild(tokenRow);
+            main.appendChild(tokenCard);
+
+            const ep = findEndpoint(state.currentId);
+            if (!ep) {
+                main.appendChild(el("div", { class: "empty" }, "Soldan bir endpoint seç."));
+                return;
+            }
+            main.appendChild(renderEndpointCard(ep));
+        }
+
+        function updateTokenIndicator() {
+            const el = document.getElementById("tokenIndicator");
+            if (!el) return;
+            el.textContent = state.token ? "✓ token yüklü" : "token yok";
+            el.style.color = state.token ? "var(--ok)" : "var(--muted)";
+        }
+
+        function findEndpoint(id) {
+            for (const g of ENDPOINTS) for (const ep of g.items) if (ep.id === id) return ep;
+            return null;
+        }
+
+        function renderEndpointCard(ep) {
+            const card = el("div", { class: "card" });
+            const head = el("h2", {},
+                el("span", { class: `method ${ep.method}`, style: methodStyle(ep.method) }, ep.method),
+                el("span", { class: "path" }, ep.path),
+                ep.danger ? el("span", { style: "margin-left:auto;font-size:11px;color:var(--err);font-weight:600" }, "⚠️ TEHLİKELİ") : null,
+            );
+            card.appendChild(head);
+
+            if (ep.note) {
+                card.appendChild(el("div", { class: "hint", style: "margin-bottom:12px;font-size:12px" }, ep.note));
+            }
+
+            // Form
+            const form = el("form", { onsubmit: (e) => e.preventDefault() });
+            const values = {};
+
+            // Ön doldurma
+            for (const f of ep.fields) {
+                values[f.name] = f.value ?? "";
+            }
+
+            for (const f of ep.fields) {
+                const field = el("div", { class: "field" });
+                field.appendChild(el("label", {}, f.label || f.name));
+                // Mevcut field loop'unda:
+                if (f.type === "file") {
+                    const wrapper = el("div", {
+                        style: "display:flex;gap:6px;align-items:center;",
+                    });
+
+                    const inp = el("input", {
+                        type: "file",
+                        accept: ".pdf,.jpg,.jpeg,.png",
+                        style: "flex:1;",
+                        onchange: (e) => {
+                            values[f.name] = e.target.files[0] || null;
+                            // dosya seçildiyse temizle butonu görünsün
+                            clearBtn.style.display = e.target.files[0] ? "inline-block" : "none";
+                        },
+                    });
+
+                    const clearBtn = el("button", {
+                        type: "button",
+                        title: "Seçili dosyayı kaldır",
+                        style: "display:none;background:transparent;border:1px solid var(--err);color:var(--err);" +
+                            "border-radius:6px;padding:4px 10px;font-size:14px;cursor:pointer;line-height:1;",
+                        onclick: () => {
+                            inp.value = "";                    // tarayıcının file input'unu temizle
+                            values[f.name] = null;             // state'i temizle
+                            clearBtn.style.display = "none";
+                        },
+                    }, "✕");
+
+                    wrapper.appendChild(inp);
+                    wrapper.appendChild(clearBtn);
+                    field.appendChild(wrapper);
+
+                    // Sayfa yeniden render edildiğinde önceki seçim varsa butonu göster
+                    if (values[f.name] instanceof File) {
+                        clearBtn.style.display = "inline-block";
+                    }
+                } else if (f.type === "select") {
+                    const sel = el("select", {
+                        oninput: (e) => values[f.name] = e.target.value,
+                    }, ...f.options.map(o => el("option", { value: o, selected: o === (f.value || "GET") ? "" : null }, o)));
+                    field.appendChild(sel);
+                } else if (f.type === "json") {
+                    const ta = el("textarea", {
+                        placeholder: "JSON",
+                        oninput: (e) => values[f.name] = e.target.value,
+                    }, f.value ?? "");
+                    field.appendChild(ta);
+                } else {
+                    const inp = el("input", {
+                        type: f.type === "number" ? "number" : (f.type === "password" ? "password" : "text"),
+                        placeholder: f.placeholder || "",
+                        value: f.value ?? "",
+                        // ★ YENİ:
+                        step: f.step || (f.type === "number" ? "0.01" : undefined),
+                        min: f.min,
+                        max: f.max,
+                        oninput: (e) => values[f.name] = e.target.value,
+                    });
+                    field.appendChild(inp);
+                }
+                form.appendChild(field);
+            }
+
+            const actions = el("div", { class: "actions" });
+            const sendBtn = el("button", { type: "submit" }, "Gönder");
+            actions.appendChild(sendBtn);
+
+            const respMeta = el("span", { class: "resp-meta", id: "respMeta" });
+            actions.appendChild(respMeta);
+            form.appendChild(actions);
+
+            // Yanıt alanı 
+            const respBody = el("pre", { class: "resp-body hidden", id: "respBody" });
+
+            const prev = state.responses.get(ep.id);
+            if (prev) {
+                respBody.textContent = prev.error
+                    ? `HATA: ${prev.error}`
+                    : (typeof prev.body === "string" ? prev.body : JSON.stringify(prev.body, null, 2));
+                respBody.classList.remove("hidden");
+                respMeta.innerHTML = prev.error
+                    ? `<span class="status-err">bağlantı hatası</span>`
+                    : `<span class="${prev.status < 400 ? "status-ok" : "status-err"}">HTTP ${prev.status}</span> · ${prev.ms} ms`;
+            }
+
+            form.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                sendBtn.disabled = true;
+                sendBtn.textContent = "Gönderiliyor…";
+                respBody.classList.add("hidden");
+                respMeta.textContent = "";
+
+                try {
+                    let result;
+
+                    if (ep.multipart) {
+                        const base = document.getElementById("baseUrl").value.trim().replace(/\/+$/, "");
+                        const url = `${base}${buildPath(ep.path, values)}`;
+                        const fd = new FormData();
+
+                        // 🔧 DÜZELTME: Sadece file değil, TÜM alanları FormData'ya ekle
+                        for (const f of ep.fields) {
+                            const v = values[f.name];
+                            if (v === undefined || v === null || v === "") continue;
+                            if (f.type === "file") {
+                                // File objesi mi kontrol et
+                                if (v instanceof File) fd.append(f.name, v);
+                            } else {
+                                // Sayı/string: olduğu gibi ekle
+                                fd.append(f.name, String(v));
+                            }
+                        }
+
+                        // 🔍 Debug
+                        console.log('[multipart] fd entries:', [...fd.entries()].map(([k, v]) =>
+                            v instanceof File ? `${k}=FILE(${v.name}, ${v.size}B)` : `${k}=${v}`));
+
+                        const headers = {};
+                        if (state.token) headers["Authorization"] = `Bearer ${state.token}`;
+                        if (values.genesis_secret) headers["x-genesis-secret"] = values.genesis_secret;
+                        // Content-Type'ı EKLEME — tarayıcı FormData için boundary'li olarak kendi ekler
+
+                        const t0 = performance.now();
+                        const res = await fetch(url, { method: "POST", headers, body: fd });
+                        const ms = Math.round(performance.now() - t0);
+                        const text = await res.text();
+                        let parsed;
+                        try { parsed = JSON.parse(text); } catch { parsed = text; }
+                        result = { status: res.status, ms, body: parsed };
+                    } else {
+                        result = await sendRequest(ep, values);
+                    }
+
+                    state.responses.set(ep.id, result);
+
+                    if (result.error) {
+                        respBody.textContent = `HATA: ${result.error}`;
+                        respMeta.innerHTML = `<span class="status-err">bağlantı hatası</span>`;
+                    } else {
+                        respBody.textContent = typeof result.body === "string"
+                            ? result.body
+                            : JSON.stringify(result.body, null, 2);
+                        respMeta.innerHTML =
+                            `<span class="${result.status < 400 ? "status-ok" : "status-err"}">HTTP ${result.status}</span> · ${result.ms} ms`;
+                        if (result.status < 400 && ep.onSuccess) ep.onSuccess(result.body);
+                    }
+                    respBody.classList.remove("hidden");
+                    renderSidebar();
+                } catch (err) {
+                    console.error('[submit] hata:', err);
+                    respBody.textContent = `HATA: ${err.message}`;
+                    respBody.classList.remove("hidden");
+                    respMeta.innerHTML = `<span class="status-err">hata</span>`;
+                } finally {
+                    sendBtn.disabled = false;
+                    sendBtn.textContent = "Gönder";
+                }
+            });
+
+            card.appendChild(form);
+            card.appendChild(respBody);
+            return card;
+        }
+
+        function methodStyle(m) {
+            const map = {
+                GET: "background:rgba(63,185,80,.15);color:#7ee787;padding:3px 8px;border-radius:4px;font-size:11px",
+                POST: "background:rgba(79,140,255,.15);color:#8ab4ff;padding:3px 8px;border-radius:4px;font-size:11px",
+                PATCH: "background:rgba(210,153,34,.15);color:#e3b341;padding:3px 8px;border-radius:4px;font-size:11px",
+                PUT: "background:rgba(210,153,34,.15);color:#e3b341;padding:3px 8px;border-radius:4px;font-size:11px",
+                DELETE: "background:rgba(248,81,73,.15);color:#ff8a80;padding:3px 8px;border-radius:4px;font-size:11px",
+            };
+            return map[m] || "";
+        }
+
+        // ============================================================================
+        // Sağlık kontrolü
+        // ============================================================================
+        async function pingHealth() {
+            const pulse = document.getElementById("healthPulse");
+            const base = document.getElementById("baseUrl").value.trim().replace(/\/+$/, "");
+            try {
+                const r = await fetch(`${base}/health`, { signal: AbortSignal.timeout(4000) });
+                const ok = r.ok;
+                pulse.className = "pulse " + (ok ? "ok" : "err");
+                pulse.title = ok ? "Sunucu ayakta" : `HTTP ${r.status}`;
+            } catch (e) {
+                pulse.className = "pulse err";
+                pulse.title = "Sunucuya ulaşılamıyor: " + e.message;
+            }
+        }
+
+        // ============================================================================
+        // Başlat
+        // ============================================================================
+        document.getElementById("baseUrl").value = state.baseUrl;
+        document.getElementById("baseUrl").addEventListener("change", (e) => {
+            state.baseUrl = e.target.value;
+            localStorage.setItem("nolbir.baseUrl", state.baseUrl);
+            pingHealth();
+        });
+
+        renderSidebar();
+        selectEndpoint("health");
+        pingHealth();
+        setInterval(pingHealth, 10_000);
+
+        // Klavye kısayolu: Ctrl+Enter → aktif formu gönder
+        document.addEventListener("keydown", (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+                const btn = document.querySelector("main form button[type=submit]");
+                if (btn) btn.click();
+            }
+        });
+    </script>
+</body>
+
+</html>

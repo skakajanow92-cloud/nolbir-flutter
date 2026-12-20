@@ -1,0 +1,113 @@
+{
+  "enums": {
+    "jurisdiction_rule_code": {
+      "0": "EMPLOYMENT_NOTICE",
+      "1": "EMPLOYMENT_SEVERANCE",
+      "2": "LEAVE_PAYOUT",
+      "3": "PARTNER_EXIT_ENTITLEMENT",
+      "4": "DISPUTE_PROCESS"
+    },
+    "jurisdiction_rule_domain": {
+      "0": "EMPLOYEE_EXIT",
+      "1": "PARTNER_EXIT",
+      "2": "DISPUTE_ARBITRATION"
+    },
+    "dispute_type": {
+      "0": "DISPUTE",
+      "1": "REFUND_REQUEST",
+      "2": "ESCROW_RESOLUTION"
+    },
+    "dispute_reason": {
+      "0": "DEFECTIVE_SERVICE",
+      "1": "NON_DELIVERY",
+      "2": "FRAUD_SUSPECT",
+      "3": "NOT_AS_DESCRIBED",
+      "4": "DUPLICATE_CHARGE",
+      "5": "UNAUTHORIZED_TRANSACTION",
+      "6": "OTHER"
+    },
+    "dispute_status": {
+      "0": "OPEN",
+      "1": "UNDER_REVIEW",
+      "2": "APPROVED",
+      "3": "REJECTED",
+      "4": "CANCELLED"
+    },
+    "dispute_forum_type": {
+      "0": "COMPANY_TEAM",
+      "1": "PLATFORM_TEAM",
+      "2": "ARBITRATION_PANEL",
+      "3": "EXTERNAL_AUTHORITY"
+    },
+    "dispute_process_status": {
+      "0": "FILED",
+      "1": "DEFENSE",
+      "2": "MEDIATION",
+      "3": "ARBITRATION",
+      "4": "DECISION",
+      "5": "CLOSED",
+      "6": "WITHDRAWN"
+    },
+    "dispute_party_role": {
+      "0": "CLAIMANT",
+      "1": "RESPONDENT"
+    },
+    "dispute_event_type": {
+      "0": "FILED",
+      "1": "DEFENSE",
+      "2": "EVIDENCE",
+      "3": "EXTENSION",
+      "4": "MEDIATION",
+      "5": "APPOINTMENT",
+      "6": "DECISION"
+    },
+    "arbitrator_panel_role": {
+      "0": "SOLE_ARBITRATOR",
+      "1": "MEMBER",
+      "2": "CHAIR"
+    },
+    "arbitrator_appointed_by": {
+      "0": "CLAIMANT",
+      "1": "RESPONDENT",
+      "2": "JOINT_AGREEMENT",
+      "3": "PLATFORM"
+    },
+    "dispute_outcome": {
+      "0": "FULL_ACCEPT",
+      "1": "PARTIAL_ACCEPT",
+      "2": "REJECTED"
+    },
+    "contract_type": {
+      "0": "PLATFORM_USAGE",
+      "1": "CUSTOMER_TERMS",
+      "2": "SELLER_TERMS",
+      "3": "EMPLOYMENT",
+      "4": "PARTNERSHIP",
+      "5": "PRIVACY_POLICY"
+    },
+    "contract_signer_role": {
+      "0": "USER",
+      "1": "WORKER",
+      "2": "INSTITUTION_OWNER",
+      "3": "PARTNER"
+    }
+  },
+  "columns": {
+    "jurisdiction_rule_types.rule_code": "jurisdiction_rule_code",
+    "jurisdiction_rules.rule_code": "jurisdiction_rule_code",
+    "jurisdiction_rule_types.rule_domain": "jurisdiction_rule_domain",
+    "transaction_disputes_and_refunds.dispute_type": "dispute_type",
+    "transaction_disputes_and_refunds.reason_code": "dispute_reason",
+    "transaction_disputes_and_refunds.transaction_dispute_and_refund_status": "dispute_status",
+    "disputes.forum_type": "dispute_forum_type",
+    "disputes.dispute_status": "dispute_process_status",
+    "dispute_parties.party_role": "dispute_party_role",
+    "dispute_events.event_type": "dispute_event_type",
+    "dispute_arbitrators.panel_role": "arbitrator_panel_role",
+    "dispute_arbitrators.appointed_by": "arbitrator_appointed_by",
+    "dispute_awards.outcome": "dispute_outcome",
+    "category_country_rules.requires_contract_type": "contract_type",
+    "digital_contracts.contract_type": "contract_type",
+    "contract_acceptances.signer_role": "contract_signer_role"
+  }
+}

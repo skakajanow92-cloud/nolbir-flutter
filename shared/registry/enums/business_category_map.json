@@ -1,0 +1,44 @@
+{
+  "version": 2,
+  "rules": [
+    "business_category = ilan, itibar, komisyon, imtiyaz ve işletme kuralı bağlamında 'ne satılıyor/hangi hizmet' sorusunun cevabıdır. Lisans (license_map) 'şirket ne tür bir işletme' sorusunun cevabıdır; ikisi birbirine karışmaz.",
+    "Kodlar: grup kodu = sıra*100; yaprak kodu = grup kodu + 1..98; her grubun 'Diğer' yaprağı = grup kodu + 99. Bir kodun grubu code - (code % 100) ile bulunur. 0 ve NULL 'tüm kategoriler' anlamında kullanılır, yaprak kodu olarak asla kullanılmaz.",
+    "Her ilan/itibar kaydı TAM BİR yaprak koduna bağlanır; grup kodu yaprak olarak kullanılmaz. Yeni kategori eklenince ilgili grubun boş numarası kullanılır, mevcut kodlar değişmez ve silinmez (pasife alınır).",
+    "Bir kategoriyi hangi lisansların satabileceği grubun 'licenses' listesindedir. Bir ilanın kategorisi, satıcı kurumun lisansları arasında bu listede bulunan bir lisans yoksa yayınlanamaz.",
+    "category_country_rules varsayılan KAPALI kuralı aynen geçerlidir: ülke satırı olmayan kategori yayınlanamaz. 'restricted' işaretli kategoriler ayrıca ülkeye özgü izin ve yaş kuralı ister.",
+    "Eski enum (0=FURNITURE, 1=FOOD) bu haritayla değiştirilir; henüz veri olmadığı için taşıma gerekmez. Karşılıkları: FURNITURE -> HOME_FURNITURE grubu, FOOD -> GROCERY_FOOD_RETAIL / RESTAURANT_FOOD_SERVICE grupları."
+  ],
+  "disambiguation": [
+    "Yeni mi ikinci el mi: item_condition 0 (sıfır) ürün kendi grubunda; item_condition 1/2 (ikinci el/yenilenmiş) ürün SECOND_HAND_AUCTION grubunda. İstisna: araçlar (AUTOMOTIVE: NEW_CAR/USED_CAR ayrı yaprak) ve gayrimenkul (REAL_ESTATE) kendi gruplarında kalır.",
+    "Açık artırma bir satış yöntemidir, ürün türü değil: ürün SECOND_HAND_AUCTION grubundaki *_AUCTION yapraklarından birine, gayrimenkul REAL_ESTATE_AUCTION'a bağlanır.",
+    "Tek yön bilet (otobüs, tren, uçak, feribot) TICKETING; uçak, otel ve tur birlikte paketlenmişse TRAVEL_TOURISM yapraklarından biri. Konaklama tek başına LODGING.",
+    "Kısa dönem (30 günden az) daire ve ev kiralama LODGING/SHORT_STAY_APARTMENT; uzun dönem REAL_ESTATE/RESIDENTIAL_RENT_LONG.",
+    "Paketli ve raflı gıda GROCERY_FOOD_RETAIL; hazır yemek ve içecek hizmeti RESTAURANT_FOOD_SERVICE; üreticinin işlenmemiş ürünü CROP_AGRICULTURE veya LIVESTOCK_FISHERY; fabrikada işlenen ürünün üretici satışı FOOD_MANUFACTURING.",
+    "Yeni kurulum projesi (tesisat, elektrik, iklimlendirme) CONSTRUCTION/MEP_INSTALLATION; mevcut arızanın onarımı HOME_SERVICES_REPAIR.",
+    "Tıbbi cihaz hasta/ev kullanımı PHARMACY_MEDICAL_SUPPLIES; hastane ve klinik ekipmanının kurumlara satışı HOSPITAL_EQUIPMENT_B2B.",
+    "Evcil hayvan maması ve aksesuarı VETERINARY_PET; çiftlik hayvanı yemi LIVESTOCK_FISHERY/ANIMAL_FEED.",
+    "Doğrudan tüketiciye perakende ürün kendi sektör grubunda; aynı ürünün işletmelere toptan satışı WHOLESALE_B2B.",
+    "Sigorta ürünleri tek başına INSURANCE grubundadır; alışveriş, rezervasyon ve seyahat koruması da bu gruptadır, satın alınan ürünün kategorisine bağlanmaz.",
+    "Bağış kampanyası NONPROFIT_DONATION; yatırım amaçlı kitle fonlaması INVESTMENT_WEALTH/CROWDFUNDING_EQUITY."
+  ],
+  "parts": [
+    "business_categories/01_financial.json",
+    "business_categories/02_grocery_general.json",
+    "business_categories/03_retail.json",
+    "business_categories/04_automotive.json",
+    "business_categories/05_second_hand_wholesale.json",
+    "business_categories/06_food_service.json",
+    "business_categories/07_travel.json",
+    "business_categories/08_logistics.json",
+    "business_categories/09_media.json",
+    "business_categories/10_games.json",
+    "business_categories/11_health.json",
+    "business_categories/12_lifestyle.json",
+    "business_categories/13_education.json",
+    "business_categories/14_agriculture.json",
+    "business_categories/15_industry.json",
+    "business_categories/16_real_estate.json",
+    "business_categories/17_tech.json",
+    "business_categories/18_services.json"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "collections": [
+    {
+      "name": "user_gallery_photos",
+      "table": "user_gallery_photos",
+      "key": {
+        "id": "id"
+      },
+      "exclude": [],
+      "notes": "Tinder tarzı 10 foto galerisi; PROFILE_PHOTO'dan bağımsız. Sıralama sort_order ile.",
+      "indexes": [
+        {
+          "name": "uq_gallery_id",
+          "key": {
+            "id": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "uq_gallery_user_slot",
+          "key": {
+            "userId": 1,
+            "slotNo": 1
+          },
+          "unique": true
+        },
+        {
+          "name": "ix_gallery_user_active",
+          "key": {
+            "userId": 1,
+            "slotStatus": 1,
+            "sortOrder": 1
+          },
+          "partialFilterExpression": {
+            "slotStatus": 0
+          }
+        },
+        {
+          "name": "uq_gallery_primary",
+          "key": {
+            "userId": 1
+          },
+          "unique": true,
+          "partialFilterExpression": {
+            "isPrimary": true,
+            "slotStatus": 0
+          }
+        }
+      ]
+    }
+  ]
+}
