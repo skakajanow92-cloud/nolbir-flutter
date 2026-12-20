@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../models/feed_card/feed_card.dart';
 import '../../../models/career.dart';
 import '../../../core/widgets/page_aware_scroll_view.dart';
+import '../../../core/utils/formatters.dart';
 
 /// Kariyer/CV Profili — sekizinci profil modülü.
 ///
@@ -256,8 +257,8 @@ class _ExperienceMiniCard extends StatelessWidget {
           ),
           const Spacer(),
           Text(
-            "${_formatMonth(experience.startDate)} - "
-            "${experience.endDate != null ? _formatMonth(experience.endDate!) : 'Günümüz'}",
+            "${formatMonth(experience.startDate)} - "
+            "${experience.endDate != null ? formatMonth(experience.endDate!) : 'Günümüz'}",
             style: const TextStyle(color: Colors.white70, fontSize: 12),
           ),
           Text(
@@ -400,20 +401,4 @@ Color _companyColor(String seed) {
   return _companyPalette[index];
 }
 
-String _formatMonth(DateTime d) {
-  const months = [
-    "Oca",
-    "Şub",
-    "Mar",
-    "Nis",
-    "May",
-    "Haz",
-    "Tem",
-    "Ağu",
-    "Eyl",
-    "Eki",
-    "Kas",
-    "Ara",
-  ];
-  return "${months[d.month - 1]} ${d.year}";
-}
+

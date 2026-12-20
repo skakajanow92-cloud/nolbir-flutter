@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:nolbir/core/widgets/page_aware_scroll_view.dart';
 import '../../../models/feed_card/feed_card.dart';
 import '../../../models/bet.dart';
+import '../../../core/utils/formatters.dart';
 
 /// Bahis Profili — yirmi birinci profil modülü.
 ///
@@ -139,14 +140,14 @@ class _BudgetRow extends StatelessWidget {
         Expanded(
           child: _BudgetChip(
             label: "Kalan Bütçe",
-            value: "${_formatMoney(card.remainingBudget)} ${card.currency}",
+            value: "${formatMoney(card.remainingBudget)} ${card.currency}",
           ),
         ),
         const SizedBox(width: 10),
         Expanded(
           child: _BudgetChip(
             label: "Toplam Bütçe",
-            value: "${_formatMoney(card.totalBudget)} ${card.currency}",
+            value: "${formatMoney(card.totalBudget)} ${card.currency}",
           ),
         ),
         if (net != null) ...[
@@ -154,7 +155,7 @@ class _BudgetRow extends StatelessWidget {
           Expanded(
             child: _BudgetChip(
               label: "Net Sonuç",
-              value: "${net >= 0 ? '+' : ''}${_formatMoney(net)} ${card.currency}",
+              value: "${net >= 0 ? '+' : ''}${formatMoney(net)} ${card.currency}",
               valueColor: net >= 0 ? const Color(0xFF7FD98A) : const Color(0xFFD98A7F),
             ),
           ),
@@ -276,14 +277,14 @@ class _CouponMiniCard extends StatelessWidget {
                   color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700),
             ),
             const Spacer(),
-            Text("${_formatMoney(coupon.stake)} ${coupon.currency} · Oran ${coupon.totalOdds.toStringAsFixed(2)}",
+            Text("${formatMoney(coupon.stake)} ${coupon.currency} · Oran ${coupon.totalOdds.toStringAsFixed(2)}",
                 style: const TextStyle(color: Colors.white70, fontSize: 12)),
-            Text(_formatDateTime(coupon.eventDateTime),
+            Text(formatDateTime(coupon.eventDateTime),
                 style: const TextStyle(color: Colors.white38, fontSize: 11)),
             if (net != null) ...[
               const SizedBox(height: 4),
               Text(
-                "${net >= 0 ? '+' : ''}${_formatMoney(net)} ${coupon.currency}",
+                "${net >= 0 ? '+' : ''}${formatMoney(net)} ${coupon.currency}",
                 style: TextStyle(
                     color: net >= 0 ? const Color(0xFF7FD98A) : const Color(0xFFD98A7F),
                     fontSize: 13,
@@ -291,7 +292,7 @@ class _CouponMiniCard extends StatelessWidget {
               ),
             ] else ...[
               const SizedBox(height: 4),
-              Text("olası kazanç: ${_formatMoney(coupon.potentialReturn)} ${coupon.currency}",
+              Text("olası kazanç: ${formatMoney(coupon.potentialReturn)} ${coupon.currency}",
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: Colors.white38, fontSize: 11)),
@@ -343,20 +344,6 @@ Color _seedColor(String seed) {
   return _seedPalette[index];
 }
 
-String _formatDateTime(DateTime d) {
-  final date =
-      "${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}";
-  final time =
-      "${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}";
-  return "$date · $time";
-}
 
-String _formatMoney(double value) {
-  final s = value.toStringAsFixed(0);
-  final buffer = StringBuffer();
-  for (int i = 0; i < s.length; i++) {
-    if (i > 0 && (s.length - i) % 3 == 0) buffer.write('.');
-    buffer.write(s[i]);
-  }
-  return buffer.toString();
-}
+
+

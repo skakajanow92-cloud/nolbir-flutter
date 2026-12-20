@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:nolbir/core/widgets/page_aware_scroll_view.dart';
 import '../../../models/feed_card/feed_card.dart';
 import '../../../models/streaming.dart';
+import '../../../core/utils/formatters.dart';
 
 /// Yayın Abonelikleri Profili — on ikinci profil modülü.
 ///
@@ -106,7 +107,7 @@ class _Header extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          "${_formatMoney(card.totalMonthlyCost)} TRY",
+          "${formatMoney(card.totalMonthlyCost)} TRY",
           style: const TextStyle(
             color: Colors.white,
             fontSize: 30,
@@ -154,7 +155,7 @@ class _RenewalAlert extends StatelessWidget {
           Expanded(
             child: Text(
               "$whenText yenileniyor: ${package.name} · "
-              "${_formatMoney(package.price)} ${package.currency}",
+              "${formatMoney(package.price)} ${package.currency}",
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
@@ -206,7 +207,7 @@ class _ProviderSection extends StatelessWidget {
                 ),
               ),
               Text(
-                "${_formatMoney(provider.monthlyCost)} TRY/ay",
+                "${formatMoney(provider.monthlyCost)} TRY/ay",
                 style: const TextStyle(color: Colors.white54, fontSize: 12),
               ),
             ],
@@ -274,13 +275,13 @@ class _PackageCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            "${_formatMoney(package.price)} ${package.currency} · "
+            "${formatMoney(package.price)} ${package.currency} · "
             "${package.billingPeriod.label}",
             style: const TextStyle(color: Colors.white70, fontSize: 12),
           ),
           Text(
             "${package.maxScreens} ekran · "
-            "${_formatDate(package.renewalDate)} yenilenir",
+            "${formatDate(package.renewalDate)} yenilenir",
             style: const TextStyle(color: Colors.white38, fontSize: 11),
           ),
           const SizedBox(height: 10),
@@ -363,15 +364,4 @@ Color _providerColor(String name) {
   return _providerPalette[index];
 }
 
-String _formatDate(DateTime d) =>
-    "${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}";
 
-String _formatMoney(double value) {
-  final s = value.toStringAsFixed(0);
-  final buffer = StringBuffer();
-  for (int i = 0; i < s.length; i++) {
-    if (i > 0 && (s.length - i) % 3 == 0) buffer.write('.');
-    buffer.write(s[i]);
-  }
-  return buffer.toString();
-}

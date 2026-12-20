@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../models/cart_card/cart_card.dart';
 import '../../../models/cart.dart';
 import '../../../models/second_hand_cart.dart';
+import '../../../core/utils/formatters.dart';
 
 /// İkinci El Sepeti Kartı — Sepet Kartları ailesinin ikinci üyesi.
 ///
@@ -126,7 +127,7 @@ class _Header extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          "${_formatMoney(cart.subtotal)} TRY",
+          "${formatMoney(cart.subtotal)} TRY",
           style: const TextStyle(
               color: Colors.white, fontSize: 30, fontWeight: FontWeight.w700, height: 1.1),
         ),
@@ -271,7 +272,7 @@ class _CartItemRow extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text("${_formatMoney(item.lineTotal)} ${item.currency}",
+              Text("${formatMoney(item.lineTotal)} ${item.currency}",
                   style: const TextStyle(
                       color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
               if (item.quantity > 1)
@@ -314,7 +315,7 @@ class _ListingGroupMiniCard extends StatelessWidget {
                     color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
             const Spacer(),
             if (cheapest != null) ...[
-              Text("${_formatMoney(cheapest.price)} ${cheapest.currency}",
+              Text("${formatMoney(cheapest.price)} ${cheapest.currency}",
                   style: const TextStyle(
                       color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
               Text("en ucuz: ${cheapest.sellerName}",
@@ -456,7 +457,7 @@ class _OfferRow extends StatelessWidget {
               ],
             ),
           ),
-          Text("${_formatMoney(offer.price)} ${offer.currency}",
+          Text("${formatMoney(offer.price)} ${offer.currency}",
               style: TextStyle(
                   color: isCheapest ? const Color(0xFF7FD98A) : Colors.white,
                   fontSize: 15,
@@ -502,7 +503,7 @@ class _RecommendationMiniCard extends StatelessWidget {
               style: const TextStyle(
                   color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
           const Spacer(),
-          Text("${_formatMoney(listing.price)} ${listing.currency}",
+          Text("${formatMoney(listing.price)} ${listing.currency}",
               style: const TextStyle(
                   color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700)),
           Text(listing.sellerName,
@@ -531,12 +532,4 @@ Color _seedColor(String seed) {
   return _seedPalette[index];
 }
 
-String _formatMoney(double value) {
-  final s = value.toStringAsFixed(0);
-  final buffer = StringBuffer();
-  for (int i = 0; i < s.length; i++) {
-    if (i > 0 && (s.length - i) % 3 == 0) buffer.write('.');
-    buffer.write(s[i]);
-  }
-  return buffer.toString();
-}
+

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../models/feed_card/feed_card.dart';
 import '../../../models/engagement.dart';
 import '../../../core/widgets/page_aware_scroll_view.dart';
+import '../../../core/utils/formatters.dart';
 
 /// Etkileşim Analizi Profili — yedinci profil modülü.
 ///
@@ -178,7 +179,7 @@ class _StatsGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final stats = <(String, String)>[
       ("Gönderi", "${summary.totalPosts}"),
-      ("İzlenim", _formatCompact(summary.totalImpressions)),
+      ("İzlenim", formatCompactCount(summary.totalImpressions)),
       ("Yorum", "${summary.totalComments}"),
       ("Tartışma", "${summary.totalReplies}"),
       ("Referans", "${summary.totalReferrals}"),
@@ -326,7 +327,7 @@ class _ReferralMiniCard extends StatelessWidget {
           ],
           const Spacer(),
           Text(
-            _formatDate(referral.date),
+            formatDate(referral.date),
             style: const TextStyle(color: Colors.white38, fontSize: 11),
           ),
         ],
@@ -388,7 +389,7 @@ class _DiscussionMiniCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            "${_formatCompact(discussion.impressionCount)} izlenim",
+            "${formatCompactCount(discussion.impressionCount)} izlenim",
             style: const TextStyle(color: Colors.white38, fontSize: 11),
           ),
         ],
@@ -417,11 +418,3 @@ Color _personColor(String seed) {
   return _personPalette[index];
 }
 
-String _formatDate(DateTime d) =>
-    "${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}";
-
-String _formatCompact(int value) {
-  if (value >= 1000000) return "${(value / 1000000).toStringAsFixed(1)}M";
-  if (value >= 1000) return "${(value / 1000).toStringAsFixed(1)}B";
-  return "$value";
-}

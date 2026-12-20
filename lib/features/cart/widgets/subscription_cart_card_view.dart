@@ -3,6 +3,7 @@ import '../../../models/cart_card/cart_card.dart';
 import '../../../models/cart.dart';
 import '../../../models/hosting.dart';
 import '../../../models/subscription_cart.dart';
+import '../../../core/utils/formatters.dart';
 
 /// Abonelik Sepeti Kartı — Sepet Kartları ailesinin onuncu üyesi.
 ///
@@ -144,7 +145,7 @@ class _Header extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          "${_formatMoney(card.totalDueToday)} TRY",
+          "${formatMoney(card.totalDueToday)} TRY",
           style: const TextStyle(
               color: Colors.white, fontSize: 30, fontWeight: FontWeight.w700, height: 1.1),
         ),
@@ -155,7 +156,7 @@ class _Header extends StatelessWidget {
           style: const TextStyle(color: Colors.white38, fontSize: 13),
         ),
         const SizedBox(height: 2),
-        Text("aylık karşılık ≈ ${_formatMoney(card.totalMonthlyEquivalent)} TRY",
+        Text("aylık karşılık ≈ ${formatMoney(card.totalMonthlyEquivalent)} TRY",
             style: const TextStyle(color: Colors.white54, fontSize: 12)),
       ],
     );
@@ -184,7 +185,7 @@ class _TrialBanner extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              "$when ${item.subPlanName} için ${_formatMoney(item.lineTotal)} ${item.currency} "
+              "$when ${item.subPlanName} için ${formatMoney(item.lineTotal)} ${item.currency} "
               "tahsil edilecek (deneme bitiyor)",
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -360,10 +361,10 @@ class _SubscriptionRow extends StatelessWidget {
                   const Text("0 TRY",
                       style: TextStyle(
                           color: Color(0xFF7FD98A), fontSize: 14, fontWeight: FontWeight.w700)),
-                  Text("sonra ${_formatMoney(item.lineTotal)} / ${item.subBillingCycle.label}",
+                  Text("sonra ${formatMoney(item.lineTotal)} / ${item.subBillingCycle.label}",
                       style: const TextStyle(color: Colors.white38, fontSize: 10)),
                 ] else ...[
-                  Text("${_formatMoney(item.lineTotal)} ${item.currency}",
+                  Text("${formatMoney(item.lineTotal)} ${item.currency}",
                       style: const TextStyle(
                           color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
                   Text(item.subBillingCycle.label,
@@ -462,16 +463,16 @@ class SubscriptionDetailSheet extends StatelessWidget {
             const _GroupLabel(text: "Ödeme"),
             _DetailRow(
                 label: "${item.subBillingCycle.label} Fiyat",
-                value: "${_formatMoney(item.lineTotal)} ${item.currency}"),
+                value: "${formatMoney(item.lineTotal)} ${item.currency}"),
             _DetailRow(
                 label: "Bugün Ödenecek",
-                value: "${_formatMoney(item.subChargedToday)} ${item.currency}"),
+                value: "${formatMoney(item.subChargedToday)} ${item.currency}"),
             _DetailRow(
                 label: item.subHasTrial ? "İlk Tahsilat" : "Tahsilat",
-                value: _formatDate(item.subFirstChargeDate)),
+                value: formatDate(item.subFirstChargeDate)),
             _DetailRow(
                 label: "Aylık Karşılık",
-                value: "≈ ${_formatMoney(item.subLineMonthlyEquivalent)} ${item.currency}"),
+                value: "≈ ${formatMoney(item.subLineMonthlyEquivalent)} ${item.currency}"),
           ],
         ),
       ),
@@ -564,13 +565,13 @@ class _TierGroupMiniCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600)),
-              Text("${_formatMoney(selected.monthlyEquivalent)} ${selected.currency} / ay",
+              Text("${formatMoney(selected.monthlyEquivalent)} ${selected.currency} / ay",
                   style: const TextStyle(
                       color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700)),
             ],
             if (hasCheaper)
               Text(
-                "${cheapest.name} ile ayda ${_formatMoney(saving)} TRY daha ucuz",
+                "${cheapest.name} ile ayda ${formatMoney(saving)} TRY daha ucuz",
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: Color(0xFF7FD98A), fontSize: 10),
@@ -654,7 +655,7 @@ class _TierRow extends StatelessWidget {
     } else if (difference != null) {
       final cheaper = difference! < 0;
       diffChip = _Chip(
-        text: "${cheaper ? '-' : '+'}${_formatMoney(difference!.abs())} TRY / ay",
+        text: "${cheaper ? '-' : '+'}${formatMoney(difference!.abs())} TRY / ay",
         color: cheaper ? const Color(0xFF7FD98A) : const Color(0xFFE0A030),
       );
     }
@@ -692,10 +693,10 @@ class _TierRow extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text("${_formatMoney(tier.monthlyEquivalent)} / ay",
+              Text("${formatMoney(tier.monthlyEquivalent)} / ay",
                   style: const TextStyle(
                       color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700)),
-              Text("${_formatMoney(tier.price)} ${tier.currency} · ${tier.billingCycle.label}",
+              Text("${formatMoney(tier.price)} ${tier.currency} · ${tier.billingCycle.label}",
                   style: const TextStyle(color: Colors.white38, fontSize: 10)),
             ],
           ),
@@ -749,7 +750,7 @@ class _RecommendationMiniCard extends StatelessWidget {
           if (plan.trialDays != null && plan.trialDays! > 0)
             Text("${plan.trialDays} gün ücretsiz",
                 style: const TextStyle(color: Color(0xFF7FD98A), fontSize: 11)),
-          Text("${_formatMoney(plan.price)} ${plan.currency} / ${plan.billingCycle.label}",
+          Text("${formatMoney(plan.price)} ${plan.currency} / ${plan.billingCycle.label}",
               style: const TextStyle(
                   color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700)),
         ],
@@ -778,15 +779,4 @@ Color _seedColor(String seed) {
   return _seedPalette[index];
 }
 
-String _formatDate(DateTime d) =>
-    "${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}";
 
-String _formatMoney(double value) {
-  final s = value.toStringAsFixed(0);
-  final buffer = StringBuffer();
-  for (int i = 0; i < s.length; i++) {
-    if (i > 0 && (s.length - i) % 3 == 0) buffer.write('.');
-    buffer.write(s[i]);
-  }
-  return buffer.toString();
-}

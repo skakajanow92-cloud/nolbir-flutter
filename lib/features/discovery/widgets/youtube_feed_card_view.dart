@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../models/product_card/product_card.dart';
 import 'nav_arrow_buttons.dart';
 import 'channel_videos_dialog.dart';
-import 'video_format_utils.dart';
+import '../../../core/utils/formatters.dart';
 
 class YoutubeFeedCardView extends StatefulWidget {
   final YoutubeFeedCard card;
@@ -229,7 +229,7 @@ class _VideoCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
-                    formatDuration(video.duration),
+                    formatClockDuration(video.duration),
                     style: const TextStyle(color: Colors.white, fontSize: 11),
                   ),
                 ),

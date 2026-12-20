@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:nolbir/core/widgets/page_aware_scroll_view.dart';
 import '../../../models/feed_card/feed_card.dart';
 import '../../../models/hosting.dart';
+import '../../../core/utils/formatters.dart';
 
 /// Hosting Profili — yirmi dördüncü profil modülü.
 ///
@@ -169,7 +170,7 @@ class _Header extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          "${_formatMoney(card.totalMonthlyOutlay)} TRY",
+          "${formatMoney(card.totalMonthlyOutlay)} TRY",
           style: const TextStyle(
             color: Colors.white,
             fontSize: 30,
@@ -365,11 +366,11 @@ class _ServerMiniCard extends StatelessWidget {
           ),
           const Spacer(),
           Text(
-            "${_formatMoney(server.paymentAmount)} ${server.currency} / ${server.billingCycle.label}",
+            "${formatMoney(server.paymentAmount)} ${server.currency} / ${server.billingCycle.label}",
             style: const TextStyle(color: Colors.white70, fontSize: 12),
           ),
           Text(
-            _formatDate(server.nextPaymentDate),
+            formatDate(server.nextPaymentDate),
             style: const TextStyle(color: Colors.white38, fontSize: 11),
           ),
         ],
@@ -434,11 +435,11 @@ class _PackageMiniCard extends StatelessWidget {
           ),
           const Spacer(),
           Text(
-            "${_formatMoney(package.paymentAmount)} ${package.currency} / ${package.billingCycle.label}",
+            "${formatMoney(package.paymentAmount)} ${package.currency} / ${package.billingCycle.label}",
             style: const TextStyle(color: Colors.white70, fontSize: 12),
           ),
           Text(
-            _formatDate(package.nextPaymentDate),
+            formatDate(package.nextPaymentDate),
             style: const TextStyle(color: Colors.white38, fontSize: 11),
           ),
         ],
@@ -493,7 +494,7 @@ class _DomainMiniCard extends StatelessWidget {
           ),
           const Spacer(),
           Text(
-            "Yenileme: ${_formatDate(domain.expiryDate)}",
+            "Yenileme: ${formatDate(domain.expiryDate)}",
             style: const TextStyle(color: Colors.white70, fontSize: 11),
           ),
           Text(
@@ -567,12 +568,12 @@ class _SslMiniCard extends StatelessWidget {
           ),
           const Spacer(),
           Text(
-            "Bitiş: ${_formatDate(cert.expiryDate)}",
+            "Bitiş: ${formatDate(cert.expiryDate)}",
             style: const TextStyle(color: Colors.white70, fontSize: 11),
           ),
           Text(
             cert.paymentAmount > 0
-                ? "${_formatMoney(cert.paymentAmount)} ${cert.currency} / yıl"
+                ? "${formatMoney(cert.paymentAmount)} ${cert.currency} / yıl"
                 : "Ücretsiz",
             style: const TextStyle(color: Colors.white38, fontSize: 10),
           ),
@@ -596,15 +597,4 @@ Color _seedColor(String seed) {
   return _seedPalette[index];
 }
 
-String _formatDate(DateTime d) =>
-    "${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}";
 
-String _formatMoney(double value) {
-  final s = value.toStringAsFixed(0);
-  final buffer = StringBuffer();
-  for (int i = 0; i < s.length; i++) {
-    if (i > 0 && (s.length - i) % 3 == 0) buffer.write('.');
-    buffer.write(s[i]);
-  }
-  return buffer.toString();
-}

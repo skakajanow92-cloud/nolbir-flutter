@@ -39,7 +39,7 @@ Widget buildCareerDetail(BuildContext context, CareerProfileCard card) {
                   value: '${formatMonth(e.startDate)} - '
                       '${e.endDate != null ? formatMonth(e.endDate!) : 'Günümüz'}',
                 ),
-                DetailRow(label: 'Süre', value: formatDuration(e.durationInMonths)),
+                DetailRow(label: 'Süre', value: formatMonthDuration(e.durationInMonths)),
                 DetailRow(label: 'Konum', value: e.location),
                 if (e.description != null && e.description!.isNotEmpty)
                   DetailParagraph(e.description!),

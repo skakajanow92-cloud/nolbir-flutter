@@ -1,7 +1,7 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../../../models/product_card/product_card.dart';
-import 'video_format_utils.dart';
+import '../../../core/utils/formatters.dart';
 
 List<LongVideoItem> generateChannelVideos(
   YoutubeChannel channel, {
@@ -160,7 +160,7 @@ class _ChannelVideoRow extends StatelessWidget {
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
-                    formatDuration(video.duration),
+                    formatClockDuration(video.duration),
                     style: const TextStyle(color: Colors.white, fontSize: 10),
                   ),
                 ),

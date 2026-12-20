@@ -6,6 +6,7 @@ import '../../../models/form_card/shareholder_application_form_card.dart';
 import '../../../core/forms/form_view_registry.dart';
 import '../../verification/widgets/full_access_gate.dart';
 import '../application/shareholder_providers.dart';
+import '../../../core/utils/formatters.dart';
 
 /// Ortaklık Başvurusu giriş kartı.
 /// Modül vurgu rengi: sıcak bronz — "kurumsal/holding" hissi, diğer
@@ -85,7 +86,7 @@ class _ShareholderContent extends ConsumerWidget {
               ? "Tebrikler, artık bir ortaksın."
               : draft.status == ShareholderApplicationStatus.draft
                   ? "Holdingimize ortak olmak için başvuru sürecini başlat."
-                  : "Başvurun ${_formatDate(draft.submittedAt)} tarihinde gönderildi.",
+                  : "Başvurun ${draft.submittedAt != null ? formatDate(draft.submittedAt!) : ''} tarihinde gönderildi.",
           style: const TextStyle(color: Colors.white54, fontSize: 13),
         ),
         const Spacer(),
@@ -130,7 +131,4 @@ class _ShareholderContent extends ConsumerWidget {
   }
 }
 
-String _formatDate(DateTime? d) {
-  if (d == null) return "";
-  return "${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}";
-}
+

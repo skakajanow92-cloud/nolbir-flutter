@@ -3,6 +3,7 @@ import '../../../models/cart_card/cart_card.dart';
 import '../../../models/cart.dart';
 import '../../../models/travel.dart';
 import '../../../models/ticket_cart.dart';
+import '../../../core/utils/formatters.dart';
 
 /// Bilet Sepeti Kartı — Sepet Kartları ailesinin üçüncü üyesi.
 ///
@@ -109,7 +110,7 @@ class _Header extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          "${_formatMoney(cart.subtotal)} TRY",
+          "${formatMoney(cart.subtotal)} TRY",
           style: const TextStyle(
               color: Colors.white, fontSize: 30, fontWeight: FontWeight.w700, height: 1.1),
         ),
@@ -203,7 +204,7 @@ class _TicketItemRow extends StatelessWidget {
                   style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600),
                 ),
                 if (departure != null)
-                  Text(_formatDateTime(departure),
+                  Text(formatDateTime(departure),
                       style: const TextStyle(color: Colors.white38, fontSize: 11)),
                 const SizedBox(height: 4),
                 _SeatStatus(seat: seat, availableCount: item.availableSeats.length),
@@ -211,7 +212,7 @@ class _TicketItemRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          Text("${_formatMoney(item.lineTotal)} ${item.currency}",
+          Text("${formatMoney(item.lineTotal)} ${item.currency}",
               style: const TextStyle(
                   color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
         ],
@@ -291,7 +292,7 @@ class _AlternativeGroupMiniCard extends StatelessWidget {
                     color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
             const Spacer(),
             if (cheapest != null) ...[
-              Text("${_formatMoney(cheapest.price)} ${cheapest.currency}",
+              Text("${formatMoney(cheapest.price)} ${cheapest.currency}",
                   style: const TextStyle(
                       color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700)),
               Text("en ucuz: ${cheapest.company}",
@@ -300,7 +301,7 @@ class _AlternativeGroupMiniCard extends StatelessWidget {
                   style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600)),
             ],
             if (earliest != null)
-              Text("en erken: ${_formatTime(earliest.departureDateTime)} (${earliest.company})",
+              Text("en erken: ${formatTime(earliest.departureDateTime)} (${earliest.company})",
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: Colors.white54, fontSize: 11)),
@@ -406,7 +407,7 @@ class _OptionRow extends StatelessWidget {
                     ],
                   ],
                 ),
-                Text(_formatDateTime(option.departureDateTime),
+                Text(formatDateTime(option.departureDateTime),
                     style: const TextStyle(color: Colors.white54, fontSize: 12)),
                 if (option.seatsAvailable != null)
                   Text("${option.seatsAvailable} koltuk uygun",
@@ -414,7 +415,7 @@ class _OptionRow extends StatelessWidget {
               ],
             ),
           ),
-          Text("${_formatMoney(option.price)} ${option.currency}",
+          Text("${formatMoney(option.price)} ${option.currency}",
               style: TextStyle(
                   color: isCheapest ? const Color(0xFF7FD98A) : Colors.white,
                   fontSize: 15,
@@ -446,23 +447,4 @@ Color _seedColor(String seed) {
   return _seedPalette[index];
 }
 
-String _formatDateTime(DateTime d) {
-  final date =
-      "${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}";
-  final time =
-      "${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}";
-  return "$date · $time";
-}
 
-String _formatTime(DateTime d) =>
-    "${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}";
-
-String _formatMoney(double value) {
-  final s = value.toStringAsFixed(0);
-  final buffer = StringBuffer();
-  for (int i = 0; i < s.length; i++) {
-    if (i > 0 && (s.length - i) % 3 == 0) buffer.write('.');
-    buffer.write(s[i]);
-  }
-  return buffer.toString();
-}

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../models/cart_card/cart_card.dart';
 import '../../../models/cart.dart';
 import '../../../models/hotel_cart.dart';
+import '../../../core/utils/formatters.dart';
 
 /// Otel Rezervasyon Sepeti Kartı — Sepet Kartları ailesinin dördüncü üyesi.
 ///
@@ -135,7 +136,7 @@ class _Header extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          "${_formatMoney(cart.subtotal)} TRY",
+          "${formatMoney(cart.subtotal)} TRY",
           style: const TextStyle(
               color: Colors.white, fontSize: 30, fontWeight: FontWeight.w700, height: 1.1),
         ),
@@ -287,7 +288,7 @@ class _HotelItemRow extends StatelessWidget {
                 ),
                 if (checkIn != null && checkOut != null)
                   Text(
-                    "${_formatDate(checkIn)} - ${_formatDate(checkOut)}"
+                    "${formatDate(checkIn)} - ${formatDate(checkOut)}"
                     "${nights != null ? ' · $nights gece' : ''} · ${item.guestCount} misafir",
                     style: const TextStyle(color: Colors.white38, fontSize: 11),
                   ),
@@ -314,11 +315,11 @@ class _HotelItemRow extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text("${_formatMoney(item.lineTotal)} ${item.currency}",
+              Text("${formatMoney(item.lineTotal)} ${item.currency}",
                   style: const TextStyle(
                       color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
               if (perNight != null)
-                Text("${_formatMoney(perNight)} / gece",
+                Text("${formatMoney(perNight)} / gece",
                     style: const TextStyle(color: Colors.white38, fontSize: 11)),
               if (item.quantity > 1)
                 Text("${item.quantity} oda",
@@ -368,7 +369,7 @@ class _ComparisonMiniCard extends StatelessWidget {
                 style: const TextStyle(color: Colors.white38, fontSize: 11)),
             const Spacer(),
             if (cheapest != null) ...[
-              Text("${_formatMoney(cheapest.totalPrice)} ${cheapest.currency}",
+              Text("${formatMoney(cheapest.totalPrice)} ${cheapest.currency}",
                   style: const TextStyle(
                       color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700)),
               Text("en ucuz: ${cheapest.platformName}",
@@ -380,7 +381,7 @@ class _ComparisonMiniCard extends StatelessWidget {
                     style: const TextStyle(color: Color(0xFF7FD98A), fontSize: 11)),
               if (showFlexibleLine)
                 Text(
-                  "ücretsiz iptalli: ${_formatMoney(flexible.totalPrice)} (${flexible.platformName})",
+                  "ücretsiz iptalli: ${formatMoney(flexible.totalPrice)} (${flexible.platformName})",
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: Colors.white54, fontSize: 10),
@@ -444,7 +445,7 @@ class HotelComparisonSheet extends StatelessWidget {
               ],
             ),
             Text(
-              "${group.roomType} · ${_formatDate(group.checkIn)} - ${_formatDate(group.checkOut)} · ${group.nights} gece",
+              "${group.roomType} · ${formatDate(group.checkIn)} - ${formatDate(group.checkOut)} · ${group.nights} gece",
               style: const TextStyle(color: Colors.white54, fontSize: 13),
             ),
             const SizedBox(height: 16),
@@ -511,7 +512,7 @@ class _OfferRow extends StatelessWidget {
               const Text("Müsait değil",
                   style: TextStyle(color: Colors.white38, fontSize: 12))
             else
-              Text("${_formatMoney(offer.totalPrice)} ${offer.currency}",
+              Text("${formatMoney(offer.totalPrice)} ${offer.currency}",
                   style: TextStyle(
                       color: isCheapest ? const Color(0xFF7FD98A) : Colors.white,
                       fontSize: 15,
@@ -554,7 +555,7 @@ class _RecommendationMiniCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: Colors.white38, fontSize: 11)),
           const Spacer(),
-          Text("${_formatMoney(hotel.pricePerNight)} ${hotel.currency} / gece",
+          Text("${formatMoney(hotel.pricePerNight)} ${hotel.currency} / gece",
               style: const TextStyle(
                   color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
           if (hotel.rating != null)
@@ -586,29 +587,12 @@ Color _seedColor(String seed) {
   return _seedPalette[index];
 }
 
-String _formatDate(DateTime d) =>
-    "${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}";
-
-String _formatRemaining(Duration d) {
-  if (d.inDays >= 1) return "${d.inDays} gün";
-  if (d.inHours >= 1) return "${d.inHours} saat";
-  return "${d.inMinutes} dk";
-}
-
 /// Tutma süresini tek bir cümle olarak anlatır; süre dolmuşsa bunu
 /// açıkça söyler ("süre doldu kaldı" gibi bozuk bir cümle çıkmasın diye).
 String _holdSentence(Duration? d) {
   if (d == null) return "";
   if (d.isNegative) return "tutma süresi doldu";
-  return "ödeme için ${_formatRemaining(d)} kaldı";
+  return "ödeme için ${formatRemaining(d)} kaldı";
 }
 
-String _formatMoney(double value) {
-  final s = value.toStringAsFixed(0);
-  final buffer = StringBuffer();
-  for (int i = 0; i < s.length; i++) {
-    if (i > 0 && (s.length - i) % 3 == 0) buffer.write('.');
-    buffer.write(s[i]);
-  }
-  return buffer.toString();
-}
+

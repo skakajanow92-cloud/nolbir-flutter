@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../models/feed_card/feed_card.dart';
 import '../../../models/accommodation.dart';
+import '../../../core/utils/formatters.dart';
 
 /// Konaklama Profili — beşinci profil modülü.
 /// Modül vurgu rengi: koyu gül-mor (mauve) — önceki dört modülden
@@ -206,14 +207,14 @@ class _ReservationMiniCard extends StatelessWidget {
                 style: const TextStyle(color: Colors.white54, fontSize: 12)),
             const SizedBox(height: 8),
             Text(
-              "${_formatDate(reservation.checkIn)} - ${_formatDate(reservation.checkOut)}",
+              "${formatDate(reservation.checkIn)} - ${formatDate(reservation.checkOut)}",
               style: const TextStyle(color: Colors.white70, fontSize: 12),
             ),
             Text("${reservation.nights} gece · ${reservation.guestCount} misafir",
                 style: const TextStyle(color: Colors.white38, fontSize: 11)),
             const Spacer(),
             Text(
-              "${_formatMoney(reservation.price)} ${reservation.currency}",
+              "${formatMoney(reservation.price)} ${reservation.currency}",
               style: const TextStyle(
                   color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700),
             ),
@@ -238,15 +239,4 @@ Color _hotelColor(String hotelName) {
   return _hotelPalette[index];
 }
 
-String _formatDate(DateTime d) =>
-    "${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}";
 
-String _formatMoney(double value) {
-  final s = value.toStringAsFixed(0);
-  final buffer = StringBuffer();
-  for (int i = 0; i < s.length; i++) {
-    if (i > 0 && (s.length - i) % 3 == 0) buffer.write('.');
-    buffer.write(s[i]);
-  }
-  return buffer.toString();
-}

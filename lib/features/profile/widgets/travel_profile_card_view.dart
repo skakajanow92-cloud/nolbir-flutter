@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../models/feed_card/feed_card.dart';
 import '../../../models/travel.dart';
+import '../../../core/utils/formatters.dart';
 
 /// Seyahat Profili — dördüncü profil modülü.
 /// Modül vurgu rengi: sıcak amber-turuncu — önceki modüllerin (bordo,
@@ -211,7 +212,7 @@ class _TicketMiniCard extends StatelessWidget {
                   color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700),
             ),
             const Spacer(),
-            Text(_formatDateTime(ticket.departureDateTime),
+            Text(formatDateTime(ticket.departureDateTime),
                 style: const TextStyle(color: Colors.white70, fontSize: 12)),
             if (ticket.seatNumber != null)
               Text("Koltuk ${ticket.seatNumber}",
@@ -244,10 +245,4 @@ Color _companyColor(String company) {
   return _companyPalette[index];
 }
 
-String _formatDateTime(DateTime d) {
-  final date =
-      "${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}";
-  final time =
-      "${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}";
-  return "$date · $time";
-}
+

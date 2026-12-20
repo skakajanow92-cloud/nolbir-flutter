@@ -3,6 +3,7 @@ import '../../../models/cart_card/cart_card.dart';
 import '../../../models/cart.dart';
 import '../../../models/hosting.dart';
 import '../../../models/hosting_cart.dart';
+import '../../../core/utils/formatters.dart';
 
 /// Hosting Sepeti Kartı — Sepet Kartları ailesinin dokuzuncu üyesi.
 ///
@@ -152,7 +153,7 @@ class _Header extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          "${_formatMoney(card.totalFirstPayment)} TRY",
+          "${formatMoney(card.totalFirstPayment)} TRY",
           style: const TextStyle(
             color: Colors.white,
             fontSize: 30,
@@ -168,7 +169,7 @@ class _Header extends StatelessWidget {
         ),
         const SizedBox(height: 2),
         Text(
-          "aylık karşılık ≈ ${_formatMoney(card.totalMonthlyEquivalent)} TRY",
+          "aylık karşılık ≈ ${formatMoney(card.totalMonthlyEquivalent)} TRY",
           style: const TextStyle(color: Colors.white54, fontSize: 12),
         ),
       ],
@@ -272,7 +273,7 @@ class _ProviderGroup extends StatelessWidget {
                 ),
               ),
               Text(
-                "ilk ödeme: ${_formatMoney(subtotal)} TRY",
+                "ilk ödeme: ${formatMoney(subtotal)} TRY",
                 style: const TextStyle(color: Colors.white54, fontSize: 11),
               ),
             ],
@@ -373,7 +374,7 @@ class _PlanRow extends StatelessWidget {
                         ),
                       if (setupFee != null && setupFee > 0)
                         _Chip(
-                          text: "Kurulum ${_formatMoney(setupFee)} TRY",
+                          text: "Kurulum ${formatMoney(setupFee)} TRY",
                           color: const Color(0xFFE0A030),
                         ),
                     ],
@@ -386,7 +387,7 @@ class _PlanRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  "${_formatMoney(item.lineTotal)} ${item.currency}",
+                  "${formatMoney(item.lineTotal)} ${item.currency}",
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 14,
@@ -539,23 +540,23 @@ class HostingPlanDetailSheet extends StatelessWidget {
               const _GroupLabel(text: "Ödeme"),
               _DetailRow(
                 label: "${item.hostingBillingCycle.label} Fiyat",
-                value: "${_formatMoney(item.lineTotal)} ${item.currency}",
+                value: "${formatMoney(item.lineTotal)} ${item.currency}",
               ),
               if (setupFee != null && setupFee > 0)
                 _DetailRow(
                   label: "Kurulum Ücreti",
                   value:
-                      "${_formatMoney(setupFee * item.quantity)} ${item.currency}",
+                      "${formatMoney(setupFee * item.quantity)} ${item.currency}",
                 ),
               _DetailRow(
                 label: "İlk Ödeme",
                 value:
-                    "${_formatMoney(item.hostingFirstPayment)} ${item.currency}",
+                    "${formatMoney(item.hostingFirstPayment)} ${item.currency}",
               ),
               _DetailRow(
                 label: "Aylık Karşılık",
                 value:
-                    "≈ ${_formatMoney(item.hostingLineMonthlyEquivalent)} ${item.currency}",
+                    "≈ ${formatMoney(item.hostingLineMonthlyEquivalent)} ${item.currency}",
               ),
             ],
           ),
@@ -665,7 +666,7 @@ class _ComparisonMiniCard extends StatelessWidget {
             const Spacer(),
             if (cheapest != null) ...[
               Text(
-                "${_formatMoney(cheapest.monthlyEquivalent)} ${cheapest.currency} / ay",
+                "${formatMoney(cheapest.monthlyEquivalent)} ${cheapest.currency} / ay",
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 16,
@@ -851,7 +852,7 @@ class _OfferRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    "${_formatMoney(offer.monthlyEquivalent)} / ay",
+                    "${formatMoney(offer.monthlyEquivalent)} / ay",
                     style: TextStyle(
                       color: isCheapest
                           ? const Color(0xFF7FD98A)
@@ -861,7 +862,7 @@ class _OfferRow extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    "${_formatMoney(offer.price)} ${offer.currency} · ${offer.billingCycle.label}",
+                    "${formatMoney(offer.price)} ${offer.currency} · ${offer.billingCycle.label}",
                     style: const TextStyle(color: Colors.white38, fontSize: 10),
                   ),
                 ],
@@ -919,7 +920,7 @@ class _AddOnMiniCard extends StatelessWidget {
             ),
           const Spacer(),
           Text(
-            "${_formatMoney(addOn.price)} ${addOn.currency} / ${addOn.billingCycle.label}",
+            "${formatMoney(addOn.price)} ${addOn.currency} / ${addOn.billingCycle.label}",
             style: const TextStyle(
               color: Colors.white,
               fontSize: 13,
@@ -967,12 +968,4 @@ Color _seedColor(String seed) {
   return _seedPalette[index];
 }
 
-String _formatMoney(double value) {
-  final s = value.toStringAsFixed(0);
-  final buffer = StringBuffer();
-  for (int i = 0; i < s.length; i++) {
-    if (i > 0 && (s.length - i) % 3 == 0) buffer.write('.');
-    buffer.write(s[i]);
-  }
-  return buffer.toString();
-}
+

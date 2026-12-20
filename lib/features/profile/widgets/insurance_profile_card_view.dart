@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../models/feed_card/feed_card.dart';
 import '../../../models/insurance.dart';
+import '../../../core/utils/formatters.dart';
 
 /// Sigorta Profili — üçüncü profil modülü.
 /// Modül vurgu rengi: koyu lacivert-indigo — Temel Bilgiler'in bordosundan,
@@ -150,7 +151,7 @@ class _PolicyMiniCard extends StatelessWidget {
                 style: const TextStyle(color: Colors.white70, fontSize: 13)),
             const Spacer(),
             Text(
-              "${_formatMoney(policy.coverageAmount)} ${policy.currency}",
+              "${formatMoney(policy.coverageAmount)} ${policy.currency}",
               style: const TextStyle(
                   color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
             ),
@@ -244,11 +245,11 @@ class PolicyDetailSheet extends StatelessWidget {
                 label: "Durum", value: policy.isActive ? "Aktif" : "Süresi Doldu"),
             _DetailRow(
                 label: "Teminat",
-                value: "${_formatMoney(policy.coverageAmount)} ${policy.currency}"),
+                value: "${formatMoney(policy.coverageAmount)} ${policy.currency}"),
             _DetailRow(
-                label: "Prim", value: "${_formatMoney(policy.premium)} ${policy.currency}"),
-            _DetailRow(label: "Başlangıç", value: _formatDate(policy.startDate)),
-            _DetailRow(label: "Bitiş", value: _formatDate(policy.endDate)),
+                label: "Prim", value: "${formatMoney(policy.premium)} ${policy.currency}"),
+            _DetailRow(label: "Başlangıç", value: formatDate(policy.startDate)),
+            _DetailRow(label: "Bitiş", value: formatDate(policy.endDate)),
           ],
         ),
       ),
@@ -300,15 +301,4 @@ Color _companyColor(String company) {
   return _companyPalette[index];
 }
 
-String _formatMoney(double value) {
-  final s = value.toStringAsFixed(0);
-  final buffer = StringBuffer();
-  for (int i = 0; i < s.length; i++) {
-    if (i > 0 && (s.length - i) % 3 == 0) buffer.write('.');
-    buffer.write(s[i]);
-  }
-  return buffer.toString();
-}
 
-String _formatDate(DateTime d) =>
-    "${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}";

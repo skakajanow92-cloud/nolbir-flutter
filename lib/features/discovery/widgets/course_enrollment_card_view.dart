@@ -3,6 +3,7 @@ import '../../../core/widgets/card_page_scaffold.dart';
 import '../../../models/product_card/product_card.dart';
 import '../../collection/widgets/save_to_collection_button.dart';
 import 'ecommerce_shared_widgets.dart';
+import '../../../core/utils/formatters.dart';
 
 class CourseEnrollmentCardView extends StatelessWidget {
   final CourseEnrollmentCard card;
@@ -13,8 +14,7 @@ class CourseEnrollmentCardView extends StatelessWidget {
   static const _baseEnd = Color(0xFF152030);
   static const accent = Color(0xFF3FA6E0);
 
-  String _formatDate(DateTime d) =>
-      "${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}";
+ 
 
   @override
   Widget build(BuildContext context) {
@@ -98,12 +98,12 @@ class CourseEnrollmentCardView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  "Sezon: ${_formatDate(card.seasonStart)} - ${_formatDate(card.seasonEnd)}",
+                  "Sezon: ${formatDate(card.seasonStart)} - ${formatDate(card.seasonEnd)}",
                   style: const TextStyle(color: Colors.white54, fontSize: 12),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  "Son kayıt: ${_formatDate(card.enrollmentDeadline)}",
+                  "Son kayıt: ${formatDate(card.enrollmentDeadline)}",
                   style: const TextStyle(color: Colors.white54, fontSize: 12),
                 ),
                 if (card.seatsTotal > 0) ...[

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:nolbir/core/widgets/page_aware_scroll_view.dart';
 import '../../../models/feed_card/feed_card.dart';
 import '../../../models/cargo.dart';
+import '../../../core/utils/formatters.dart';
 
 /// Kargo Profili — on beşinci profil modülü.
 ///
@@ -562,7 +563,7 @@ class _TimelineRow extends StatelessWidget {
                   style: const TextStyle(color: Colors.white54, fontSize: 12),
                 ),
                 Text(
-                  _formatDateTime(event.timestamp),
+                  formatDateTime(event.timestamp),
                   style: const TextStyle(color: Colors.white38, fontSize: 11),
                 ),
               ],
@@ -588,10 +589,4 @@ Color _companyColor(String seed) {
   return _companyPalette[index];
 }
 
-String _formatDateTime(DateTime d) {
-  final date =
-      "${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}";
-  final time =
-      "${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}";
-  return "$date · $time";
-}
+

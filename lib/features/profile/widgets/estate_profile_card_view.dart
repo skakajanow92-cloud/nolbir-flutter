@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:nolbir/core/widgets/page_aware_scroll_view.dart';
 import '../../../models/feed_card/feed_card.dart';
 import '../../../models/estate.dart';
+import '../../../core/utils/formatters.dart';
 
 /// Gayrimenkul Profili — on altinci profil modülü.
 ///
@@ -109,7 +110,7 @@ class _Header extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          total > 0 ? "${_formatMoney(total)} TRY" : "${card.properties.length} taşınmaz",
+          total > 0 ? "${formatMoney(total)} TRY" : "${card.properties.length} taşınmaz",
           style: const TextStyle(
               color: Colors.white, fontSize: 30, fontWeight: FontWeight.w700, height: 1.1),
         ),
@@ -172,9 +173,9 @@ class _StatsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final stats = <(String, String)>[
       ("Taşınmaz", "${card.properties.length}"),
-      ("Toplam Alan", "${_formatMoney(card.totalArea)} m²"),
+      ("Toplam Alan", "${formatMoney(card.totalArea)} m²"),
       ("Kirada", "${card.rentedCount}"),
-      ("Aylık Kira", _formatMoney(card.totalMonthlyRent)),
+      ("Aylık Kira", formatMoney(card.totalMonthlyRent)),
     ];
 
     return Wrap(
@@ -292,7 +293,7 @@ class _PropertyMiniCard extends StatelessWidget {
                 style: const TextStyle(color: Colors.white54, fontSize: 12)),
             const SizedBox(height: 6),
             Text(
-              "${_formatMoney(property.areaSqm)} m² · ${property.ownershipType.label}"
+              "${formatMoney(property.areaSqm)} m² · ${property.ownershipType.label}"
               "${property.ownershipType == OwnershipType.shared && property.sharePercent != null ? ' (%${property.sharePercent!.toStringAsFixed(0)})' : ''}",
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -301,7 +302,7 @@ class _PropertyMiniCard extends StatelessWidget {
             const Spacer(),
             if (property.currentValue != null)
               Text(
-                "${_formatMoney(property.currentValue!)} ${property.currency}",
+                "${formatMoney(property.currentValue!)} ${property.currency}",
                 style: const TextStyle(
                     color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700),
               ),
@@ -408,7 +409,7 @@ class PropertyDetailSheet extends StatelessWidget {
             if (deed.parcelSummary.isNotEmpty)
               _DetailRow(label: "Ada / Parsel", value: deed.parcelSummary),
             _DetailRow(label: "Tapu Müdürlüğü", value: deed.landRegistryOffice),
-            _DetailRow(label: "Tescil Tarihi", value: _formatDate(deed.registrationDate)),
+            _DetailRow(label: "Tescil Tarihi", value: formatDate(deed.registrationDate)),
             _DetailRow(
               label: "Mülkiyet",
               value: property.ownershipType == OwnershipType.shared &&
@@ -418,22 +419,22 @@ class PropertyDetailSheet extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             const _GroupLabel(text: "Değer"),
-            _DetailRow(label: "Alan", value: "${_formatMoney(property.areaSqm)} m²"),
+            _DetailRow(label: "Alan", value: "${formatMoney(property.areaSqm)} m²"),
             _DetailRow(
-                label: "Edinme Tarihi", value: _formatDate(property.acquisitionDate)),
+                label: "Edinme Tarihi", value: formatDate(property.acquisitionDate)),
             if (property.acquisitionPrice != null)
               _DetailRow(
                   label: "Edinme Bedeli",
                   value:
-                      "${_formatMoney(property.acquisitionPrice!)} ${property.currency}"),
+                      "${formatMoney(property.acquisitionPrice!)} ${property.currency}"),
             if (property.currentValue != null)
               _DetailRow(
                   label: "Güncel Değer",
-                  value: "${_formatMoney(property.currentValue!)} ${property.currency}"),
+                  value: "${formatMoney(property.currentValue!)} ${property.currency}"),
             if (property.isRentedOut && property.monthlyRent != null)
               _DetailRow(
                   label: "Aylık Kira",
-                  value: "${_formatMoney(property.monthlyRent!)} ${property.currency}"),
+                  value: "${formatMoney(property.monthlyRent!)} ${property.currency}"),
           ],
         ),
       ),
@@ -509,15 +510,4 @@ Color _propertyColor(String seed) {
   return _propertyPalette[index];
 }
 
-String _formatDate(DateTime d) =>
-    "${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}";
 
-String _formatMoney(double value) {
-  final s = value.toStringAsFixed(0);
-  final buffer = StringBuffer();
-  for (int i = 0; i < s.length; i++) {
-    if (i > 0 && (s.length - i) % 3 == 0) buffer.write('.');
-    buffer.write(s[i]);
-  }
-  return buffer.toString();
-}

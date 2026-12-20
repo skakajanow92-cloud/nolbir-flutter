@@ -3,6 +3,7 @@ import '../../../models/cart_card/cart_card.dart';
 import '../../../models/cart.dart';
 import '../../../models/event.dart';
 import '../../../models/event_ticket_cart.dart';
+import '../../../core/utils/formatters.dart';
 
 /// Etkinlik Bileti Sepeti Kartı — Sepet Kartları ailesinin sekizinci üyesi.
 ///
@@ -150,7 +151,7 @@ class _Header extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          "${_formatMoney(card.cart.subtotal)} TRY",
+          "${formatMoney(card.cart.subtotal)} TRY",
           style: const TextStyle(
             color: Colors.white,
             fontSize: 30,
@@ -334,7 +335,7 @@ class _TicketRow extends StatelessWidget {
                   ),
                   if (date != null)
                     Text(
-                      _formatDateTime(date),
+                      formatDateTime(date),
                       style: const TextStyle(
                         color: Colors.white38,
                         fontSize: 11,
@@ -368,7 +369,7 @@ class _TicketRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  "${_formatMoney(item.lineTotal)} ${item.currency}",
+                  "${formatMoney(item.lineTotal)} ${item.currency}",
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 14,
@@ -457,7 +458,7 @@ class TicketEntrySheet extends StatelessWidget {
                   : item.eventVenue,
             ),
             if (date != null)
-              _DetailRow(label: "Tarih / Saat", value: _formatDateTime(date)),
+              _DetailRow(label: "Tarih / Saat", value: formatDateTime(date)),
             const SizedBox(height: 16),
             const _GroupLabel(text: "Giriş Bilgileri"),
             if (item.isGeneralAdmission)
@@ -477,7 +478,7 @@ class TicketEntrySheet extends StatelessWidget {
             _DetailRow(label: "Bilet Adedi", value: "${item.quantity}"),
             _DetailRow(
               label: "Tutar",
-              value: "${_formatMoney(item.lineTotal)} ${item.currency}",
+              value: "${formatMoney(item.lineTotal)} ${item.currency}",
             ),
             if (hold != null)
               _DetailRow(
@@ -595,11 +596,11 @@ class _RecommendationMiniCard extends StatelessWidget {
           ),
           const Spacer(),
           Text(
-            _formatDateTime(event.eventDateTime),
+            formatDateTime(event.eventDateTime),
             style: const TextStyle(color: Colors.white54, fontSize: 11),
           ),
           Text(
-            "${_formatMoney(event.fromPrice)} ${event.currency}'den",
+            "${formatMoney(event.fromPrice)} ${event.currency}'den",
             style: const TextStyle(
               color: Colors.white,
               fontSize: 14,
@@ -636,34 +637,16 @@ Color _seedColor(String seed) {
   return _seedPalette[index];
 }
 
-String _formatDateTime(DateTime d) {
-  final date =
-      "${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}";
-  final time =
-      "${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}";
-  return "$date · $time";
-}
 
-String _formatRemaining(Duration d) {
-  if (d.inDays >= 1) return "${d.inDays} gün";
-  if (d.inHours >= 1) return "${d.inHours} saat";
-  return "${d.inMinutes} dk";
-}
+
+
 
 /// Tutma süresini tek bir cümle olarak anlatır; süre dolmuşsa bunu açıkça
 /// söyler (bkz. hotel_cart_card_view.dart'taki aynı yardımcı).
 String _holdSentence(Duration? d) {
   if (d == null) return "";
   if (d.isNegative) return "tutma süresi doldu";
-  return "ödeme için ${_formatRemaining(d)} kaldı";
+  return "ödeme için ${formatRemaining(d)} kaldı";
 }
 
-String _formatMoney(double value) {
-  final s = value.toStringAsFixed(0);
-  final buffer = StringBuffer();
-  for (int i = 0; i < s.length; i++) {
-    if (i > 0 && (s.length - i) % 3 == 0) buffer.write('.');
-    buffer.write(s[i]);
-  }
-  return buffer.toString();
-}
+

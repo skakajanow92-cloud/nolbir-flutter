@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../models/cart_card/cart_card.dart';
 import '../../../models/cart.dart';
 import '../../../models/bank_cart.dart';
+import '../../../core/utils/formatters.dart';
 
 /// Banka Ürünleri Sepeti Kartı — Sepet Kartları ailesinin altıncı üyesi.
 ///
@@ -288,7 +289,7 @@ class _BankItemRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Text("${_formatMoney(item.lineTotal)} ${item.currency}",
+              Text("${formatMoney(item.lineTotal)} ${item.currency}",
                   style: const TextStyle(
                       color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
             ],
@@ -409,7 +410,7 @@ class _TimelineRow extends StatelessWidget {
                 Text(step.status.label,
                     style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w600)),
                 if (step.completedAt != null)
-                  Text(_formatDateTime(step.completedAt!),
+                  Text(formatDateTime(step.completedAt!),
                       style: const TextStyle(color: Colors.white38, fontSize: 11)),
                 if (step.note != null)
                   Text(step.note!,
@@ -647,20 +648,6 @@ Color _seedColor(String seed) {
   return _seedPalette[index];
 }
 
-String _formatDateTime(DateTime d) {
-  final date =
-      "${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}";
-  final time =
-      "${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}";
-  return "$date · $time";
-}
 
-String _formatMoney(double value) {
-  final s = value.toStringAsFixed(0);
-  final buffer = StringBuffer();
-  for (int i = 0; i < s.length; i++) {
-    if (i > 0 && (s.length - i) % 3 == 0) buffer.write('.');
-    buffer.write(s[i]);
-  }
-  return buffer.toString();
-}
+
+

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:nolbir/core/widgets/page_aware_scroll_view.dart';
 import '../../../models/feed_card/feed_card.dart';
 import '../../../models/taxi.dart';
+import '../../../core/utils/formatters.dart';
 
 /// Taksi Profili — on dördüncü profil modülü.
 ///
@@ -177,7 +178,7 @@ class _Header extends StatelessWidget {
         ),
         if (location != null) ...[
           const SizedBox(height: 2),
-          Text("son güncelleme: ${_formatDateTime(location!.updatedAt)}",
+          Text("son güncelleme: ${formatDateTime(location!.updatedAt)}",
               style: const TextStyle(color: Colors.white38, fontSize: 12)),
         ],
       ],
@@ -492,10 +493,4 @@ Color _seedColor(String seed) {
   return _seedPalette[index];
 }
 
-String _formatDateTime(DateTime d) {
-  final date =
-      "${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}";
-  final time =
-      "${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}";
-  return "$date · $time";
-}
+

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:nolbir/core/widgets/page_aware_scroll_view.dart';
 import '../../../models/feed_card/feed_card.dart';
 import '../../../models/event.dart';
+import '../../../core/utils/formatters.dart';
 
 /// Eğlence & Bilet Profili — on ikinci profil modülü.
 ///
@@ -341,7 +342,7 @@ class _TicketMiniCard extends StatelessWidget {
             ),
             const Spacer(),
             Text(
-              _formatDateTime(ticket.eventDateTime),
+              formatDateTime(ticket.eventDateTime),
               style: const TextStyle(color: Colors.white70, fontSize: 12),
             ),
             if (ticket.seat != null)
@@ -421,10 +422,4 @@ Color _eventColor(String name) {
   return _eventPalette[index];
 }
 
-String _formatDateTime(DateTime d) {
-  final date =
-      "${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}";
-  final time =
-      "${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}";
-  return "$date · $time";
-}
+

@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import '../../../models/shareholder_application.dart';
 import '../../verification/widgets/full_access_gate.dart';
 import '../application/shareholder_providers.dart';
+import '../../../core/utils/formatters.dart';
 
 /// Holding'e Ortaklık Başvurusu — 5 adımlı sihirbaz.
 ///
@@ -647,7 +648,7 @@ class _FinancialsStep extends StatelessWidget {
         if (draft.totalContribution > 0) ...[
           const SizedBox(height: 12),
           Text(
-            "Toplam katkı: ${_formatMoney(draft.totalContribution)} TRY",
+            "Toplam katkı: ${formatMoney(draft.totalContribution)} TRY",
             style: const TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.w700,
@@ -698,7 +699,7 @@ class _AssetTile extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  "${asset.type.label} · ${_formatMoney(asset.estimatedValue)} ${asset.currency}"
+                  "${asset.type.label} · ${formatMoney(asset.estimatedValue)} ${asset.currency}"
                   "${asset.proofDocument != null ? ' · Belge eklendi' : ' · Belge eksik'}",
                   style: TextStyle(
                     color: asset.proofDocument != null
@@ -873,7 +874,7 @@ class _ReviewStep extends StatelessWidget {
           "Talep Edilen Hisse",
           "%${draft.requestedEquityPercent.toStringAsFixed(1)}",
         ),
-        _row("Toplam Katkı", "${_formatMoney(draft.totalContribution)} TRY"),
+        _row("Toplam Katkı", "${formatMoney(draft.totalContribution)} TRY"),
         _row("Yüklenen Belge", "${draft.documents.length}"),
         _row("Varlık Sayısı", "${draft.assetContributions.length}"),
         const SizedBox(height: 12),
@@ -932,12 +933,4 @@ IconData _iconForAsset(AssetType type) => switch (type) {
   AssetType.other => Icons.inventory_2_outlined,
 };
 
-String _formatMoney(double value) {
-  final s = value.toStringAsFixed(0);
-  final buffer = StringBuffer();
-  for (int i = 0; i < s.length; i++) {
-    if (i > 0 && (s.length - i) % 3 == 0) buffer.write('.');
-    buffer.write(s[i]);
-  }
-  return buffer.toString();
-}
+

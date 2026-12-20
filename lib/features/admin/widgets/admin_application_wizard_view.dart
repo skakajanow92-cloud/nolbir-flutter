@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/widgets/document_upload_tile.dart';
 import '../../../models/admin_application.dart';
 import '../application/admin_providers.dart';
+import '../../../core/utils/formatters.dart';
 
 /// Maaşlı admin pozisyonu başvuru sihirbazı — 5 adım:
 /// 1) Pozisyon & kişisel bilgiler  2) Deneyim & beklentiler
@@ -293,7 +294,7 @@ class _AdminApplicationWizardViewState
           icon: const Icon(Icons.event_outlined, size: 18),
           label: Text(_availableFrom == null
               ? "Başlayabileceğin Tarihi Seç"
-              : "Başlangıç: ${_formatDate(_availableFrom!)}"),
+              : "Başlangıç: ${formatDate(_availableFrom!)}"),
         ),
         const SizedBox(height: 12),
         _field(_coverLetter, "Ön Yazı (kısaca kendini tanıt)", maxLines: 5),
@@ -363,11 +364,11 @@ class _AdminApplicationWizardViewState
         _row(
           "Beklenen Maaş",
           draft.expectedMonthlySalary > 0
-              ? "${_formatMoney(draft.expectedMonthlySalary)} ${draft.currency}"
+              ? "${formatMoney(draft.expectedMonthlySalary)} ${draft.currency}"
               : "",
         ),
         _row("Başlangıç",
-            draft.availableFrom == null ? "" : _formatDate(draft.availableFrom!)),
+            draft.availableFrom == null ? "" : formatDate(draft.availableFrom!)),
         _row("Zorunlu Belgeler",
             "${draft.completedDocumentSlotCount}/${draft.requiredDocumentSlotCount}"),
         const SizedBox(height: 8),
@@ -492,15 +493,4 @@ class _AdminApplicationWizardViewState
   }
 }
 
-String _formatDate(DateTime d) =>
-    "${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}";
 
-String _formatMoney(double value) {
-  final s = value.toStringAsFixed(0);
-  final buffer = StringBuffer();
-  for (int i = 0; i < s.length; i++) {
-    if (i > 0 && (s.length - i) % 3 == 0) buffer.write('.');
-    buffer.write(s[i]);
-  }
-  return buffer.toString();
-}

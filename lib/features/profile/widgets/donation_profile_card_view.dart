@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:nolbir/core/widgets/page_aware_scroll_view.dart';
 import '../../../models/feed_card/feed_card.dart';
 import '../../../models/donation.dart';
+import '../../../core/utils/formatters.dart';
 
 /// Bağış Profili — yedinci profil modülü.
 ///
@@ -114,7 +115,7 @@ class _Header extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          "${_formatMoney(card.totalDonated)} TRY",
+          "${formatMoney(card.totalDonated)} TRY",
           style: const TextStyle(
               color: Colors.white, fontSize: 30, fontWeight: FontWeight.w700, height: 1.1),
         ),
@@ -291,12 +292,12 @@ class _DonationMiniCard extends StatelessWidget {
           ),
           const Spacer(),
           Text(
-            "${_formatMoney(donation.amount)} ${donation.currency}",
+            "${formatMoney(donation.amount)} ${donation.currency}",
             style: const TextStyle(
                 color: Colors.white, fontSize: 17, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 4),
-          Text(_formatDate(donation.date),
+          Text(formatDate(donation.date),
               style: const TextStyle(color: Colors.white70, fontSize: 11)),
           if (donation.isRecurring) ...[
             const SizedBox(height: 4),
@@ -324,15 +325,4 @@ Color _orgColor(String name) {
   return _orgPalette[index];
 }
 
-String _formatDate(DateTime d) =>
-    "${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}";
 
-String _formatMoney(double value) {
-  final s = value.toStringAsFixed(0);
-  final buffer = StringBuffer();
-  for (int i = 0; i < s.length; i++) {
-    if (i > 0 && (s.length - i) % 3 == 0) buffer.write('.');
-    buffer.write(s[i]);
-  }
-  return buffer.toString();
-}

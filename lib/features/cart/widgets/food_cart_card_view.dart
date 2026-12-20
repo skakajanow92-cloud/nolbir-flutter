@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../models/cart_card/cart_card.dart';
 import '../../../models/cart.dart';
 import '../../../models/food_cart.dart';
+import '../../../core/utils/formatters.dart';
 
 /// Yemek Sepeti Kartı — Sepet Kartları ailesinin beşinci üyesi.
 ///
@@ -133,7 +134,7 @@ class _Header extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          "${_formatMoney(cart.subtotal)} TRY",
+          "${formatMoney(cart.subtotal)} TRY",
           style: const TextStyle(
               color: Colors.white, fontSize: 30, fontWeight: FontWeight.w700, height: 1.1),
         ),
@@ -262,7 +263,7 @@ class _FoodItemRow extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text("${_formatMoney(item.lineTotal)} ${item.currency}",
+              Text("${formatMoney(item.lineTotal)} ${item.currency}",
                   style: const TextStyle(
                       color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
               if (item.quantity > 1)
@@ -322,7 +323,7 @@ class _BusinessMiniCard extends StatelessWidget {
           Text("${business.estimatedDeliveryMinutes} dk teslimat",
               style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600)),
           if (business.minOrderAmount != null)
-            Text("min. ${_formatMoney(business.minOrderAmount!)} TRY",
+            Text("min. ${formatMoney(business.minOrderAmount!)} TRY",
                 style: const TextStyle(color: Colors.white38, fontSize: 10)),
         ],
       ),
@@ -370,7 +371,7 @@ class _DishMiniCard extends StatelessWidget {
               style: const TextStyle(
                   color: Colors.white, fontSize: 14, fontWeight: FontWeight.w700)),
           const Spacer(),
-          Text("${_formatMoney(dish.price)} ${dish.currency}",
+          Text("${formatMoney(dish.price)} ${dish.currency}",
               style: const TextStyle(
                   color: Colors.white, fontSize: 15, fontWeight: FontWeight.w700)),
           Text(dish.businessName,
@@ -397,12 +398,4 @@ Color _seedColor(String seed) {
   return _seedPalette[index];
 }
 
-String _formatMoney(double value) {
-  final s = value.toStringAsFixed(0);
-  final buffer = StringBuffer();
-  for (int i = 0; i < s.length; i++) {
-    if (i > 0 && (s.length - i) % 3 == 0) buffer.write('.');
-    buffer.write(s[i]);
-  }
-  return buffer.toString();
-}
+

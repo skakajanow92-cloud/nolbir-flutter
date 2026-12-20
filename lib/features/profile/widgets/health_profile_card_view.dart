@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:nolbir/core/widgets/page_aware_scroll_view.dart';
 import '../../../models/feed_card/feed_card.dart';
 import '../../../models/health.dart';
+import '../../../core/utils/formatters.dart';
 
 /// Sağlık Profili — on birinci profil modülü.
 ///
@@ -317,7 +318,7 @@ class _AppointmentMiniCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(color: Colors.white54, fontSize: 12)),
             const Spacer(),
-            Text(_formatDateTime(appointment.dateTime),
+            Text(formatDateTime(appointment.dateTime),
                 style: const TextStyle(color: Colors.white70, fontSize: 12)),
             Text(appointment.type.label,
                 style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600)),
@@ -405,10 +406,4 @@ Color _seedColor(String seed) {
   return _seedPalette[index];
 }
 
-String _formatDateTime(DateTime d) {
-  final date =
-      "${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}";
-  final time =
-      "${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}";
-  return "$date · $time";
-}
+

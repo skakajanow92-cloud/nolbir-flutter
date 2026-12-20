@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../models/feed_card/feed_card.dart';
 import '../../../models/wallet.dart';
+import '../../../core/utils/formatters.dart';
 
 /// Cüzdan Profili — ikinci profil modülü.
 ///
@@ -63,7 +64,9 @@ class WalletProfileCardView extends StatelessWidget {
                       ),
               ),
               const SizedBox(height: 28),
-              _SectionLabel(text: "Kredi Kartlarım (${card.creditCards.length})"),
+              _SectionLabel(
+                text: "Kredi Kartlarım (${card.creditCards.length})",
+              ),
               const SizedBox(height: 12),
               SizedBox(
                 height: 152,
@@ -97,24 +100,33 @@ class _Header extends StatelessWidget {
       children: [
         const Row(
           children: [
-            Icon(Icons.account_balance_wallet_outlined,
-                color: WalletProfileCardView.moduleAccent, size: 20),
+            Icon(
+              Icons.account_balance_wallet_outlined,
+              color: WalletProfileCardView.moduleAccent,
+              size: 20,
+            ),
             SizedBox(width: 8),
-            Text("Cüzdan", style: TextStyle(color: Colors.white54, fontSize: 14)),
+            Text(
+              "Cüzdan",
+              style: TextStyle(color: Colors.white54, fontSize: 14),
+            ),
           ],
         ),
         const SizedBox(height: 6),
         Text(
           "${card.totalBalance.toStringAsFixed(2)} TRY",
           style: const TextStyle(
-              color: Colors.white,
-              fontSize: 32,
-              fontWeight: FontWeight.w700,
-              height: 1.1),
+            color: Colors.white,
+            fontSize: 32,
+            fontWeight: FontWeight.w700,
+            height: 1.1,
+          ),
         ),
         const SizedBox(height: 2),
-        const Text("toplam bakiye (vadesiz + vadeli)",
-            style: TextStyle(color: Colors.white38, fontSize: 13)),
+        const Text(
+          "toplam bakiye (vadesiz + vadeli)",
+          style: TextStyle(color: Colors.white38, fontSize: 13),
+        ),
       ],
     );
   }
@@ -128,9 +140,14 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Text(text,
-          style: const TextStyle(
-              color: Colors.white70, fontSize: 15, fontWeight: FontWeight.w600)),
+      child: Text(
+        text,
+        style: const TextStyle(
+          color: Colors.white70,
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
     );
   }
 }
@@ -145,7 +162,10 @@ class _EmptyHint extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Align(
         alignment: Alignment.centerLeft,
-        child: Text(text, style: const TextStyle(color: Colors.white38, fontSize: 13)),
+        child: Text(
+          text,
+          style: const TextStyle(color: Colors.white38, fontSize: 13),
+        ),
       ),
     );
   }
@@ -179,7 +199,10 @@ class _AccountMiniCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                      color: Colors.white, fontWeight: FontWeight.w600, fontSize: 14),
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                  ),
                 ),
               ),
               const SizedBox(width: 6),
@@ -190,25 +213,27 @@ class _AccountMiniCard extends StatelessWidget {
           Text(
             "${account.balance.toStringAsFixed(2)} ${account.currency}",
             style: const TextStyle(
-                color: Colors.white, fontSize: 19, fontWeight: FontWeight.w700),
+              color: Colors.white,
+              fontSize: 19,
+              fontWeight: FontWeight.w700,
+            ),
           ),
           const SizedBox(height: 4),
           if (isTimeDeposit && account.maturityDate != null)
             Text(
-              "Vade: ${_formatDate(account.maturityDate!)}"
+              "Vade: ${formatDate(account.maturityDate!)}"
               "${account.interestRate != null ? ' · %${account.interestRate}' : ''}",
               style: const TextStyle(color: Colors.white54, fontSize: 11),
             )
           else
-            const Text("Anında kullanılabilir",
-                style: TextStyle(color: Colors.white38, fontSize: 11)),
+            const Text(
+              "Anında kullanılabilir",
+              style: TextStyle(color: Colors.white38, fontSize: 11),
+            ),
         ],
       ),
     );
   }
-
-  String _formatDate(DateTime d) =>
-      "${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}";
 }
 
 class _TypeBadge extends StatelessWidget {
@@ -224,9 +249,14 @@ class _TypeBadge extends StatelessWidget {
         color: color.withValues(alpha: 0.45),
         borderRadius: BorderRadius.circular(20),
       ),
-      child: Text(label,
-          style: const TextStyle(
-              color: Colors.white, fontSize: 10, fontWeight: FontWeight.w600)),
+      child: Text(
+        label,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 10,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
     );
   }
 }
@@ -257,19 +287,29 @@ class _CreditCardMiniCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Flexible(
-                child: Text(card.bankName,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13)),
+                child: Text(
+                  card.bankName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                  ),
+                ),
               ),
               const Icon(Icons.credit_card, color: Colors.white70, size: 18),
             ],
           ),
           const Spacer(),
-          Text(card.maskedNumber,
-              style: const TextStyle(
-                  color: Colors.white, fontSize: 15, letterSpacing: 1.5)),
+          Text(
+            card.maskedNumber,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 15,
+              letterSpacing: 1.5,
+            ),
+          ),
           const SizedBox(height: 10),
           ClipRRect(
             borderRadius: BorderRadius.circular(4),

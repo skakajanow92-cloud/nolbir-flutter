@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:nolbir/core/widgets/page_aware_scroll_view.dart';
 import '../../../models/feed_card/feed_card.dart';
 import '../../../models/sport.dart';
+import '../../../core/utils/formatters.dart';
 
 /// Spor Profili — yirminci profil modülü.
 ///
@@ -319,7 +320,7 @@ class _SessionMiniCard extends StatelessWidget {
             ),
           const SizedBox(height: 4),
           Text(
-            _formatDate(session.date),
+            formatDate(session.date),
             style: const TextStyle(color: Colors.white38, fontSize: 11),
           ),
         ],
@@ -463,5 +464,4 @@ Color _seedColor(String seed) {
   return _seedPalette[index];
 }
 
-String _formatDate(DateTime d) =>
-    "${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}";
+

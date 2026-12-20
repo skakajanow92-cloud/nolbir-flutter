@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../models/feed_card/feed_card.dart';
 import '../../../models/portfolio.dart';
 import '../../../core/widgets/page_aware_scroll_view.dart';
+import '../../../core/utils/formatters.dart';
 
 /// Portföy Profili — on dokuzuncu profil modülü.
 ///
@@ -113,7 +114,7 @@ class _Header extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          "${_formatMoney(card.totalValue)} TRY",
+          "${formatMoney(card.totalValue)} TRY",
           style: const TextStyle(
               color: Colors.white, fontSize: 30, fontWeight: FontWeight.w700, height: 1.1),
         ),
@@ -123,7 +124,7 @@ class _Header extends StatelessWidget {
             Icon(isProfit ? Icons.arrow_upward : Icons.arrow_downward, color: glColor, size: 14),
             const SizedBox(width: 4),
             Text(
-              "${isProfit ? '+' : ''}${_formatMoney(card.totalGainLoss)} TRY "
+              "${isProfit ? '+' : ''}${formatMoney(card.totalGainLoss)} TRY "
               "(${isProfit ? '+' : ''}${card.totalGainLossPercent.toStringAsFixed(1)}%)",
               style: TextStyle(color: glColor, fontSize: 13, fontWeight: FontWeight.w600),
             ),
@@ -202,7 +203,7 @@ class _BrokerageSection extends StatelessWidget {
                 ),
               ),
               Text(
-                "${_formatMoney(brokerage.totalValue)} TRY",
+                "${formatMoney(brokerage.totalValue)} TRY",
                 style: const TextStyle(color: Colors.white54, fontSize: 12),
               ),
             ],
@@ -270,7 +271,7 @@ class _PortfolioCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            "${_formatMoney(portfolio.totalValue)} TRY",
+            "${formatMoney(portfolio.totalValue)} TRY",
             style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w700),
           ),
           Text(
@@ -362,7 +363,7 @@ class _TransactionMiniCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            "${t.quantity} × ${_formatMoney(t.price)} ${t.currency}",
+            "${t.quantity} × ${formatMoney(t.price)} ${t.currency}",
             style: const TextStyle(color: Colors.white70, fontSize: 11),
           ),
           Text(
@@ -372,7 +373,7 @@ class _TransactionMiniCard extends StatelessWidget {
             style: const TextStyle(color: Colors.white38, fontSize: 10),
           ),
           const Spacer(),
-          Text(_formatDate(t.date),
+          Text(formatDate(t.date),
               style: const TextStyle(color: Colors.white38, fontSize: 10)),
         ],
       ),
@@ -400,15 +401,4 @@ Color _brokerageColor(String name) {
   return _brokeragePalette[index];
 }
 
-String _formatDate(DateTime d) =>
-    "${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}";
 
-String _formatMoney(double value) {
-  final s = value.toStringAsFixed(0);
-  final buffer = StringBuffer();
-  for (int i = 0; i < s.length; i++) {
-    if (i > 0 && (s.length - i) % 3 == 0) buffer.write('.');
-    buffer.write(s[i]);
-  }
-  return buffer.toString();
-}

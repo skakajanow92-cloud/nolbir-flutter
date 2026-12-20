@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../models/feed_card/feed_card.dart';
 import '../../../models/channel.dart';
+import '../../../core/utils/formatters.dart';
 
 /// Kanallar Profili — onuncu profil modülü.
 ///
@@ -116,8 +117,8 @@ class _StatsGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final stats = <(String, String)>[
-      ("Abone", _formatCompact(card.totalSubscribers)),
-      ("İzlenme", _formatCompact(card.totalViews)),
+      ("Abone", formatCompactCount(card.totalSubscribers)),
+      ("İzlenme", formatCompactCount(card.totalViews)),
       ("Video", "${card.totalVideos}"),
       ("İncelenmemiş", "${card.totalUnreviewedComments}"),
     ];
@@ -225,11 +226,11 @@ class _ChannelMiniCard extends StatelessWidget {
                   style: const TextStyle(color: Colors.white54, fontSize: 12)),
             const Spacer(),
             Text(
-              "${_formatCompact(channel.subscriberCount)} abone",
+              "${formatCompactCount(channel.subscriberCount)} abone",
               style: const TextStyle(
                   color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
             ),
-            Text("${channel.videoCount} video · ${_formatCompact(channel.totalViews)} izlenme",
+            Text("${channel.videoCount} video · ${formatCompactCount(channel.totalViews)} izlenme",
                 style: const TextStyle(color: Colors.white38, fontSize: 11)),
             if (unreviewed > 0) ...[
               const SizedBox(height: 8),
@@ -379,8 +380,8 @@ class _VideoRow extends StatelessWidget {
                         color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 2),
                 Text(
-                  "${_formatCompact(video.viewCount)} izlenme · "
-                  "${video.commentCount} yorum · ${_formatDuration(video.duration)}",
+                  "${formatCompactCount(video.viewCount)} izlenme · "
+                  "${video.commentCount} yorum · ${formatClockDuration(video.duration)}",
                   style: const TextStyle(color: Colors.white38, fontSize: 11),
                 ),
               ],
@@ -448,14 +449,4 @@ Color _channelColor(String name) {
   return _channelPalette[index];
 }
 
-String _formatCompact(int value) {
-  if (value >= 1000000) return "${(value / 1000000).toStringAsFixed(1)}M";
-  if (value >= 1000) return "${(value / 1000).toStringAsFixed(1)}B";
-  return "$value";
-}
 
-String _formatDuration(Duration d) {
-  final minutes = d.inMinutes;
-  final seconds = d.inSeconds % 60;
-  return "$minutes:${seconds.toString().padLeft(2, '0')}";
-}

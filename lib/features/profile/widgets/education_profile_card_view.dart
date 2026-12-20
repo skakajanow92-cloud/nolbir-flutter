@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../models/feed_card/feed_card.dart';
 import '../../../models/education.dart';
 import '../../../core/widgets/page_aware_scroll_view.dart';
+import '../../../core/utils/formatters.dart';
 
 /// Eğitim Profili — on üçüncü profil modülü.
 ///
@@ -301,7 +302,7 @@ class _ProgramCard extends StatelessWidget {
             ),
             if (program.nextRenewalDate != null)
               Text(
-                "Sonraki: ${_formatDate(program.nextRenewalDate!)}",
+                "Sonraki: ${formatDate(program.nextRenewalDate!)}",
                 style: const TextStyle(color: Colors.white70, fontSize: 11),
               ),
           ] else if (program.isOngoing) ...[
@@ -321,7 +322,7 @@ class _ProgramCard extends StatelessWidget {
             ),
           ] else ...[
             Text(
-              "${_formatDate(program.startDate)} - ${_formatDate(program.endDate!)}",
+              "${formatDate(program.startDate)} - ${formatDate(program.endDate!)}",
               style: const TextStyle(color: Colors.white70, fontSize: 11),
             ),
             if (program.hasCertificate) ...[
@@ -379,5 +380,3 @@ Color _institutionColor(String name) {
   return _institutionPalette[index];
 }
 
-String _formatDate(DateTime d) =>
-    "${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}";
