@@ -5,35 +5,17 @@ import '../../../data/repositories/auth_repository.dart';
 
 part 'auth_providers.g.dart';
 
-/// Hangi `AuthRepository` implementasyonunun kullanılacağı — bugün mock,
-/// gerçek backend'e geçerken TEK satır: `MockAuthRepository()` ->
-/// `DioAuthRepository()`. Diğer tüm repository provider'larıyla
-/// (`cartRepositoryProvider`, `collectionRepositoryProvider`,
-/// `mediaUploaderProvider`) AYNI desen.
+/// Hangi `AuthRepository` implementasyonunun kullanılacağı.
 @riverpod
 AuthRepository authRepository(Ref ref) => DioAuthRepository();
 
 /// Kullanıcının oturum durumu.
-///
-/// Artık GERÇEK bir akış: `login`/`register` `AuthRepository`'yi çağırır,
-/// başarılı olursa token'ı `SecureTokenStorage`'a kalıcı olarak yazar ve
-/// `ApiAuthContext.token`'ı günceller (böylece `ApiClient`'ın sonraki TÜM
-/// istekleri otomatik olarak yetkilendirilmiş olur). `build()` açılışta
-/// `SecureTokenStorage`'da kayıtlı bir token olup olmadığını kontrol eder —
-/// varsa oturum otomatik geri yüklenir, kullanıcı her uygulama açılışında
-/// yeniden giriş yapmak zorunda kalmaz.
-///
-/// NOT: appNo gibi hassas olmayan oturum verisi kasıtlı olarak burada
-/// tutulmuyor — `SecureTokenStorage`'ın sorumluluğu sadece token/refresh
-/// token (bkz. o dosyadaki doc comment). appNo şimdilik sadece
-/// `ApiAuthContext.extraHeaders`'a yazılıyor, kalıcı saklanması gerekirse
-/// bu iş `LocalStore` (Hive) tarafına taşınır.
 @riverpod
 class IsUser extends _$IsUser {
   @override
   bool build() {
     _restoreSession();
-    return false; // ilk render'da senkron dönüş — kurtarma bitince state güncellenir
+    return false;
   }
 
   Future<void> _restoreSession() async {
@@ -43,36 +25,45 @@ class IsUser extends _$IsUser {
     state = true;
   }
 
-  /// Giriş formunun "Giriş Yap" butonundan çağrılır.
-  /// identifier: T.C. kimlik no / e-posta / telefondan biri olabilir.
-  ///
-  /// Hata durumunda `ApiException` (veya mock'taki validasyon hatası)
-  /// fırlatılır — çağıran widget (`LoginRegisterCardView`) bunu
-  /// try/catch ile yakalayıp kullanıcıya gösterir, state DEĞİŞMEZ.
+  /// Kayıt adım 1: email'e doğrulama kodu gönderir.
+  Future<Map<String, dynamic>> requestRegistrationCode({required String email}) {
+    return ref.read(authRepositoryProvider).requestRegistrationCode(email: email);
+  }
+
+  /// Kayıt adım 2: kod + email + password (+ opsiyonel alanlar) ile kayıt.
+  Future<void> register({
+    required String email,
+    required String code,
+    required String password,
+    String? userName,
+    String? fullName,
+    String? phoneNo,
+    String? birthDate,
+    String? gender,
+    int? currencyCode,
+  }) async {
+    final result = await ref.read(authRepositoryProvider).register(
+      email: email,
+      code: code,
+      password: password,
+      userName: userName,
+      fullName: fullName,
+      phoneNo: phoneNo,
+      birthDate: birthDate,
+      gender: gender,
+      currencyCode: currencyCode,
+    );
+    await _applySession(result);
+  }
+
   Future<void> login({
     required String identifier,
     required String password,
   }) async {
-    final result = await ref
-        .read(authRepositoryProvider)
-        .login(identifier: identifier, password: password);
-    await _applySession(result);
-  }
-
-  /// Kayıt formunun "Kayıt Ol" butonundan çağrılır.
-  ///
-  /// VARSAYIM: Kayıt sonrası otomatik giriş yapılmış sayılıyor (yaygın bir
-  /// UX tercihi, mock'taki önceki davranışla aynı) — backend bağlanırken
-  /// bu davranış değişebilir, örneğin e-posta doğrulaması beklenen bir ara
-  /// adım eklenebilir (bkz. `models/form_card/email_verification_form_card.dart`,
-  /// henüz bağlanmadı).
-  Future<void> register({
-    required String email,
-    required String password,
-  }) async {
-    final result = await ref
-        .read(authRepositoryProvider)
-        .register(email: email, password: password);
+    final result = await ref.read(authRepositoryProvider).login(
+      identifier: identifier,
+      password: password,
+    );
     await _applySession(result);
   }
 

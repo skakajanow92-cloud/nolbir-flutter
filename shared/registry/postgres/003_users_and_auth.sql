@@ -30,6 +30,25 @@ CREATE TABLE IF NOT EXISTS users (
     CONSTRAINT chk_users_min_age CHECK (birth_date IS NULL OR birth_date <= CURRENT_DATE - INTERVAL '18 years') );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_lower ON users (lower(email));
 
+-- Kayıt öncesi email doğrulama kodu (A1 register içinde açılır).
+-- Kullanıcı henüz users'ta yokken email'e kod gönderilir; register'da
+-- bu kod doğrulanır ve users + A1 aynı transaction'da oluşturulur.
+CREATE TABLE IF NOT EXISTS pending_registrations (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    email VARCHAR(100) NOT NULL,
+    code_hash VARCHAR(64) NOT NULL,
+    -- Register formundan gelen diğer alanlar (password_hash dahil) burada
+    -- bekletilir; kod doğrulanınca users'a taşınır.
+    user_data JSONB NOT NULL,
+    expires_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT (CURRENT_TIMESTAMP + INTERVAL '15 minutes'),
+    attempts SMALLINT NOT NULL DEFAULT 0,
+    verified_at TIMESTAMP WITH TIME ZONE,
+    ip_address VARCHAR(64),
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT chk_pr_dates CHECK (expires_at > created_at) );
+CREATE INDEX IF NOT EXISTS idx_pr_email_pending ON pending_registrations (lower(email)) WHERE verified_at IS NULL;
+CREATE INDEX IF NOT EXISTS idx_pr_expiry ON pending_registrations (expires_at) WHERE verified_at IS NULL;
+
 CREATE TABLE IF NOT EXISTS email_verifications (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE RESTRICT,

@@ -7,20 +7,10 @@ import '../../../core/forms/form_view_registry.dart';
 import '../../../core/widgets/page_aware_scroll_view.dart';
 import '../application/verification_providers.dart';
 
-/// Doğrulama Merkezi — hem PROFİL kartı sistemine (durumu gösterir) hem
-/// de FORM sistemine (Navigator.push + FormViewRegistry ile ilgili
-/// formu açar) bağlanan tek modül. Bu ikisinin kesiştiği yer.
+/// Doğrulama Merkezi — profil kartı.
 ///
-/// GÜNCELLEME (eski `VerifiedType`/`userVerificationProvider` sisteminin
-/// yerine geçti): doğrulama durumu artık `verificationStatusNotifierProvider`
-/// üzerinden ASENKRON okunuyor ve her adımın durumu `VerificationStatus.
-/// statusFor()` ile `StepStatus` (locked/available/pending/approved/
-/// rejected) olarak hesaplanıyor — B1/B2/C1 admin onayı bekleyebilir,
-/// bu yüzden "sıradaki adım" artık her zaman hemen başlatılabilir değil.
-///
-/// Modül vurgu rengi: petrol camgöbeği — "güven/doğrulama" hissi, diğer
-/// profil modüllerinin renk setinden ayrı, çünkü bu bir içerik modülü
-/// değil, işlevsel bir akış.
+/// A1 (email) artık otomatik açıldığı için `VerificationStatus.steps`
+/// listesinde gösterilmiyor. Kullanıcıya sadece A2/B1/B2/C1 gösterilir.
 class VerificationProfileCardView extends ConsumerWidget {
   final VerificationProfileCard card;
   const VerificationProfileCardView({super.key, required this.card});
@@ -186,7 +176,7 @@ class _CapabilityChecklist extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final items = <(String, bool)>[
-      ("Beğeni ve yorum", level.canLikeAndComment),
+      //("Beğeni ve yorum", level.canLikeAndComment),
       ("İçerik paylaşma", level.canPostContent),
       ("Cüzdan ve transfer", level.canOpenWalletAndTransfer),
       ("Çoklu döviz/borsa", level.canMultiCurrencyAndInvest),
@@ -258,8 +248,8 @@ class _LevelRow extends StatelessWidget {
           color: isDone
               ? VerificationProfileCardView.moduleAccent.withValues(alpha: 0.5)
               : isRejected
-              ? Colors.redAccent.withValues(alpha: 0.4)
-              : Colors.white12,
+                  ? Colors.redAccent.withValues(alpha: 0.4)
+                  : Colors.white12,
         ),
       ),
       child: Row(
@@ -268,19 +258,19 @@ class _LevelRow extends StatelessWidget {
             isDone
                 ? Icons.check_circle
                 : isPending
-                ? Icons.hourglass_top_outlined
-                : isRejected
-                ? Icons.error_outline
-                : (isLocked
-                      ? Icons.lock_outline
-                      : Icons.radio_button_unchecked),
+                    ? Icons.hourglass_top_outlined
+                    : isRejected
+                        ? Icons.error_outline
+                        : (isLocked
+                            ? Icons.lock_outline
+                            : Icons.radio_button_unchecked),
             color: isDone
                 ? VerificationProfileCardView.moduleAccent
                 : isPending
-                ? Colors.white38
-                : isRejected
-                ? Colors.redAccent
-                : Colors.white38,
+                    ? Colors.white38
+                    : isRejected
+                        ? Colors.redAccent
+                        : Colors.white38,
             size: 20,
           ),
           const SizedBox(width: 12),
@@ -301,16 +291,16 @@ class _LevelRow extends StatelessWidget {
                   isPending
                       ? "Admin incelemesi bekleniyor"
                       : isRejected
-                      ? "Reddedildi — tekrar deneyebilirsin"
-                      : level.description,
+                          ? "Reddedildi — tekrar deneyebilirsin"
+                          : level.description,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: isLocked
                         ? Colors.white24
                         : isRejected
-                        ? Colors.redAccent
-                        : Colors.white54,
+                            ? Colors.redAccent
+                            : Colors.white54,
                     fontSize: 11,
                   ),
                 ),
@@ -329,20 +319,18 @@ class _LevelRow extends StatelessWidget {
 
   void _startVerification(BuildContext context, VerificationLevel target) {
     final FormCard form = switch (target) {
-      VerificationLevel.emailVerified => const EmailVerificationFormCard(
-        id: "verify_email",
-      ),
       VerificationLevel.phoneVerified => const PhoneVerificationFormCard(
-        id: "verify_phone",
-      ),
+          id: "verify_phone",
+        ),
       VerificationLevel.nationalDocumentVerified =>
         const NationalDocumentFormCard(id: "verify_b1"),
       VerificationLevel.internationalDocumentVerified =>
         const InternationalDocumentFormCard(id: "verify_b2"),
       VerificationLevel.fullAccess => const FullAccessRequestFormCard(
-        id: "verify_c1",
-      ),
-      VerificationLevel.none => throw StateError("Bu seviye için form yok"),
+          id: "verify_c1",
+        ),
+      VerificationLevel.emailVerified || VerificationLevel.none =>
+        throw StateError("A1 artık manuel değil; bu seviye için form yok"),
     };
 
     Navigator.of(context).push(

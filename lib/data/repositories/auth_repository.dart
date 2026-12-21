@@ -3,14 +3,9 @@ import '../../core/network/api_exception.dart';
 
 /// Bir giriş/kayıt isteğinin başarılı sonucu.
 ///
-/// `token` oturumun kendisi — `SecureTokenStorage`'a yazılacak ve
-/// `ApiAuthContext.token`'a atanacak tek zorunlu alan. `refreshToken` ve
-/// `appNo` backend'e göre olmayabilir; bu yüzden nullable bırakıldı.
-///
-/// VARSAYIM (backend sözleşmesi henüz doğrulanmadı): sunucunun
-/// `{ "token": "...", "refreshToken": "...", "appNo": "..." }` şeklinde bir
-/// gövdeyle döndüğü varsayıldı. Gerçek alan adları farklıysa sadece
-/// [AuthResult.fromJson] güncellenir — geri kalan hiçbir kod etkilenmez.
+/// Backend `register`/`login` cevabı (unwrap sonrası):
+///   { user: {...}, token: "...", session: {...} }
+/// `user` artık kapsamlı profildir (buildProfileResponse çıktısı).
 class AuthResult {
   final String token;
   final Map<String, dynamic>? user;
@@ -32,21 +27,26 @@ class AuthResult {
 }
 
 /// Kimlik doğrulama veri kaynağı sözleşmesi.
-///
-/// Diğer tüm repository'lerle (`CartRepository`, `CollectionRepository`,
-/// `MediaUploader`) AYNI desen: soyut sözleşme + mock + gerçek (`Dio*`)
-/// implementasyon, provider'da tek satır değişimiyle geçiş.
 abstract class AuthRepository {
   Future<AuthResult> login({required String identifier, required String password});
 
+  /// Kayıt adım 1: email'e 6 haneli doğrulama kodu gönderir.
+  /// Dönüş: { sent: true, email: "...", code?: "123456" (dev) }
+  Future<Map<String, dynamic>> requestRegistrationCode({required String email});
+
+  /// Kayıt adım 2: kod + email + password (+ opsiyonel alanlar) ile kayıt.
   Future<AuthResult> register({
     required String email,
-    required String password
+    required String code,
+    required String password,
+    String? userName,
+    String? fullName,
+    String? phoneNo,
+    String? birthDate,
+    String? gender,
+    int? currencyCode,
   });
 
-  /// Bazı backend'ler refresh token'ı geçersiz kılmak için sunucu tarafı bir
-  /// çağrı ister (ör. oturumu diğer cihazlarda da sonlandırmak). Zorunlu
-  /// değil — gerçek implementasyon bunu no-op bırakabilir.
   Future<void> logout();
 }
 
@@ -68,9 +68,22 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<Map<String, dynamic>> requestRegistrationCode({required String email}) async {
+    await Future.delayed(const Duration(milliseconds: 300));
+    return {"sent": true, "email": email, "code": "123456"};
+  }
+
+  @override
   Future<AuthResult> register({
     required String email,
+    required String code,
     required String password,
+    String? userName,
+    String? fullName,
+    String? phoneNo,
+    String? birthDate,
+    String? gender,
+    int? currencyCode,
   }) async {
     await Future.delayed(const Duration(milliseconds: 400));
     return AuthResult(
@@ -88,18 +101,15 @@ class MockAuthRepository implements AuthRepository {
 
 /// Gerçek backend'e bağlı implementasyon.
 ///
-/// VARSAYIM (backend sözleşmesi henüz doğrulanmadı, kullanıcıdan teyit
-/// bekliyor):
-/// - Uç noktalar: `POST /auth/login`, `POST /auth/register`.
-/// - Giriş gövdesi: `{ "identifier": ..., "password": ... }`.
-/// - Kayıt gövdesi: `{ "email": ..., "password": ..., "pin": ... }`.
-/// - Cevap gövdesi: [AuthResult.fromJson] formatında.
-/// Gerçek sözleşme farklıysa yalnızca bu sınıftaki endpoint string'leri ve
-/// `AuthResult.fromJson` güncellenir.
+/// Backend route'ları `/api/v1/auth/...` tam path ile tanımlı.
+/// Response zarfı `ApiClient` interceptor'ında unwrap edilir — buraya
+/// doğrudan `data` içeriği gelir.
 class DioAuthRepository implements AuthRepository {
   final ApiClient _client;
 
   DioAuthRepository({ApiClient? client}) : _client = client ?? ApiClient.main;
+
+  static const _base = "/api/v1/auth";
 
   @override
   Future<AuthResult> login({
@@ -107,20 +117,46 @@ class DioAuthRepository implements AuthRepository {
     required String password,
   }) async {
     final response = await _client.post<Map<String, dynamic>>(
-      "/auth/login",
+      "$_base/login",
       data: {"identifier": identifier, "password": password},
     );
     return AuthResult.fromJson(response.data!);
   }
 
   @override
+  Future<Map<String, dynamic>> requestRegistrationCode({required String email}) async {
+    final response = await _client.post<Map<String, dynamic>>(
+      "$_base/register/request-code",
+      data: {"email": email},
+    );
+    return response.data!;
+  }
+
+  @override
   Future<AuthResult> register({
     required String email,
-    required String password
+    required String code,
+    required String password,
+    String? userName,
+    String? fullName,
+    String? phoneNo,
+    String? birthDate,
+    String? gender,
+    int? currencyCode,
   }) async {
     final response = await _client.post<Map<String, dynamic>>(
-      "/auth/register",
-      data: {"email": email, "password": password},
+      "$_base/register",
+      data: {
+        "email": email,
+        "code": code,
+        "password": password,
+        if (userName != null) "user_name": userName,
+        if (fullName != null) "full_name": fullName,
+        if (phoneNo != null) "phone_no": phoneNo,
+        if (birthDate != null) "birth_date": birthDate,
+        if (gender != null) "gender": gender,
+        if (currencyCode != null) "currency_code": currencyCode,
+      },
     );
     return AuthResult.fromJson(response.data!);
   }
@@ -128,11 +164,10 @@ class DioAuthRepository implements AuthRepository {
   @override
   Future<void> logout() async {
     try {
-      await _client.post("/auth/logout");
+      await _client.post("$_base/logout");
     } on ApiException {
       // Sunucu tarafı logout başarısız olsa da yerel oturum temizliği
       // (token silme) devam etmeli — bu yüzden burada hatayı yutuyoruz.
-      // Çağıran taraf (IsUser.logout) yerel temizliği her durumda yapar.
     }
   }
 }

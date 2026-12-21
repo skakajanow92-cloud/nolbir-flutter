@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "rules": [
     "Bu harita ülkeden bağımsızdır: her şirket türü için tek standart lisans vardır. Ülkeye özgü karşılık institution_business_permits (permit_type) + category_country_rules ile kurulur, lisans kodu değişmez.",
     "license_types tablosuna yalnızca code (license_type) ve is_exclusive yazılır; diğer alanlar (group, permits, detail, regulated) uygulama/Mongo referansıdır.",

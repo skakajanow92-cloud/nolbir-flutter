@@ -97,7 +97,7 @@ extension VerificationLevelX on VerificationLevel {
   // Kümülatif yetkiler — her seviye bir öncekinin hepsini kapsar (bkz. dosya
   // başı doc comment — `approvedLevel` tek kaynak, diğer modüller bu
   // getter'ları okuyarak kendi özelliklerini açıp kapatır).
-  bool get canLikeAndComment => index >= VerificationLevel.emailVerified.index;
+  //bool get canLikeAndComment => index >= VerificationLevel.emailVerified.index;
   bool get canPostContent => index >= VerificationLevel.phoneVerified.index;
   bool get canOpenWalletAndTransfer =>
       index >= VerificationLevel.nationalDocumentVerified.index;

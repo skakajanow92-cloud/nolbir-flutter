@@ -1,77 +1,92 @@
+import 'dart:typed_data';
+
 import '../../core/network/api_client.dart';
 import '../../core/network/api_exception.dart';
 import '../../models/form_card/verification_level.dart';
 
-/// Tek bir adımın güncel durumu — `VerificationStatus.statusFor()` bunu
-/// hesaplar, repository/provider katmanı ayrıca saklamaz.
-enum StepStatus {
-  /// Önceki adım henüz onaylanmadığı için bu adıma girilemez.
-  locked,
+/// Bir adımın güncel durumu.
+enum StepStatus { locked, available, pending, approved, rejected }
 
-  /// Sıradaki adım, kullanıcı başlatabilir.
-  available,
-
-  /// Kullanıcı gönderdi, admin/sunucu onayı bekleniyor (yalnızca B1/B2/C1
-  /// için anlamlı — e-posta/telefon kod onayı anlık, hiç `pending`'e girmez).
-  pending,
-
-  /// Bu adım onaylandı, `approvedLevel` bu adımı kapsıyor.
-  approved,
-
-  /// Admin reddetti — `VerificationStatus.rejectionReason` dolu olur,
-  /// kullanıcı aynı adımı yeniden deneyebilir (adım `available` kalır, ama
-  /// UI reddi gösterir).
-  rejected,
-}
-
-/// C1 adımında kullanıcının seçebileceği iki başvuru türü.
+/// C1 adımında kullanıcının seçebileceği başvuru türü.
+/// NOT: Backend C1 için sadece `note` alanı alıyor; bu enum UI'da
+/// kullanıcıya seçim sunmak için, `note` içine yazılarak gönderilir.
 enum FullAccessRequestType { branchVisit, liveInterview }
 
 extension FullAccessRequestTypeX on FullAccessRequestType {
   String get label => switch (this) {
-        FullAccessRequestType.branchVisit => "Şubeye Başvuru",
-        FullAccessRequestType.liveInterview => "Canlı Görüşme Talebi",
-      };
+    FullAccessRequestType.branchVisit => "Şubeye Başvuru",
+    FullAccessRequestType.liveInterview => "Canlı Görüşme Talebi",
+  };
+}
+
+/// Backend'in `documents` dizisindeki tek bir belge kaydı (B1/B2).
+///
+/// Backend enum label string döner:
+///   document_type: "PASSPORT" | "NATIONAL_ID" | "RESIDENCE_PERMIT" | "CITIZENSHIP_CERTIFICATE"
+///   verification_status: "PENDING" | "VERIFIED" | "REJECTED"
+class VerificationDocument {
+  final String id;
+  final String documentType;
+  final String documentNumber;
+  final String verificationStatus;
+  final String? rejectionReason;
+  final DateTime? validFrom;
+  final DateTime? validUntil;
+  final DateTime? reviewedAt;
+
+  const VerificationDocument({
+    required this.id,
+    required this.documentType,
+    required this.documentNumber,
+    required this.verificationStatus,
+    this.rejectionReason,
+    this.validFrom,
+    this.validUntil,
+    this.reviewedAt,
+  });
 }
 
 /// Kullanıcının doğrulama akışındaki TEK gerçek kaynak.
 ///
-/// `approvedLevel`: o ana kadar ONAYLANMIŞ en yüksek seviye — akış nerede
-/// bırakılırsa bırakılsın, buraya kadar verilen izinler çalışmaya devam eder
-/// (kullanıcının açık isteği). `pendingLevel`/`rejectionReason` sadece "şu an
-/// hangi adımla ilgili bekleyen/reddedilen bir başvuru var" bilgisini taşır —
-/// `approvedLevel`i ETKİLEMEZ, o yüzden ayrı alanlar.
+/// Backend'in `/auth/verification/me` cevabına göre şekillenir:
+/// - `approvedLevel`: `active_levels` içindeki en yüksek seviye
+/// - `pendingLevel`: `pending_approvals` içindeki `requested_level`
+/// - `documents`: belge geçmişi (B1/B2)
+///
+/// A1 (emailVerified) artık kullanıcı aksiyonu gerektirmiyor — register
+/// içinde otomatik açılıyor. `approvedLevel` en az `emailVerified` olur.
 class VerificationStatus {
   final VerificationLevel approvedLevel;
   final VerificationLevel? pendingLevel;
   final String? rejectionReason;
+  final String? pendingApprovalId;
+  final String? pendingApprovalType;
+  final List<VerificationDocument> documents;
 
   const VerificationStatus({
     this.approvedLevel = VerificationLevel.none,
     this.pendingLevel,
     this.rejectionReason,
+    this.pendingApprovalId,
+    this.pendingApprovalType,
+    this.documents = const [],
   });
 
-  /// Doğrulama akışındaki 5 adım, sıralı (B1/B2/C1 admin onayı gerektirir,
-  /// A1/A2 anlık onaylanır — bkz. `StepStatus` doc comment).
+  /// Kullanıcıya gösterilecek adımlar — A1 (email) çıkarıldı çünkü
+  /// register'da otomatik açılıyor. Sadece A2/B1/B2/C1 gösterilir.
   static const steps = [
-    VerificationLevel.emailVerified,
     VerificationLevel.phoneVerified,
     VerificationLevel.nationalDocumentVerified,
     VerificationLevel.internationalDocumentVerified,
     VerificationLevel.fullAccess,
   ];
 
-  /// Bir adımın şu anki durumu. Sıralama kuralı burada uygulanıyor: bir
-  /// seviye, bir önceki seviye `approvedLevel`e dahil olmadan asla
-  /// `available`/`pending`/`rejected` olamaz -> `locked` kalır.
   StepStatus statusFor(VerificationLevel level) {
     if (level.index <= approvedLevel.index) return StepStatus.approved;
     if (pendingLevel == level) return StepStatus.pending;
     final previousApproved = level.index - 1 <= approvedLevel.index;
     if (!previousApproved) return StepStatus.locked;
     if (rejectionReason != null && pendingLevel == null) {
-      // En son reddedilen adım, tekrar denenebilir durumda bekliyor.
       return StepStatus.rejected;
     }
     return StepStatus.available;
@@ -83,48 +98,71 @@ class VerificationStatus {
     bool clearPending = false,
     String? rejectionReason,
     bool clearRejection = false,
+    String? pendingApprovalId,
+    String? pendingApprovalType,
+    List<VerificationDocument>? documents,
   }) {
     return VerificationStatus(
       approvedLevel: approvedLevel ?? this.approvedLevel,
       pendingLevel: clearPending ? null : (pendingLevel ?? this.pendingLevel),
-      rejectionReason:
-          clearRejection ? null : (rejectionReason ?? this.rejectionReason),
+      rejectionReason: clearRejection
+          ? null
+          : (rejectionReason ?? this.rejectionReason),
+      pendingApprovalId: clearPending
+          ? null
+          : (pendingApprovalId ?? this.pendingApprovalId),
+      pendingApprovalType: clearPending
+          ? null
+          : (pendingApprovalType ?? this.pendingApprovalType),
+      documents: documents ?? this.documents,
     );
   }
 }
 
+/// B1/B2 multipart yükleme için parametre paketi.
+class DocumentUploadPayload {
+  final Uint8List bytes;
+  final String fileName;
+  final String mimeType;
+  final int documentType; // 0=PASSPORT, 2=RESIDENCE_PERMIT
+  final int countryCode;
+  final String documentNumber;
+  final DateTime? validFrom;
+  final DateTime? validUntil;
+
+  const DocumentUploadPayload({
+    required this.bytes,
+    required this.fileName,
+    required this.mimeType,
+    required this.documentType,
+    required this.countryCode,
+    required this.documentNumber,
+    this.validFrom,
+    this.validUntil,
+  });
+}
+
 /// Kimlik doğrulama akışının veri kaynağı sözleşmesi.
 ///
-/// Diğer tüm repository'lerle AYNI mock/gerçek deseni. Dosya yükleme
-/// gerektiren adımlar (B1/B2) bilinçli olarak `String` URL alır/verir —
-/// dosyanın kendisini yükleme işi zaten `MediaService`'in sorumluluğu
-/// (bkz. `core/media/`); bu repository SADECE "bu URL'deki belge doğrulama
-/// başvurusu için gönderildi" bilgisini taşır, iki katman birbirine
-/// karışmaz.
+/// A1 (email) artık yok — register otomatik açıyor. Sadece A2/B1/B2/C1 var.
 abstract class VerificationRepository {
   Future<VerificationStatus> fetchStatus();
 
-  Future<void> sendEmailCode({required String email});
-  Future<VerificationStatus> confirmEmailCode({
-    required String email,
-    required String code,
-  });
+  // A2: telefon + SMS kodu
+  Future<void> sendPhoneCode();
+  Future<VerificationStatus> confirmPhoneCode({required String code});
 
-  Future<void> sendPhoneCode({required String phoneNumber});
-  Future<VerificationStatus> confirmPhoneCode({
-    required String phoneNumber,
-    required String code,
-  });
+  // B1: yerli evrak (multipart)
+  Future<VerificationStatus> submitNationalDocument(
+    DocumentUploadPayload payload,
+  );
 
-  Future<VerificationStatus> submitNationalDocument({
-    required String frontImageUrl,
-    String? backImageUrl,
-  });
+  // B2: uluslararası belge (multipart)
+  Future<VerificationStatus> submitInternationalDocument(
+    DocumentUploadPayload payload,
+  );
 
-  Future<VerificationStatus> submitInternationalDocument({
-    required String passportImageUrl,
-  });
-
+  // C1: tam yetki başvurusu (JSON, sadece note)
   Future<VerificationStatus> submitFullAccessRequest({
     required FullAccessRequestType type,
     String? note,
@@ -132,15 +170,6 @@ abstract class VerificationRepository {
 }
 
 /// Geliştirme/mock implementasyonu.
-///
-/// B1/B2/C1 gönderimleri gerçek hayatta bir admin'in incelemesini bekler
-/// (kullanıcının açık isteği: "admin bile bu doğrulamayı adım adım
-/// götürsün"). Burada gerçek bir admin paneli olmadığından, gönderim
-/// `pending`'e düşüyor ve kısa bir gecikme sonrasında KENDİLİĞİNDEN
-/// onaylanmış sayılıyor — SADECE akışı baştan sona test edebilmek için;
-/// gerçek `DioVerificationRepository`de bu asla olmaz, onay sunucu/admin
-/// tarafından gelir ve UI'ın `fetchStatus()`u tekrar çağırması
-/// (ör. akış ekranı her açıldığında) gerekir.
 class MockVerificationRepository implements VerificationRepository {
   VerificationStatus _status = const VerificationStatus();
 
@@ -151,35 +180,12 @@ class MockVerificationRepository implements VerificationRepository {
   }
 
   @override
-  Future<void> sendEmailCode({required String email}) async {
+  Future<void> sendPhoneCode() async {
     await Future.delayed(const Duration(milliseconds: 300));
   }
 
   @override
-  Future<VerificationStatus> confirmEmailCode({
-    required String email,
-    required String code,
-  }) async {
-    await Future.delayed(const Duration(milliseconds: 300));
-    _requireSixDigitCode(code);
-    _status = _status.copyWith(
-      approvedLevel: VerificationLevel.emailVerified,
-      clearPending: true,
-      clearRejection: true,
-    );
-    return _status;
-  }
-
-  @override
-  Future<void> sendPhoneCode({required String phoneNumber}) async {
-    await Future.delayed(const Duration(milliseconds: 300));
-  }
-
-  @override
-  Future<VerificationStatus> confirmPhoneCode({
-    required String phoneNumber,
-    required String code,
-  }) async {
+  Future<VerificationStatus> confirmPhoneCode({required String code}) async {
     await Future.delayed(const Duration(milliseconds: 300));
     _requireSixDigitCode(code);
     _status = _status.copyWith(
@@ -191,42 +197,61 @@ class MockVerificationRepository implements VerificationRepository {
   }
 
   @override
-  Future<VerificationStatus> submitNationalDocument({
-    required String frontImageUrl,
-    String? backImageUrl,
-  }) {
-    return _submitForReview(VerificationLevel.nationalDocumentVerified);
+  Future<VerificationStatus> submitNationalDocument(
+    DocumentUploadPayload payload,
+  ) async {
+    await Future.delayed(const Duration(milliseconds: 400));
+    _status = _status.copyWith(
+      pendingLevel: VerificationLevel.nationalDocumentVerified,
+      clearRejection: true,
+      pendingApprovalId: "mock_approval_b1",
+      pendingApprovalType: "B1",
+    );
+    Future.delayed(const Duration(seconds: 3), () {
+      if (_status.pendingLevel == VerificationLevel.nationalDocumentVerified) {
+        _status = _status.copyWith(
+          approvedLevel: VerificationLevel.nationalDocumentVerified,
+          clearPending: true,
+        );
+      }
+    });
+    return _status;
   }
 
   @override
-  Future<VerificationStatus> submitInternationalDocument({
-    required String passportImageUrl,
-  }) {
-    return _submitForReview(VerificationLevel.internationalDocumentVerified);
+  Future<VerificationStatus> submitInternationalDocument(
+    DocumentUploadPayload payload,
+  ) async {
+    await Future.delayed(const Duration(milliseconds: 400));
+    _status = _status.copyWith(
+      pendingLevel: VerificationLevel.internationalDocumentVerified,
+      clearRejection: true,
+      pendingApprovalId: "mock_approval_b2",
+      pendingApprovalType: "B2",
+    );
+    Future.delayed(const Duration(seconds: 3), () {
+      if (_status.pendingLevel ==
+          VerificationLevel.internationalDocumentVerified) {
+        _status = _status.copyWith(
+          approvedLevel: VerificationLevel.internationalDocumentVerified,
+          clearPending: true,
+        );
+      }
+    });
+    return _status;
   }
 
   @override
   Future<VerificationStatus> submitFullAccessRequest({
     required FullAccessRequestType type,
     String? note,
-  }) {
-    return _submitForReview(VerificationLevel.fullAccess);
-  }
-
-  Future<VerificationStatus> _submitForReview(VerificationLevel level) async {
+  }) async {
     await Future.delayed(const Duration(milliseconds: 400));
-    _status = _status.copyWith(pendingLevel: level, clearRejection: true);
-    // Mock-only: gerçek admin incelemesini simüle etmek için gecikmeli
-    // kendiliğinden onay. DioVerificationRepository'de YOK.
-    Future.delayed(const Duration(seconds: 3), () {
-      if (_status.pendingLevel == level) {
-        _status = _status.copyWith(
-          approvedLevel: level,
-          clearPending: true,
-          clearRejection: true,
-        );
-      }
-    });
+    _status = _status.copyWith(
+      approvedLevel: VerificationLevel.fullAccess,
+      clearPending: true,
+      clearRejection: true,
+    );
     return _status;
   }
 
@@ -238,100 +263,141 @@ class MockVerificationRepository implements VerificationRepository {
 }
 
 /// Gerçek backend'e bağlı implementasyon.
-///
-/// VARSAYIM (backend sözleşmesi henüz doğrulanmadı, kullanıcıdan teyit
-/// bekliyor): uç noktalar `POST /verification/email/send`,
-/// `POST /verification/email/confirm`, `POST /verification/phone/send`,
-/// `POST /verification/phone/confirm`, `POST /verification/documents/national`,
-/// `POST /verification/documents/international`,
-/// `POST /verification/full-access-request`, `GET /verification/status` —
-/// hepsinin cevap gövdesi `VerificationStatus`a eşlenecek şekilde (approvedLevel/
-/// pendingLevel/rejectionReason alanları) varsayıldı. Gerçek sözleşme
-/// farklıysa sadece bu sınıftaki endpoint string'leri ve JSON eşlemesi
-/// güncellenir.
 class DioVerificationRepository implements VerificationRepository {
   final ApiClient _client;
 
-  DioVerificationRepository({ApiClient? client}) : _client = client ?? ApiClient.main;
+  DioVerificationRepository({ApiClient? client})
+    : _client = client ?? ApiClient.main;
 
-  VerificationLevel _levelFromName(String? name) {
-    return VerificationLevel.values.firstWhere(
-      (l) => l.name == name,
-      orElse: () => VerificationLevel.none,
-    );
+  VerificationLevel _levelFromInt(int? level) {
+    if (level == null) return VerificationLevel.none;
+    return switch (level) {
+      0 => VerificationLevel.emailVerified,
+      1 => VerificationLevel.phoneVerified,
+      2 => VerificationLevel.nationalDocumentVerified,
+      3 => VerificationLevel.internationalDocumentVerified,
+      4 => VerificationLevel.fullAccess,
+      _ => VerificationLevel.none,
+    };
   }
 
   VerificationStatus _fromJson(Map<String, dynamic> json) {
+    final activeLevels = (json['active_levels'] as List?) ?? const [];
+    final pendingApprovals = (json['pending_approvals'] as List?) ?? const [];
+    final documentsJson = (json['documents'] as List?) ?? const [];
+
+    int maxLevel = -1;
+    for (final a in activeLevels) {
+      final lv = (a['level'] as num?)?.toInt() ?? -1;
+      if (lv > maxLevel) maxLevel = lv;
+    }
+
+    int? pendingLevelInt;
+    String? pendingApprovalId;
+    String? pendingApprovalType;
+    if (pendingApprovals.isNotEmpty) {
+      final p = pendingApprovals.first as Map<String, dynamic>;
+      pendingLevelInt = (p['requested_level'] as num?)?.toInt();
+      pendingApprovalId = p['approval_id'] as String?;
+      pendingApprovalType = p['type'] as String?;
+    }
+
     return VerificationStatus(
-      approvedLevel: _levelFromName(json['approvedLevel'] as String?),
-      pendingLevel: json['pendingLevel'] != null
-          ? _levelFromName(json['pendingLevel'] as String?)
+      approvedLevel: _levelFromInt(maxLevel >= 0 ? maxLevel : null),
+      pendingLevel: pendingLevelInt != null
+          ? _levelFromInt(pendingLevelInt)
           : null,
-      rejectionReason: json['rejectionReason'] as String?,
+      pendingApprovalId: pendingApprovalId,
+      pendingApprovalType: pendingApprovalType,
+      documents: documentsJson.map((d) {
+        final m = d as Map<String, dynamic>;
+        return VerificationDocument(
+          id: m['id'] as String,
+          documentType: (m['document_type'] as String?) ?? 'PASSPORT',
+          documentNumber: (m['document_number'] as String?) ?? '',
+          verificationStatus:
+              (m['verification_status'] as String?) ?? 'PENDING',
+          rejectionReason: m['rejection_reason'] as String?,
+          validFrom: m['valid_from'] != null
+              ? DateTime.tryParse(m['valid_from'] as String)
+              : null,
+          validUntil: m['valid_until'] != null
+              ? DateTime.tryParse(m['valid_until'] as String)
+              : null,
+          reviewedAt: m['reviewed_at'] != null
+              ? DateTime.tryParse(m['reviewed_at'] as String)
+              : null,
+        );
+      }).toList(),
     );
   }
 
   @override
   Future<VerificationStatus> fetchStatus() async {
-    final response = await _client.get<Map<String, dynamic>>("/verification/status");
-    return _fromJson(response.data!);
-  }
-
-  @override
-  Future<void> sendEmailCode({required String email}) async {
-    await _client.post("/verification/email/send", data: {"email": email});
-  }
-
-  @override
-  Future<VerificationStatus> confirmEmailCode({
-    required String email,
-    required String code,
-  }) async {
-    final response = await _client.post<Map<String, dynamic>>(
-      "/verification/email/confirm",
-      data: {"email": email, "code": code},
+    final response = await _client.get<Map<String, dynamic>>(
+      "/auth/verification/me",
     );
     return _fromJson(response.data!);
   }
 
   @override
-  Future<void> sendPhoneCode({required String phoneNumber}) async {
-    await _client.post("/verification/phone/send", data: {"phoneNumber": phoneNumber});
+  Future<void> sendPhoneCode() async {
+    // Backend phoneNumber almıyor; kullanıcının kayıtlı telefonu kullanılır.
+    await _client.post("/auth/phone/request");
   }
 
   @override
-  Future<VerificationStatus> confirmPhoneCode({
-    required String phoneNumber,
-    required String code,
-  }) async {
-    final response = await _client.post<Map<String, dynamic>>(
-      "/verification/phone/confirm",
-      data: {"phoneNumber": phoneNumber, "code": code},
+  Future<VerificationStatus> confirmPhoneCode({required String code}) async {
+    await _client.post<Map<String, dynamic>>(
+      "/auth/phone/verify",
+      data: {"code": code},
     );
-    return _fromJson(response.data!);
+    return fetchStatus();
+  }
+
+  Future<VerificationStatus> _submitDocumentMultipart(
+    String endpoint,
+    DocumentUploadPayload payload,
+  ) async {
+    final fields = <String, String>{
+      'document_type': '${payload.documentType}',
+      'country_code': '${payload.countryCode}',
+      'document_number': payload.documentNumber,
+      if (payload.validFrom != null)
+        'valid_from':
+            '${payload.validFrom!.year.toString().padLeft(4, '0')}-'
+            '${payload.validFrom!.month.toString().padLeft(2, '0')}-'
+            '${payload.validFrom!.day.toString().padLeft(2, '0')}',
+      if (payload.validUntil != null)
+        'valid_until':
+            '${payload.validUntil!.year.toString().padLeft(4, '0')}-'
+            '${payload.validUntil!.month.toString().padLeft(2, '0')}-'
+            '${payload.validUntil!.day.toString().padLeft(2, '0')}',
+    };
+
+    await _client.uploadFile(
+      endpoint,
+      bytes: Uint8List.fromList(payload.bytes),
+      fileName: payload.fileName,
+      fieldName: 'id_document',
+      extraFields: fields,
+    );
+
+    return fetchStatus();
   }
 
   @override
-  Future<VerificationStatus> submitNationalDocument({
-    required String frontImageUrl,
-    String? backImageUrl,
-  }) async {
-    final response = await _client.post<Map<String, dynamic>>(
-      "/verification/documents/national",
-      data: {"frontImageUrl": frontImageUrl, "backImageUrl": backImageUrl},
-    );
-    return _fromJson(response.data!);
+  Future<VerificationStatus> submitNationalDocument(
+    DocumentUploadPayload payload,
+  ) {
+    return _submitDocumentMultipart('/auth/verification/b1', payload);
   }
 
   @override
-  Future<VerificationStatus> submitInternationalDocument({
-    required String passportImageUrl,
-  }) async {
-    final response = await _client.post<Map<String, dynamic>>(
-      "/verification/documents/international",
-      data: {"passportImageUrl": passportImageUrl},
-    );
-    return _fromJson(response.data!);
+  Future<VerificationStatus> submitInternationalDocument(
+    DocumentUploadPayload payload,
+  ) {
+    return _submitDocumentMultipart('/auth/verification/b2', payload);
   }
 
   @override
@@ -339,10 +405,15 @@ class DioVerificationRepository implements VerificationRepository {
     required FullAccessRequestType type,
     String? note,
   }) async {
-    final response = await _client.post<Map<String, dynamic>>(
-      "/verification/full-access-request",
-      data: {"type": type.name, "note": note},
+    final combinedNote = [
+      type.label,
+      if (note != null && note.trim().isNotEmpty) note.trim(),
+    ].join(' · ');
+
+    await _client.post<Map<String, dynamic>>(
+      "/auth/verification/c1",
+      data: {"note": combinedNote},
     );
-    return _fromJson(response.data!);
+    return fetchStatus();
   }
 }

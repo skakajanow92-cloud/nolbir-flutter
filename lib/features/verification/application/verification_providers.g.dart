@@ -8,18 +8,14 @@ part of 'verification_providers.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Hangi `VerificationRepository` implementasyonunun kullanılacağı — bugün
-/// mock (admin onayını 3sn gecikmeyle simüle eder), gerçek backend'e
-/// geçerken TEK satır: `MockVerificationRepository()` ->
-/// `DioVerificationRepository()`. `authRepositoryProvider` ile AYNI desen.
+/// Hangi `VerificationRepository` implementasyonunun kullanılacağı.
+/// Gerçek backend'e bağlı (Dio).
 
 @ProviderFor(verificationRepository)
 final verificationRepositoryProvider = VerificationRepositoryProvider._();
 
-/// Hangi `VerificationRepository` implementasyonunun kullanılacağı — bugün
-/// mock (admin onayını 3sn gecikmeyle simüle eder), gerçek backend'e
-/// geçerken TEK satır: `MockVerificationRepository()` ->
-/// `DioVerificationRepository()`. `authRepositoryProvider` ile AYNI desen.
+/// Hangi `VerificationRepository` implementasyonunun kullanılacağı.
+/// Gerçek backend'e bağlı (Dio).
 
 final class VerificationRepositoryProvider
     extends
@@ -29,10 +25,8 @@ final class VerificationRepositoryProvider
           VerificationRepository
         >
     with $Provider<VerificationRepository> {
-  /// Hangi `VerificationRepository` implementasyonunun kullanılacağı — bugün
-  /// mock (admin onayını 3sn gecikmeyle simüle eder), gerçek backend'e
-  /// geçerken TEK satır: `MockVerificationRepository()` ->
-  /// `DioVerificationRepository()`. `authRepositoryProvider` ile AYNI desen.
+  /// Hangi `VerificationRepository` implementasyonunun kullanılacağı.
+  /// Gerçek backend'e bağlı (Dio).
   VerificationRepositoryProvider._()
     : super(
         from: null,
@@ -68,60 +62,18 @@ final class VerificationRepositoryProvider
 }
 
 String _$verificationRepositoryHash() =>
-    r'91a23e90a07d13b53b52d35cad4ca330a894e30d';
+    r'274b364648d31c16cc492c32dc18ef1ec15d1e8c';
 
 /// Kullanıcının doğrulama durumunun TEK gerçek kaynağı.
-///
-/// GÜNCELLEME (eski `UserVerification`/`VerifiedType` sisteminin yerine
-/// geçti): artık `VerificationRepository` üzerinden gerçek bir admin onay
-/// akışına bağlı — `submit...` metodu çağrıldığında durum anında
-/// `approved` olmaz, `VerificationStatus.pendingLevel`e düşer ve admin
-/// onaylayana kadar (mock'ta: 3sn sonra kendiliğinden) o seviyenin izinleri
-/// AÇILMAZ. UI tarafı (kart görünümleri, `VerificationProfileCardView`,
-/// `FullAccessGate`) `VerificationStatus.statusFor(level)` ile adımın
-/// `locked`/`available`/`pending`/`approved`/`rejected` durumunu okur.
-///
-/// `AsyncNotifier` kullanılıyor (diğer feed provider'larıyla aynı desen)
-/// çünkü `fetchStatus()` ve her `submit...` çağrısı artık gerçekten
-/// asenkron — repository'nin gecikmeli/ağ tabanlı doğası UI'a `AsyncValue`
-/// olarak yansıyor.
 
 @ProviderFor(VerificationStatusNotifier)
 final verificationStatusProvider = VerificationStatusNotifierProvider._();
 
 /// Kullanıcının doğrulama durumunun TEK gerçek kaynağı.
-///
-/// GÜNCELLEME (eski `UserVerification`/`VerifiedType` sisteminin yerine
-/// geçti): artık `VerificationRepository` üzerinden gerçek bir admin onay
-/// akışına bağlı — `submit...` metodu çağrıldığında durum anında
-/// `approved` olmaz, `VerificationStatus.pendingLevel`e düşer ve admin
-/// onaylayana kadar (mock'ta: 3sn sonra kendiliğinden) o seviyenin izinleri
-/// AÇILMAZ. UI tarafı (kart görünümleri, `VerificationProfileCardView`,
-/// `FullAccessGate`) `VerificationStatus.statusFor(level)` ile adımın
-/// `locked`/`available`/`pending`/`approved`/`rejected` durumunu okur.
-///
-/// `AsyncNotifier` kullanılıyor (diğer feed provider'larıyla aynı desen)
-/// çünkü `fetchStatus()` ve her `submit...` çağrısı artık gerçekten
-/// asenkron — repository'nin gecikmeli/ağ tabanlı doğası UI'a `AsyncValue`
-/// olarak yansıyor.
 final class VerificationStatusNotifierProvider
     extends
         $AsyncNotifierProvider<VerificationStatusNotifier, VerificationStatus> {
   /// Kullanıcının doğrulama durumunun TEK gerçek kaynağı.
-  ///
-  /// GÜNCELLEME (eski `UserVerification`/`VerifiedType` sisteminin yerine
-  /// geçti): artık `VerificationRepository` üzerinden gerçek bir admin onay
-  /// akışına bağlı — `submit...` metodu çağrıldığında durum anında
-  /// `approved` olmaz, `VerificationStatus.pendingLevel`e düşer ve admin
-  /// onaylayana kadar (mock'ta: 3sn sonra kendiliğinden) o seviyenin izinleri
-  /// AÇILMAZ. UI tarafı (kart görünümleri, `VerificationProfileCardView`,
-  /// `FullAccessGate`) `VerificationStatus.statusFor(level)` ile adımın
-  /// `locked`/`available`/`pending`/`approved`/`rejected` durumunu okur.
-  ///
-  /// `AsyncNotifier` kullanılıyor (diğer feed provider'larıyla aynı desen)
-  /// çünkü `fetchStatus()` ve her `submit...` çağrısı artık gerçekten
-  /// asenkron — repository'nin gecikmeli/ağ tabanlı doğası UI'a `AsyncValue`
-  /// olarak yansıyor.
   VerificationStatusNotifierProvider._()
     : super(
         from: null,
@@ -142,23 +94,9 @@ final class VerificationStatusNotifierProvider
 }
 
 String _$verificationStatusNotifierHash() =>
-    r'f9439f60d10e7dc5cb893436abae5a264ccece59';
+    r'0b57c484e6f8e1646c13c2e47ab092993c63abe0';
 
 /// Kullanıcının doğrulama durumunun TEK gerçek kaynağı.
-///
-/// GÜNCELLEME (eski `UserVerification`/`VerifiedType` sisteminin yerine
-/// geçti): artık `VerificationRepository` üzerinden gerçek bir admin onay
-/// akışına bağlı — `submit...` metodu çağrıldığında durum anında
-/// `approved` olmaz, `VerificationStatus.pendingLevel`e düşer ve admin
-/// onaylayana kadar (mock'ta: 3sn sonra kendiliğinden) o seviyenin izinleri
-/// AÇILMAZ. UI tarafı (kart görünümleri, `VerificationProfileCardView`,
-/// `FullAccessGate`) `VerificationStatus.statusFor(level)` ile adımın
-/// `locked`/`available`/`pending`/`approved`/`rejected` durumunu okur.
-///
-/// `AsyncNotifier` kullanılıyor (diğer feed provider'larıyla aynı desen)
-/// çünkü `fetchStatus()` ve her `submit...` çağrısı artık gerçekten
-/// asenkron — repository'nin gecikmeli/ağ tabanlı doğası UI'a `AsyncValue`
-/// olarak yansıyor.
 
 abstract class _$VerificationStatusNotifier
     extends $AsyncNotifier<VerificationStatus> {

@@ -54,20 +54,13 @@ final class ProfileRepositoryProvider
   }
 }
 
-String _$profileRepositoryHash() => r'f8c43f882892daf851df6b5a8265120906b16d71';
-
-/// Şu an sabit "mevcut kullanıcı" — auth katmanı eklenince
-/// gerçek userId buradan (örn. authStateProvider) okunacak.
+String _$profileRepositoryHash() => r'9b1c705ae2a333d30af45ddea2a458e5736d4b8f';
 
 @ProviderFor(ProfileFeed)
 final profileFeedProvider = ProfileFeedProvider._();
 
-/// Şu an sabit "mevcut kullanıcı" — auth katmanı eklenince
-/// gerçek userId buradan (örn. authStateProvider) okunacak.
 final class ProfileFeedProvider
     extends $AsyncNotifierProvider<ProfileFeed, List<FeedCard>> {
-  /// Şu an sabit "mevcut kullanıcı" — auth katmanı eklenince
-  /// gerçek userId buradan (örn. authStateProvider) okunacak.
   ProfileFeedProvider._()
     : super(
         from: null,
@@ -87,10 +80,7 @@ final class ProfileFeedProvider
   ProfileFeed create() => ProfileFeed();
 }
 
-String _$profileFeedHash() => r'c331a68df3d2fa4fcc2d4aaeb542f772b31bf961';
-
-/// Şu an sabit "mevcut kullanıcı" — auth katmanı eklenince
-/// gerçek userId buradan (örn. authStateProvider) okunacak.
+String _$profileFeedHash() => r'60e54e3041dcdf006924fe423e0234a440156fef';
 
 abstract class _$ProfileFeed extends $AsyncNotifier<List<FeedCard>> {
   FutureOr<List<FeedCard>> build();

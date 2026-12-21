@@ -7,9 +7,8 @@ import '../../../models/form_card/verification_level.dart';
 import '../application/verification_providers.dart';
 import 'verification_status_banners.dart';
 
-/// B2 doğrulama: pasaport/uluslararası belge — tek bir belge fotoğrafı
-/// yükleyip admin incelemesine gönderir (bkz. `NationalDocumentCardView`
-/// ile AYNI yükleme/gönderim deseni — fark sadece tek görsel olması).
+/// B2 doğrulama: pasaport/uluslararası belge — multipart yükleme.
+/// B1 açık olmalı (kümülatif).
 class InternationalDocumentCardView extends ConsumerStatefulWidget {
   const InternationalDocumentCardView({super.key});
 
@@ -21,20 +20,57 @@ class InternationalDocumentCardView extends ConsumerStatefulWidget {
 class _InternationalDocumentCardViewState
     extends ConsumerState<InternationalDocumentCardView> {
   static const accent = Color(0xFF1F7A8C);
+  static const _docTypes = <(int, String)>[(0, "Pasaport"), (2, "İkamet İzni")];
 
-  MediaPickResult? _passport;
+  MediaPickResult? _document;
+  int _documentType = 0;
+  int _countryCode = 0;
+  final _documentNumberController = TextEditingController();
+  DateTime? _validFrom;
+  DateTime? _validUntil;
   bool _isSubmitting = false;
   String? _error;
+
+  @override
+  void dispose() {
+    _documentNumberController.dispose();
+    super.dispose();
+  }
 
   Future<void> _pick() async {
     final media = await ref.read(mediaServiceProvider).pickAnyFileAndPersist();
     if (media == null || !mounted) return;
-    setState(() => _passport = media);
+    setState(() => _document = media);
+  }
+
+  Future<void> _pickDate({required bool isFrom}) async {
+    final now = DateTime.now();
+    final initial = isFrom
+        ? (_validFrom ?? now)
+        : (_validUntil ?? now.add(const Duration(days: 365 * 5)));
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: now.subtract(const Duration(days: 365 * 20)),
+      lastDate: now.add(const Duration(days: 365 * 30)),
+    );
+    if (picked == null) return;
+    setState(() {
+      if (isFrom) {
+        _validFrom = picked;
+      } else {
+        _validUntil = picked;
+      }
+    });
   }
 
   Future<void> _submit() async {
-    if (_passport == null) {
-      setState(() => _error = "Pasaport/belge fotoğrafı zorunlu");
+    if (_document == null) {
+      setState(() => _error = "Belge fotoğrafı zorunlu");
+      return;
+    }
+    if (_documentNumberController.text.trim().isEmpty) {
+      setState(() => _error = "Belge numarası zorunlu");
       return;
     }
     setState(() {
@@ -42,11 +78,21 @@ class _InternationalDocumentCardViewState
       _error = null;
     });
     try {
-      final mediaService = ref.read(mediaServiceProvider);
-      final passportUrl = await mediaService.upload(_passport!);
+      final payload = DocumentUploadPayload(
+        bytes: _document!.bytes,
+        fileName: _document!.fileName,
+        mimeType: _document!.kind == MediaKind.image
+            ? 'image/${_document!.fileName.split('.').last.toLowerCase()}'
+            : 'application/pdf',
+        documentType: _documentType,
+        countryCode: _countryCode,
+        documentNumber: _documentNumberController.text.trim(),
+        validFrom: _validFrom,
+        validUntil: _validUntil,
+      );
       await ref
           .read(verificationStatusProvider.notifier)
-          .submitInternationalDocument(passportImageUrl: passportUrl);
+          .submitInternationalDocument(payload);
       if (!mounted) return;
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context).showSnackBar(
@@ -111,8 +157,8 @@ class _InternationalDocumentCardViewState
               ),
               const SizedBox(height: 8),
               const Text(
-                "Pasaport ya da geçerli uluslararası bir belgenin fotoğrafını "
-                "yükle — admin incelemesinden geçirilecek.",
+                "Pasaport veya geçerli uluslararası bir belgenizi yükleyin. "
+                "Belge admin incelemesinden geçirilecek.",
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.white54, fontSize: 12),
               ),
@@ -122,10 +168,68 @@ class _InternationalDocumentCardViewState
                 RejectionBanner(reason: status.rejectionReason!),
               ],
               const SizedBox(height: 20),
+              const Text(
+                "Belge Türü",
+                style: TextStyle(
+                  color: Colors.white70,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                children: _docTypes
+                    .map(
+                      (t) => ChoiceChip(
+                        label: Text(t.$2),
+                        selected: _documentType == t.$1,
+                        onSelected: (_) => setState(() => _documentType = t.$1),
+                        selectedColor: accent.withValues(alpha: 0.3),
+                        backgroundColor: Colors.white10,
+                        labelStyle: TextStyle(
+                          color: _documentType == t.$1
+                              ? Colors.white
+                              : Colors.white70,
+                        ),
+                      ),
+                    )
+                    .toList(),
+              ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: _documentNumberController,
+                style: const TextStyle(color: Colors.white),
+                decoration: const InputDecoration(
+                  labelText: "Belge Numarası *",
+                  labelStyle: TextStyle(color: Colors.white54),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(
+                    child: _DateField(
+                      label: "Geçerlilik Başlangıcı",
+                      date: _validFrom,
+                      onTap: () => _pickDate(isFrom: true),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: _DateField(
+                      label: "Geçerlilik Bitişi",
+                      date: _validUntil,
+                      onTap: () => _pickDate(isFrom: false),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
               _DocumentTile(
-                media: _passport,
+                media: _document,
                 onPick: _pick,
-                onRemove: () => setState(() => _passport = null),
+                onRemove: () => setState(() => _document = null),
               ),
               if (_error != null) ...[
                 const SizedBox(height: 10),
@@ -153,6 +257,47 @@ class _InternationalDocumentCardViewState
           ),
         );
       },
+    );
+  }
+}
+
+class _DateField extends StatelessWidget {
+  final String label;
+  final DateTime? date;
+  final VoidCallback onTap;
+  const _DateField({
+    required this.label,
+    required this.date,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.05),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: const TextStyle(color: Colors.white54, fontSize: 11),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              date == null
+                  ? "Tarih seç"
+                  : "${date!.day.toString().padLeft(2, '0')}.${date!.month.toString().padLeft(2, '0')}.${date!.year}",
+              style: const TextStyle(color: Colors.white, fontSize: 13),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -218,7 +363,7 @@ class _DocumentTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text(
-                  "Pasaport / Belge *",
+                  "Belge Dosyası *",
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.w600,

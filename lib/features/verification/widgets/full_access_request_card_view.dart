@@ -7,11 +7,11 @@ import 'verification_status_banners.dart';
 
 enum _C1Path { branch, liveCall }
 
-/// C1 doğrulama: şubeye başvuru YA DA admin ile canlı görüşme talebi.
+/// C1 doğrulama: şubeye başvuru ya da canlı görüşme talebi.
 ///
-/// GÜNCELLEME: Gönderim artık `VerificationRepository.submitFullAccessRequest`
-/// üzerinden gerçek (asenkron) bir admin incelemesine düşüyor — eskisi gibi
-/// doğrudan C1'e geçmiyor. `_path` seçimi `FullAccessRequestType`'a eşlenir.
+/// Backend sadece `note` alanı alıyor — `_path` seçimi `note` içine
+/// yazılarak gönderilir. Dev modunda backend otomatik onaylar; prod'da
+/// admin incelemesi bekler.
 class FullAccessRequestCardView extends ConsumerStatefulWidget {
   const FullAccessRequestCardView({super.key});
 
@@ -20,7 +20,8 @@ class FullAccessRequestCardView extends ConsumerStatefulWidget {
       _FullAccessRequestCardViewState();
 }
 
-class _FullAccessRequestCardViewState extends ConsumerState<FullAccessRequestCardView> {
+class _FullAccessRequestCardViewState
+    extends ConsumerState<FullAccessRequestCardView> {
   static const accent = Color(0xFF1F7A8C);
   _C1Path _path = _C1Path.branch;
   bool _isSubmitting = false;
@@ -36,7 +37,8 @@ class _FullAccessRequestCardViewState extends ConsumerState<FullAccessRequestCar
   }
 
   Future<void> _submit() async {
-    if (_branchController.text.trim().isEmpty || _dateController.text.trim().isEmpty) {
+    if (_branchController.text.trim().isEmpty ||
+        _dateController.text.trim().isEmpty) {
       setState(() => _error = "Her iki alan da zorunlu");
       return;
     }
@@ -59,7 +61,9 @@ class _FullAccessRequestCardViewState extends ConsumerState<FullAccessRequestCar
       if (!mounted) return;
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Talebin alındı — admin incelemesi bekleniyor (C1)")),
+        const SnackBar(
+          content: Text("C1 başvurunuz alındı"),
+        ),
       );
     } catch (e) {
       if (!mounted) return;
@@ -75,19 +79,25 @@ class _FullAccessRequestCardViewState extends ConsumerState<FullAccessRequestCar
 
     return statusAsync.when(
       loading: () => const Center(
-          child: Padding(
-              padding: EdgeInsets.all(32), child: CircularProgressIndicator(color: accent))),
+        child: Padding(
+          padding: EdgeInsets.all(32),
+          child: CircularProgressIndicator(color: accent),
+        ),
+      ),
       error: (e, _) => Padding(
         padding: const EdgeInsets.all(24),
-        child: Text("Durum alınamadı: $e", style: const TextStyle(color: Colors.redAccent)),
+        child: Text(
+          "Durum alınamadı: $e",
+          style: const TextStyle(color: Colors.redAccent),
+        ),
       ),
       data: (status) {
         final stepStatus = status.statusFor(VerificationLevel.fullAccess);
         if (stepStatus == StepStatus.pending) {
           return const PendingNotice(
             title: "Tam Yetki Başvurusu İnceleniyor (C1)",
-            message: "Talebin admin tarafından inceleniyor. Onaylanınca sınırsız "
-                "imkanların tamamı açılacak.",
+            message: "Talebin admin tarafından inceleniyor. Onaylanınca "
+                "sınırsız imkanların tamamı açılacak.",
           );
         }
 
@@ -96,21 +106,31 @@ class _FullAccessRequestCardViewState extends ConsumerState<FullAccessRequestCar
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Icon(Icons.workspace_premium_outlined, color: accent, size: 40),
+              const Icon(Icons.workspace_premium_outlined,
+                  color: accent, size: 40),
               const SizedBox(height: 12),
-              const Text("Tam Yetki Başvurusu (C1)",
-                  textAlign: TextAlign.center,
-                  style:
-                      TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700)),
-              if (stepStatus == StepStatus.rejected && status.rejectionReason != null) ...[
+              const Text(
+                "Tam Yetki Başvurusu (C1)",
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              if (stepStatus == StepStatus.rejected &&
+                  status.rejectionReason != null) ...[
                 const SizedBox(height: 14),
                 RejectionBanner(reason: status.rejectionReason!),
               ],
               const SizedBox(height: 20),
               SegmentedButton<_C1Path>(
                 segments: const [
-                  ButtonSegment(value: _C1Path.branch, label: Text("Şubeye Başvuru")),
-                  ButtonSegment(value: _C1Path.liveCall, label: Text("Canlı Görüşme")),
+                  ButtonSegment(
+                      value: _C1Path.branch, label: Text("Şubeye Başvuru")),
+                  ButtonSegment(
+                      value: _C1Path.liveCall,
+                      label: Text("Canlı Görüşme")),
                 ],
                 selected: {_path},
                 onSelectionChanged: (s) => setState(() => _path = s.first),
@@ -120,7 +140,9 @@ class _FullAccessRequestCardViewState extends ConsumerState<FullAccessRequestCar
                 controller: _branchController,
                 style: const TextStyle(color: Colors.white),
                 decoration: InputDecoration(
-                  labelText: _path == _C1Path.branch ? "Tercih Edilen Şube" : "Görüşme Talebi Notu",
+                  labelText: _path == _C1Path.branch
+                      ? "Tercih Edilen Şube"
+                      : "Görüşme Talebi Notu",
                   labelStyle: const TextStyle(color: Colors.white54),
                 ),
               ),
@@ -129,12 +151,16 @@ class _FullAccessRequestCardViewState extends ConsumerState<FullAccessRequestCar
                 controller: _dateController,
                 style: const TextStyle(color: Colors.white),
                 decoration: const InputDecoration(
-                    labelText: "Tercih Edilen Tarih/Saat",
-                    labelStyle: TextStyle(color: Colors.white54)),
+                  labelText: "Tercih Edilen Tarih/Saat",
+                  labelStyle: TextStyle(color: Colors.white54),
+                ),
               ),
               if (_error != null) ...[
                 const SizedBox(height: 10),
-                Text(_error!, style: const TextStyle(color: Colors.redAccent, fontSize: 12)),
+                Text(
+                  _error!,
+                  style: const TextStyle(color: Colors.redAccent, fontSize: 12),
+                ),
               ],
               const SizedBox(height: 16),
               FilledButton(
@@ -144,7 +170,11 @@ class _FullAccessRequestCardViewState extends ConsumerState<FullAccessRequestCar
                     ? const SizedBox(
                         width: 20,
                         height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
                     : const Text("Talebi Gönder"),
               ),
             ],

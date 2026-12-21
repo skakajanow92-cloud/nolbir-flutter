@@ -155,4 +155,20 @@ CREATE OR REPLACE FUNCTION fn_validate_identity_session() RETURNS TRIGGER AS $$ 
     IF NEW.session_status = 1 AND NEW.conducted_at IS NULL THEN RAISE EXCEPTION 'Tamamlanmış görüşme için conducted_at zorunlu'; END IF;
     RETURN NEW; END; $$ LANGUAGE plpgsql;
 
+-- Süresi dolmuş / doğrulanmamış pending_registrations satırlarını temizler.
+-- Periyodik job (media_cleanup benzeri) veya requestRegistrationCode içinde
+-- çağrılabilir. Aynı email için yeni kod istenince eski bekleyenler iptal edilir.
+CREATE OR REPLACE FUNCTION fn_cleanup_pending_registrations(p_email VARCHAR DEFAULT NULL) RETURNS INTEGER AS $$ DECLARE 
+    v_deleted INTEGER; BEGIN IF p_email IS NOT NULL THEN
+        -- Aynı email için yeni kod istenince eski bekleyenleri iptal et
+        UPDATE pending_registrations SET verified_at = CURRENT_TIMESTAMP WHERE lower(email) = lower(p_email) 
+        AND verified_at IS NULL; GET DIAGNOSTICS v_deleted = ROW_COUNT; RETURN v_deleted; END IF;
+    -- Genel temizlik: süresi dolmuş ve doğrulanmamış
+    DELETE FROM pending_registrations WHERE verified_at IS NULL AND expires_at < CURRENT_TIMESTAMP;
+    GET DIAGNOSTICS v_deleted = ROW_COUNT; RETURN v_deleted; END; $$ LANGUAGE plpgsql;
+COMMENT ON FUNCTION fn_cleanup_pending_registrations IS
+    'pending_registrations temizliği: e-posta verilirse o e-postanın bekleyen kodlarını iptal eder, verilmezse süresi dolmuşları siler.';
+
+
+
 COMMIT;

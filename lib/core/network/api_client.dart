@@ -97,7 +97,19 @@ class ApiClient {
           }
           handler.next(options);
         },
-        onResponse: (response, handler) => handler.next(response),
+        onResponse: (response, handler) {
+          // Backend standart formatı: { success, statusCode, message, data, error }
+          // Başarılı cevapta `data` alanını doğrudan response.data'ya koy —
+          // tüm repository'ler response.data!'yı beklediği gibi çalışmaya devam eder.
+          // Hata cevapları onError'a gider, burada unwrap edilmez.
+          final body = response.data;
+          if (body is Map<String, dynamic> &&
+              body.containsKey('success') &&
+              body.containsKey('data')) {
+            response.data = body['data'];
+          }
+          handler.next(response);
+        },
         onError: (DioException error, handler) {
           if (kDebugMode) {
             debugPrint(

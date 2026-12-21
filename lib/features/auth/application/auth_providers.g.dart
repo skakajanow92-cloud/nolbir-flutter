@@ -8,29 +8,17 @@ part of 'auth_providers.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Hangi `AuthRepository` implementasyonunun kullanılacağı — bugün mock,
-/// gerçek backend'e geçerken TEK satır: `MockAuthRepository()` ->
-/// `DioAuthRepository()`. Diğer tüm repository provider'larıyla
-/// (`cartRepositoryProvider`, `collectionRepositoryProvider`,
-/// `mediaUploaderProvider`) AYNI desen.
+/// Hangi `AuthRepository` implementasyonunun kullanılacağı.
 
 @ProviderFor(authRepository)
 final authRepositoryProvider = AuthRepositoryProvider._();
 
-/// Hangi `AuthRepository` implementasyonunun kullanılacağı — bugün mock,
-/// gerçek backend'e geçerken TEK satır: `MockAuthRepository()` ->
-/// `DioAuthRepository()`. Diğer tüm repository provider'larıyla
-/// (`cartRepositoryProvider`, `collectionRepositoryProvider`,
-/// `mediaUploaderProvider`) AYNI desen.
+/// Hangi `AuthRepository` implementasyonunun kullanılacağı.
 
 final class AuthRepositoryProvider
     extends $FunctionalProvider<AuthRepository, AuthRepository, AuthRepository>
     with $Provider<AuthRepository> {
-  /// Hangi `AuthRepository` implementasyonunun kullanılacağı — bugün mock,
-  /// gerçek backend'e geçerken TEK satır: `MockAuthRepository()` ->
-  /// `DioAuthRepository()`. Diğer tüm repository provider'larıyla
-  /// (`cartRepositoryProvider`, `collectionRepositoryProvider`,
-  /// `mediaUploaderProvider`) AYNI desen.
+  /// Hangi `AuthRepository` implementasyonunun kullanılacağı.
   AuthRepositoryProvider._()
     : super(
         from: null,
@@ -64,58 +52,16 @@ final class AuthRepositoryProvider
   }
 }
 
-String _$authRepositoryHash() => r'387b6e9a78d246a81ba25c340fe035788819ea94';
+String _$authRepositoryHash() => r'236fa4029fdfa3f73835a73d1f8e8efb8fbbc838';
 
 /// Kullanıcının oturum durumu.
-///
-/// Artık GERÇEK bir akış: `login`/`register` `AuthRepository`'yi çağırır,
-/// başarılı olursa token'ı `SecureTokenStorage`'a kalıcı olarak yazar ve
-/// `ApiAuthContext.token`'ı günceller (böylece `ApiClient`'ın sonraki TÜM
-/// istekleri otomatik olarak yetkilendirilmiş olur). `build()` açılışta
-/// `SecureTokenStorage`'da kayıtlı bir token olup olmadığını kontrol eder —
-/// varsa oturum otomatik geri yüklenir, kullanıcı her uygulama açılışında
-/// yeniden giriş yapmak zorunda kalmaz.
-///
-/// NOT: appNo gibi hassas olmayan oturum verisi kasıtlı olarak burada
-/// tutulmuyor — `SecureTokenStorage`'ın sorumluluğu sadece token/refresh
-/// token (bkz. o dosyadaki doc comment). appNo şimdilik sadece
-/// `ApiAuthContext.extraHeaders`'a yazılıyor, kalıcı saklanması gerekirse
-/// bu iş `LocalStore` (Hive) tarafına taşınır.
 
 @ProviderFor(IsUser)
 final isUserProvider = IsUserProvider._();
 
 /// Kullanıcının oturum durumu.
-///
-/// Artık GERÇEK bir akış: `login`/`register` `AuthRepository`'yi çağırır,
-/// başarılı olursa token'ı `SecureTokenStorage`'a kalıcı olarak yazar ve
-/// `ApiAuthContext.token`'ı günceller (böylece `ApiClient`'ın sonraki TÜM
-/// istekleri otomatik olarak yetkilendirilmiş olur). `build()` açılışta
-/// `SecureTokenStorage`'da kayıtlı bir token olup olmadığını kontrol eder —
-/// varsa oturum otomatik geri yüklenir, kullanıcı her uygulama açılışında
-/// yeniden giriş yapmak zorunda kalmaz.
-///
-/// NOT: appNo gibi hassas olmayan oturum verisi kasıtlı olarak burada
-/// tutulmuyor — `SecureTokenStorage`'ın sorumluluğu sadece token/refresh
-/// token (bkz. o dosyadaki doc comment). appNo şimdilik sadece
-/// `ApiAuthContext.extraHeaders`'a yazılıyor, kalıcı saklanması gerekirse
-/// bu iş `LocalStore` (Hive) tarafına taşınır.
 final class IsUserProvider extends $NotifierProvider<IsUser, bool> {
   /// Kullanıcının oturum durumu.
-  ///
-  /// Artık GERÇEK bir akış: `login`/`register` `AuthRepository`'yi çağırır,
-  /// başarılı olursa token'ı `SecureTokenStorage`'a kalıcı olarak yazar ve
-  /// `ApiAuthContext.token`'ı günceller (böylece `ApiClient`'ın sonraki TÜM
-  /// istekleri otomatik olarak yetkilendirilmiş olur). `build()` açılışta
-  /// `SecureTokenStorage`'da kayıtlı bir token olup olmadığını kontrol eder —
-  /// varsa oturum otomatik geri yüklenir, kullanıcı her uygulama açılışında
-  /// yeniden giriş yapmak zorunda kalmaz.
-  ///
-  /// NOT: appNo gibi hassas olmayan oturum verisi kasıtlı olarak burada
-  /// tutulmuyor — `SecureTokenStorage`'ın sorumluluğu sadece token/refresh
-  /// token (bkz. o dosyadaki doc comment). appNo şimdilik sadece
-  /// `ApiAuthContext.extraHeaders`'a yazılıyor, kalıcı saklanması gerekirse
-  /// bu iş `LocalStore` (Hive) tarafına taşınır.
   IsUserProvider._()
     : super(
         from: null,
@@ -143,23 +89,9 @@ final class IsUserProvider extends $NotifierProvider<IsUser, bool> {
   }
 }
 
-String _$isUserHash() => r'341276d8957dd05d4547dd5f436ed03a0b2bfe24';
+String _$isUserHash() => r'bfff4912d4e24068af0a7f5bb6491d72850c2771';
 
 /// Kullanıcının oturum durumu.
-///
-/// Artık GERÇEK bir akış: `login`/`register` `AuthRepository`'yi çağırır,
-/// başarılı olursa token'ı `SecureTokenStorage`'a kalıcı olarak yazar ve
-/// `ApiAuthContext.token`'ı günceller (böylece `ApiClient`'ın sonraki TÜM
-/// istekleri otomatik olarak yetkilendirilmiş olur). `build()` açılışta
-/// `SecureTokenStorage`'da kayıtlı bir token olup olmadığını kontrol eder —
-/// varsa oturum otomatik geri yüklenir, kullanıcı her uygulama açılışında
-/// yeniden giriş yapmak zorunda kalmaz.
-///
-/// NOT: appNo gibi hassas olmayan oturum verisi kasıtlı olarak burada
-/// tutulmuyor — `SecureTokenStorage`'ın sorumluluğu sadece token/refresh
-/// token (bkz. o dosyadaki doc comment). appNo şimdilik sadece
-/// `ApiAuthContext.extraHeaders`'a yazılıyor, kalıcı saklanması gerekirse
-/// bu iş `LocalStore` (Hive) tarafına taşınır.
 
 abstract class _$IsUser extends $Notifier<bool> {
   bool build();

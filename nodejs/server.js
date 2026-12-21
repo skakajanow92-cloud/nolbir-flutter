@@ -96,35 +96,15 @@ fastify.register(require('@fastify/multipart'), {
     },
 });
 
-// ---- Auth ----
+// ---- Auth (JWT imza/verify) ----
+// Middleware artık auth_service.authenticate (Redis tabanlı) — route'lar preHandler ile çağırır.
 fastify.register(require('@fastify/jwt'), {
     secret: process.env.JWT_SECRET
-});
-fastify.decorate('authenticate', async (request, reply) => {
-    try {
-        const payload = await request.jwtVerify();
-        if (!payload.sub || !payload.jti) {
-            return reply.code(401).send({ error: 'Geçersiz token', code: 'INVALID_TOKEN' });
-        }
-        // ★ Oturum hâlâ geçerli mi?
-        const { rows } = await fastify.pg.query(
-            `SELECT nolbir_flutter.fn_touch_auth_session($1::uuid, 60) AS ok`,
-            [payload.jti]
-        );
-        if (!rows[0]?.ok) {
-            return reply.code(401).send({ error: 'Oturum sona ermiş', code: 'SESSION_INVALID' });
-        }
-        request.userId = payload.sub;
-        request.jti = payload.jti;
-        request.authPayload = payload;
-    } catch (err) {
-        return reply.code(401).send({ error: 'Yetkisiz', code: 'INVALID_TOKEN' });
-    }
 });
 
 // ---- Rotalar ----
 fastify.get('/health', async () => ({ status: 'ok' }));
-// fastify.register(require('./routes/system'), { prefix: '/api/v1/system' });
+
 // --- 3. ROTA KAYITLARI ---
 fastify.after(() => {
     // A. DEV & SYSTEM ROUTES

@@ -4,20 +4,9 @@ import '../application/auth_providers.dart';
 
 /// Temel Giriş/Kayıt formu.
 ///
-/// TASARIM NOTU: Diğer kartların aksine bu bir `CardShell`/aksiyon-rayı
-/// düzeni kullanmıyor — bu bir swipe-feed kartı değil, `isUserProvider`
-/// false olduğunda ProfileTab'ın normal akış YERİNE gösterdiği bağımsız
-/// bir ekran (bkz. ProfileTab'daki gate mantığı). Görsel dil (koyu
-/// gradient arka plan) uygulamanın geri kalanıyla tutarlı kalsın diye
-/// korundu.
-///
-/// Vurgu rengi: nötr arduvaz mavisi — bu bir "profil modülü" değil,
-/// modüllerin renk setiyle yarışmaması için kasıtlı olarak nötr seçildi.
-///
-/// GÜNCELLEME: `login`/`register` artık gerçek backend'e giden ASENKRON
-/// çağrılar (bkz. `auth_providers.dart`) — bu yüzden `_submit` artık bir
-/// yükleniyor durumu ve hata mesajı taşıyor; önceki senkron, hatasız
-/// sürümün aksine burada ağ hatası kullanıcıya görünür şekilde gösterilir.
+/// Kayıt akışı 2 adımdır:
+///  1) E-posta gir → "Doğrulama Kodu Gönder" → backend email'e 6 haneli kod gönderir
+///  2) Kod + şifre (+ opsiyonel alanlar) → "Kayıt Ol" → A1 otomatik açılır, oturum başlar
 class LoginRegisterCardView extends ConsumerStatefulWidget {
   const LoginRegisterCardView({super.key});
 
@@ -35,11 +24,14 @@ class _LoginRegisterCardViewState extends ConsumerState<LoginRegisterCardView> {
   bool _isRegisterMode = false;
   bool _obscurePassword = true;
   bool _isSubmitting = false;
+  bool _isSendingCode = false;
+  bool _codeSent = false;
   String? _errorMessage;
 
   final _identifierController = TextEditingController();
   final _loginPasswordController = TextEditingController();
   final _emailController = TextEditingController();
+  final _codeController = TextEditingController();
   final _passwordController = TextEditingController();
   final _passwordConfirmController = TextEditingController();
 
@@ -48,6 +40,7 @@ class _LoginRegisterCardViewState extends ConsumerState<LoginRegisterCardView> {
     _identifierController.dispose();
     _loginPasswordController.dispose();
     _emailController.dispose();
+    _codeController.dispose();
     _passwordController.dispose();
     _passwordConfirmController.dispose();
     super.dispose();
@@ -55,12 +48,41 @@ class _LoginRegisterCardViewState extends ConsumerState<LoginRegisterCardView> {
 
   void _toggleMode() => setState(() {
     _isRegisterMode = !_isRegisterMode;
+    _codeSent = false;
     _errorMessage = null;
   });
+
+  Future<void> _sendCode() async {
+    if (_isSendingCode) return;
+    final email = _emailController.text.trim();
+    if (_validateEmail(email) != null) {
+      setState(() => _errorMessage = "Geçerli bir e-posta girin");
+      return;
+    }
+    setState(() {
+      _isSendingCode = true;
+      _errorMessage = null;
+    });
+    try {
+      await ref.read(isUserProvider.notifier).requestRegistrationCode(email: email);
+      if (!mounted) return;
+      setState(() => _codeSent = true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _errorMessage = e.toString());
+    } finally {
+      if (mounted) setState(() => _isSendingCode = false);
+    }
+  }
 
   Future<void> _submit() async {
     if (_isSubmitting) return;
     if (!_formKey.currentState!.validate()) return;
+
+    if (_isRegisterMode && !_codeSent) {
+      setState(() => _errorMessage = "Önce e-posta doğrulama kodu isteyin");
+      return;
+    }
 
     setState(() {
       _isSubmitting = true;
@@ -72,6 +94,7 @@ class _LoginRegisterCardViewState extends ConsumerState<LoginRegisterCardView> {
       if (_isRegisterMode) {
         await notifier.register(
           email: _emailController.text.trim(),
+          code: _codeController.text.trim(),
           password: _passwordController.text,
         );
       } else {
@@ -80,8 +103,7 @@ class _LoginRegisterCardViewState extends ConsumerState<LoginRegisterCardView> {
           password: _loginPasswordController.text,
         );
       }
-      // Başarılıysa isUserProvider true oldu -> ProfileTab zaten normal
-      // akışa geçecek, burada ekstra bir navigasyon gerekmiyor.
+      // Başarılıysa isUserProvider true oldu -> ProfileTab normal akışa geçer
     } catch (e) {
       if (!mounted) return;
       setState(() => _errorMessage = e.toString());
@@ -167,26 +189,28 @@ class _LoginRegisterCardViewState extends ConsumerState<LoginRegisterCardView> {
                       ),
                     ],
                     const SizedBox(height: 22),
-                    FilledButton(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: accent,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                    // Kayıt modunda kod gönderilmeden "Kayıt Ol" butonu gösterilmez.
+                    if (!_isRegisterMode || _codeSent)
+                      FilledButton(
+                        style: FilledButton.styleFrom(
+                          backgroundColor: accent,
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
+                        onPressed: _isSubmitting ? null : _submit,
+                        child: _isSubmitting
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.4,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : Text(_isRegisterMode ? "Kayıt Ol" : "Giriş Yap"),
                       ),
-                      onPressed: _isSubmitting ? null : _submit,
-                      child: _isSubmitting
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.4,
-                                color: Colors.white,
-                              ),
-                            )
-                          : Text(_isRegisterMode ? "Kayıt Ol" : "Giriş Yap"),
-                    ),
                     const SizedBox(height: 14),
                     TextButton(
                       onPressed: _isSubmitting ? null : _toggleMode,
@@ -238,27 +262,60 @@ class _LoginRegisterCardViewState extends ConsumerState<LoginRegisterCardView> {
         keyboardType: TextInputType.emailAddress,
         validator: _validateEmail,
       ),
-      const SizedBox(height: 14),
-      _field(
-        controller: _passwordController,
-        label: "Şifre",
-        icon: Icons.lock_outline,
-        obscure: _obscurePassword,
-        toggleObscure: () =>
-            setState(() => _obscurePassword = !_obscurePassword),
-        validator: (v) =>
-            (v == null || v.length < 6) ? "En az 6 karakter olmalı" : null,
-      ),
-      const SizedBox(height: 14),
-      _field(
-        controller: _passwordConfirmController,
-        label: "Şifre Tekrar",
-        icon: Icons.lock_outline,
-        obscure: _obscurePassword,
-        validator: (v) =>
-            v != _passwordController.text ? "Şifreler eşleşmiyor" : null,
-      ),
-      
+      if (!_codeSent) ...[
+        const SizedBox(height: 14),
+        FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: accent,
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+          onPressed: _isSendingCode ? null : _sendCode,
+          child: _isSendingCode
+              ? const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.4,
+                    color: Colors.white,
+                  ),
+                )
+              : const Text("Doğrulama Kodu Gönder"),
+        ),
+      ] else ...[
+        const SizedBox(height: 14),
+        _field(
+          controller: _codeController,
+          label: "6 Haneli Kod",
+          icon: Icons.verified_outlined,
+          keyboardType: TextInputType.number,
+          maxLength: 6,
+          validator: (v) =>
+              (v == null || v.trim().length != 6) ? "6 haneli kod girin" : null,
+        ),
+        const SizedBox(height: 14),
+        _field(
+          controller: _passwordController,
+          label: "Şifre",
+          icon: Icons.lock_outline,
+          obscure: _obscurePassword,
+          toggleObscure: () =>
+              setState(() => _obscurePassword = !_obscurePassword),
+          validator: (v) =>
+              (v == null || v.length < 8) ? "En az 8 karakter olmalı" : null,
+        ),
+        const SizedBox(height: 14),
+        _field(
+          controller: _passwordConfirmController,
+          label: "Şifre Tekrar",
+          icon: Icons.lock_outline,
+          obscure: _obscurePassword,
+          validator: (v) =>
+              v != _passwordController.text ? "Şifreler eşleşmiyor" : null,
+        ),
+      ],
     ];
   }
 

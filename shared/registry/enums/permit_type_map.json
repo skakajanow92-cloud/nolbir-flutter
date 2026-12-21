@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "rules": [
   "permit_type = bir kurumun (veya şubesinin) resmi makamdan aldığı izin/ruhsat türü. Lisans haritası 'hangi lisans hangi izin ister' bilgisini taşır; bu dosya izin türlerinin kendisini ve kapsamını tanımlar. Ülkeye özgü karşılığı belge satırında (country_code, issuing_authority_name, permit_number) tutulur, tür kodu ülkeden bağımsızdır.",
   "scope: INSTITUTION = kurum geneli (branch_id NULL), BRANCH = şube bazlı (her şube için ayrı satır, fk_ibp_branch), BOTH = ikisi de olabilir.",
