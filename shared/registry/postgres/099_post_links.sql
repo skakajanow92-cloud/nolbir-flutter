@@ -87,6 +87,28 @@ DO $$ BEGIN
             ADD CONSTRAINT fk_icdl_valuation
             FOREIGN KEY (valuation_id) REFERENCES fixed_asset_valuations(id) ON DELETE RESTRICT;
     END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_icdl_transaction') THEN
+        ALTER TABLE institution_closure_distribution_log 
+        ADD CONSTRAINT fk_icdl_transaction FOREIGN KEY 
+        (transaction_id, transaction_created_at) 
+        REFERENCES transactions(id, created_at) ON DELETE RESTRICT;
+    END IF;
+END $$;
+
+-- ----------------------------------------------------------------------------
+-- 009_institutions_finance.sql'de bırakılan FK'ler
+-- ----------------------------------------------------------------------------
+DO $$ BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_tax_accrual_transaction') THEN
+        ALTER TABLE tax_accruals ADD CONSTRAINT fk_tax_accrual_transaction 
+        FOREIGN KEY (transaction_id, transaction_created_at)
+        REFERENCES transactions(id, created_at) ON DELETE RESTRICT;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'fk_idr_transaction') THEN
+        ALTER TABLE institution_deposit_requests ADD CONSTRAINT fk_idr_transaction 
+        FOREIGN KEY (transaction_id, transaction_created_at)
+        REFERENCES transactions(id, created_at) ON DELETE RESTRICT;
+    END IF;
 END $$;
 
 -- ----------------------------------------------------------------------------

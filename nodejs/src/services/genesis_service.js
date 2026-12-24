@@ -164,6 +164,33 @@ function loadPermissionCatalog(logger) {
     throw new Error('Ne permission_screen_map.json ne enum_maps.json bulundu');
 }
 
+// ------------------------------------------------------------
+// Role presets yükleme — permission_screen_map.json'ın parts
+// listesinden 13_role_presets.json'ı bulup aynı dizinden okur.
+// ------------------------------------------------------------
+function loadRolePresets(screenMapPath, logger) {
+    if (!screenMapPath || !fs.existsSync(screenMapPath)) {
+        logger?.warn?.({ screenMapPath }, 'permission_screen_map.json yok, role presets atlanıyor');
+        return [];
+    }
+    const screenMap = JSON.parse(fs.readFileSync(screenMapPath, 'utf8'));
+    const partsDir = path.dirname(screenMapPath); // .../enums
+    const presetPart = (screenMap.parts || []).find(p => p.endsWith('13_role_presets.json'));
+    if (!presetPart) {
+        logger?.warn?.('permission_screen_map.json parts içinde 13_role_presets.json yok');
+        return [];
+    }
+    // presetPart: "permission_screens/13_role_presets.json"
+    const presetsPath = path.join(partsDir, presetPart);
+    if (!fs.existsSync(presetsPath)) {
+        throw new Error(`Role presets dosyası bulunamadı: ${presetsPath}`);
+    }
+    const raw = JSON.parse(fs.readFileSync(presetsPath, 'utf8'));
+    logger?.info?.({ path: presetsPath, count: (raw.role_presets || []).length },
+        'role_presets yüklendi');
+    return raw.role_presets || [];
+}
+
 function genesisService(fastify) {
     const pg = () => fastify.pg;
     const log = fastify.log;
@@ -219,6 +246,101 @@ function genesisService(fastify) {
             ON CONFLICT (currency_code) DO UPDATE
               SET wallet_columns_provisioned = true, is_active = true
         `);
+    }
+
+    async function seedRolePresets(client) {
+        const registryRoot = process.env.REGISTRY_ROOT || '';
+        const screenMapPath = process.env.PERMISSION_SCREEN_MAP_PATH
+            || path.join(registryRoot, 'enums', 'permission_screen_map.json');
+
+        const presets = loadRolePresets(screenMapPath, log);
+        if (presets.length === 0) return;
+
+        // permission_key label → smallint code
+        const keyToCode = new Map();
+        const enumMapsPath = process.env.ENUM_MAPS_PATH
+            || path.join(registryRoot, 'enums', 'enum_maps.json');
+        if (fs.existsSync(enumMapsPath)) {
+            const em = JSON.parse(fs.readFileSync(enumMapsPath, 'utf8'));
+            const workerPermEnum = em.enums?.worker_permission_key || {};
+            for (const [codeStr, key] of Object.entries(workerPermEnum)) {
+                keyToCode.set(key, Number(codeStr));
+            }
+        }
+        // Fallback: 24_worker_permission_key.json doğrudan
+        if (keyToCode.size === 0) {
+            const directPath = path.join(path.dirname(enumMapsPath), 'enum_maps', '24_worker_permission_key.json');
+            if (fs.existsSync(directPath)) {
+                const wpe = JSON.parse(fs.readFileSync(directPath, 'utf8'));
+                for (const [codeStr, key] of Object.entries(wpe.enums?.worker_permission_key || {})) {
+                    keyToCode.set(key, Number(codeStr));
+                }
+            }
+        }
+        if (keyToCode.size === 0) {
+            log.warn('worker_permission_key enum bulunamadı — role_presets seed atlanıyor');
+            return;
+        }
+
+        // worker_permission_catalog'daki mevcut key'ler (doğrulama için)
+        const { rows: catalogRows } = await client.query(
+            `SELECT permission_key FROM nolbir_flutter.worker_permission_catalog WHERE is_active`
+        );
+        const catalogKeys = new Set(catalogRows.map(r => Number(r.permission_key)));
+
+        let presetCount = 0, permCount = 0, skippedPerms = 0;
+        for (const preset of presets) {
+            const audienceCode = preset.audience === 'PLATFORM' ? 1 : 0;
+            const { rows } = await client.query(
+                `INSERT INTO nolbir_flutter.role_presets
+                (preset_key, name, audience, default_position_type)
+             VALUES ($1, $2, $3, $4)
+             ON CONFLICT (preset_key) DO UPDATE
+             SET name = EXCLUDED.name,
+                 audience = EXCLUDED.audience,
+                 default_position_type = EXCLUDED.default_position_type,
+                 updated_at = CURRENT_TIMESTAMP
+             RETURNING id`,
+                [preset.key, preset.name, audienceCode, preset.default_position_type ?? null]
+            );
+            const presetId = rows[0].id;
+            presetCount++;
+
+            // Eski izinleri pasife al
+            await client.query(
+                `UPDATE nolbir_flutter.role_preset_permissions
+                SET is_active = false
+              WHERE preset_id = $1 AND is_active = true`,
+                [presetId]
+            );
+
+            // Yeni izinleri ekle
+            for (const permKeyLabel of (preset.permissions || [])) {
+                const permCode = keyToCode.get(permKeyLabel);
+                if (permCode === undefined) {
+                    log.warn({ preset: preset.key, permKey: permKeyLabel },
+                        'role_presets: bilinmeyen permission key, atlanıyor');
+                    skippedPerms++;
+                    continue;
+                }
+                if (!catalogKeys.has(permCode)) {
+                    log.warn({ preset: preset.key, permKey: permKeyLabel, code: permCode },
+                        'role_presets: worker_permission_catalog\'da yok, atlanıyor');
+                    skippedPerms++;
+                    continue;
+                }
+                await client.query(
+                    `INSERT INTO nolbir_flutter.role_preset_permissions (preset_id, permission_key)
+                 VALUES ($1, $2)
+                 ON CONFLICT (preset_id, permission_key)
+                 DO UPDATE SET is_active = true`,
+                    [presetId, permCode]
+                );
+                permCount++;
+            }
+        }
+        log.info({ presets: presetCount, permissions: permCount, skipped: skippedPerms },
+            'role_presets seed tamam');
     }
 
     async function seedLicenseTypes(client) {
@@ -997,6 +1119,7 @@ function genesisService(fastify) {
             await seedSupportedCurrencies(client);
             await seedLicenseTypes(client);
             await seedWorkerPermissionCatalog(client);
+            await seedRolePresets(client);
             await seedGovernmentTaxAuthorities(client);
             await seedTaxRatesAndRules(client);
             await seedVerificationRequirements(client);

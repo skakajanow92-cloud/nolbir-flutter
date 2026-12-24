@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS real_world_accounts (
 
 CREATE TABLE IF NOT EXISTS real_world_account_movements (
     id uuid NOT NULL DEFAULT gen_random_uuid(),
-    real_world_account_id integer NOT NULL,
+    real_world_account_id integer NOT NULL REFERENCES real_world_accounts(id) ON DELETE RESTRICT,
     direction smallint NOT NULL DEFAULT 0,
     amount numeric(18,8) NOT NULL,
     currency smallint NOT NULL,
@@ -175,8 +175,6 @@ CREATE TABLE IF NOT EXISTS tax_accruals (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_igta_currency FOREIGN KEY (institution_government_tax_account_id, currency)
         REFERENCES institution_government_tax_accounts (id, currency) ON DELETE RESTRICT,
-    CONSTRAINT fk_tax_accrual_transaction FOREIGN KEY (transaction_id, transaction_created_at)
-        REFERENCES transactions (id, created_at) ON DELETE RESTRICT,
     CONSTRAINT chk_ta_reversal CHECK ((accrual_kind = 1) = (reversal_of_accrual_id IS NOT NULL)) );
 CREATE INDEX IF NOT EXISTS idx_tax_accruals_account ON tax_accruals(institution_government_tax_account_id);
 CREATE INDEX IF NOT EXISTS idx_tax_accruals_transaction ON tax_accruals(transaction_id);
@@ -249,6 +247,45 @@ CREATE TABLE IF NOT EXISTS fixed_asset_valuations (
     CONSTRAINT uq_fav_fixed_assets UNIQUE (id, fixed_asset_id) );
 CREATE INDEX IF NOT EXISTS idx_fa_valuations_asset ON fixed_asset_valuations(fixed_asset_id, valuation_date DESC);
 
+CREATE TABLE IF NOT EXISTS government_tax_remittances (
+    id uuid NOT NULL DEFAULT gen_random_uuid(),
+    institution_id integer NOT NULL,
+    institution_government_tax_account_id uuid NOT NULL,
+    tax_filing_period_id uuid,
+    real_world_account_id integer NOT NULL,
+    movement_id uuid,
+    amount numeric(18,8) NOT NULL,
+    currency smallint NOT NULL,
+    remittance_reference character varying(100) COLLATE pg_catalog."default",
+    remittance_media_id uuid,
+    journal_entry_id uuid,
+    issued_by_user_id integer,
+    government_tax_remittance_status smallint NOT NULL DEFAULT 0,
+    notes text COLLATE pg_catalog."default",
+    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT government_tax_remittances_pkey PRIMARY KEY (id),
+    CONSTRAINT fk_gtr_currency FOREIGN KEY (real_world_account_id, currency)
+        REFERENCES real_world_accounts (id, currency) MATCH SIMPLE
+        ON UPDATE NO ACTION ON DELETE RESTRICT,
+    CONSTRAINT fk_gtr_inst_gov_tax_filing_period FOREIGN KEY (tax_filing_period_id, institution_government_tax_account_id)
+        REFERENCES tax_filing_periods (id, institution_government_tax_account_id) MATCH SIMPLE
+        ON UPDATE NO ACTION ON DELETE RESTRICT,
+    CONSTRAINT fk_gtr_journal FOREIGN KEY (journal_entry_id, institution_id)
+        REFERENCES journal_entries (id, institution_id) MATCH SIMPLE
+        ON UPDATE NO ACTION ON DELETE RESTRICT,
+    CONSTRAINT fk_gtr_rwa FOREIGN KEY (real_world_account_id, institution_id)
+        REFERENCES real_world_accounts (id, owner_institution_id) MATCH SIMPLE
+        ON UPDATE NO ACTION ON DELETE RESTRICT,
+    CONSTRAINT fk_gtr_tax_account FOREIGN KEY (institution_government_tax_account_id, institution_id)
+        REFERENCES institution_government_tax_accounts (id, institution_id) MATCH SIMPLE
+        ON UPDATE NO ACTION ON DELETE RESTRICT,
+    CONSTRAINT government_tax_remittances_amount_check CHECK (amount > 0::numeric))TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_gtr_status ON government_tax_remittances USING btree
+    (government_tax_remittance_status ASC NULLS LAST);
+CREATE INDEX IF NOT EXISTS idx_gtr_tax_account ON government_tax_remittances USING btree
+    (institution_government_tax_account_id ASC NULLS LAST);
+
 -- Sirket ortaklarinin varlik katki defteri
 CREATE TABLE IF NOT EXISTS institution_capital_contributions (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -277,10 +314,6 @@ CREATE INDEX IF NOT EXISTS idx_icc_approval ON institution_capital_contributions
 CREATE UNIQUE INDEX IF NOT EXISTS uq_icc_asset_open ON institution_capital_contributions(fixed_asset_id)
     WHERE fixed_asset_id IS NOT NULL AND institution_capital_contribution_status IN (0, 1);
 
--- Table: nolbir_flutter.institution_deposit_requests
-
--- DROP TABLE IF EXISTS nolbir_flutter.institution_deposit_requests;
-
 CREATE TABLE IF NOT EXISTS institution_deposit_requests (
     id uuid NOT NULL DEFAULT gen_random_uuid(),
     institution_id integer NOT NULL,
@@ -308,23 +341,9 @@ CREATE TABLE IF NOT EXISTS institution_deposit_requests (
     CONSTRAINT institution_deposit_requests_pkey PRIMARY KEY (id),
     CONSTRAINT institution_deposit_requests_reference_code_key UNIQUE (reference_code),
     CONSTRAINT fk_idr_currency FOREIGN KEY (target_real_world_account_id, currency)
-        REFERENCES real_world_accounts (id, currency) MATCH SIMPLE
-        ON UPDATE NO ACTION ON DELETE RESTRICT,
+        REFERENCES real_world_accounts (id, currency) ON DELETE RESTRICT,
     CONSTRAINT fk_idr_source FOREIGN KEY (source_real_world_account_id, institution_id)
-        REFERENCES real_world_accounts (id, owner_institution_id) MATCH SIMPLE
-        ON UPDATE NO ACTION ON DELETE RESTRICT,
-    CONSTRAINT fk_idr_transaction FOREIGN KEY (transaction_id, transaction_created_at)
-        REFERENCES transactions (id, created_at) MATCH SIMPLE
-        ON UPDATE NO ACTION ON DELETE RESTRICT,
-    CONSTRAINT fk_idr_transaction_1 FOREIGN KEY (transaction_id, transaction_created_at)
-        REFERENCES transactions_2026 (id, created_at) MATCH SIMPLE
-        ON UPDATE NO ACTION ON DELETE RESTRICT,
-    CONSTRAINT fk_idr_transaction_2 FOREIGN KEY (transaction_id, transaction_created_at)
-        REFERENCES transactions_2027 (id, created_at) MATCH SIMPLE
-        ON UPDATE NO ACTION ON DELETE RESTRICT,
-    CONSTRAINT fk_idr_transaction_3 FOREIGN KEY (transaction_id, transaction_created_at)
-        REFERENCES transactions_default (id, created_at) MATCH SIMPLE
-        ON UPDATE NO ACTION ON DELETE RESTRICT,
+        REFERENCES real_world_accounts (id, owner_institution_id) ON DELETE RESTRICT,
     CONSTRAINT chk_idr_mov_cre_amount CHECK (deposit_request_status <> 3 OR movement_id IS NOT NULL AND credited_amount IS NOT NULL AND transaction_id IS NOT NULL),
     CONSTRAINT chk_idr_rej_reason CHECK (deposit_request_status <> 4 OR rejection_reason IS NOT NULL),
     CONSTRAINT chk_idr_two_people CHECK (approved_by_user_id IS NULL OR approved_by_user_id <> verified_by_user_id),

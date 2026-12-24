@@ -5,6 +5,7 @@ import '../../../core/network/api_auth_context.dart';
 import '../../../data/repositories/profile_mock/wallet_mock.dart';
 import '../../../data/repositories/profile_repository.dart';
 import '../../../models/feed_card/feed_card.dart';
+import '../../../models/user_roles.dart';
 import '../../../models/wallet.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../cart/application/cart_providers.dart';
@@ -62,6 +63,9 @@ class ProfileFeed extends _$ProfileFeed {
       gender: (me['gender'] as String?) ?? '',
       birthDate: (me['birth_date'] as String?) ?? '',
       followerCount: 0,
+      roles: me['roles'] is Map
+      ? UserRoles.fromJson(Map<String, dynamic>.from(me['roles'] as Map))
+      : const UserRoles(),
     );
 
     // --- Gerçek cüzdanlar (backend /me -> user.wallets) ---

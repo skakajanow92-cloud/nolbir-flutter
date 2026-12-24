@@ -47,13 +47,7 @@ CREATE TABLE IF NOT EXISTS profit_distribution_lines (
         REFERENCES institution_shareholders (id, institution_id, user_id) MATCH SIMPLE
         ON UPDATE NO ACTION ON DELETE RESTRICT,
     CONSTRAINT fk_pdl_transaction FOREIGN KEY (transaction_id, transaction_created_at)
-        REFERENCES transactions (id, created_at) MATCH SIMPLE ON UPDATE NO ACTION ON DELETE RESTRICT,
-    CONSTRAINT fk_pdl_transaction_1 FOREIGN KEY (transaction_id, transaction_created_at)
-        REFERENCES transactions_2026 (id, created_at) MATCH SIMPLE ON UPDATE NO ACTION ON DELETE RESTRICT,
-    CONSTRAINT fk_pdl_transaction_2 FOREIGN KEY (transaction_id, transaction_created_at)
-        REFERENCES transactions_2027 (id, created_at) MATCH SIMPLE ON UPDATE NO ACTION ON DELETE RESTRICT,
-    CONSTRAINT fk_pdl_transaction_3 FOREIGN KEY (transaction_id, transaction_created_at)
-        REFERENCES transactions_default (id, created_at) MATCH SIMPLE ON UPDATE NO ACTION ON DELETE RESTRICT,
+        REFERENCES transactions (id, created_at) ON DELETE RESTRICT,
     CONSTRAINT chk_pdl_net CHECK (net_amount = (gross_amount - withheld_tax_amount)),
     CONSTRAINT chk_pdl_tax CHECK (withheld_tax_amount = 0::numeric OR tax_rate_rule_id IS NOT NULL),
     CONSTRAINT chk_pdl_tx_pair CHECK ((transaction_id IS NULL) = (transaction_created_at IS NULL)),
@@ -88,8 +82,8 @@ CREATE INDEX IF NOT EXISTS idx_vb_pdf_status ON voucher_batches USING btree
     (batch_status ASC NULLS LAST) WHERE pdf_object_key IS NOT NULL;
 
 CREATE TABLE IF NOT EXISTS vouchers(
-    id uuid NOT NULL DEFAULT gen_random_uuid(),
-    hash_code VARCHAR(64) NOT NULL,
+    id uuid PRIMARY KEY NOT NULL DEFAULT gen_random_uuid(),
+    hash_code VARCHAR(64) UNIQUE NOT NULL,
     batch_id integer NOT NULL,
     issuer_institution_id integer,
     created_by_user_id integer,
@@ -104,19 +98,11 @@ CREATE TABLE IF NOT EXISTS vouchers(
     cancel_reason text COLLATE pg_catalog."default",
     expiry_date timestamp with time zone NOT NULL,
     created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT vouchers_pkey PRIMARY KEY (id),
-    CONSTRAINT vouchers_hash_code_key UNIQUE (hash_code),
     CONSTRAINT fk_v_batch_issure_currency FOREIGN KEY (batch_id, issuer_institution_id, currency)
         REFERENCES voucher_batches (id, issuer_institution_id, currency) MATCH SIMPLE
         ON UPDATE NO ACTION ON DELETE RESTRICT,
     CONSTRAINT fk_vouchers_redeem_tx FOREIGN KEY (redeemed_transaction_id, redeemed_transaction_created_at)
-        REFERENCES transactions (id, created_at) MATCH SIMPLE ON UPDATE NO ACTION ON DELETE RESTRICT,
-    CONSTRAINT fk_vouchers_redeem_tx_1 FOREIGN KEY (redeemed_transaction_id, redeemed_transaction_created_at)
-        REFERENCES transactions_2026 (id, created_at) MATCH SIMPLE ON UPDATE NO ACTION ON DELETE RESTRICT,
-    CONSTRAINT fk_vouchers_redeem_tx_2 FOREIGN KEY (redeemed_transaction_id, redeemed_transaction_created_at)
-        REFERENCES transactions_2027 (id, created_at) MATCH SIMPLE ON UPDATE NO ACTION ON DELETE RESTRICT,
-    CONSTRAINT fk_vouchers_redeem_tx_3 FOREIGN KEY (redeemed_transaction_id, redeemed_transaction_created_at)
-        REFERENCES transactions_default (id, created_at) MATCH SIMPLE ON UPDATE NO ACTION ON DELETE RESTRICT,
+        REFERENCES transactions (id, created_at) ON DELETE RESTRICT,
     CONSTRAINT chk_voucher_cancelled_reason CHECK (NOT is_cancelled OR cancel_reason IS NOT NULL),
     CONSTRAINT chk_voucher_redeem_pair CHECK ((redeemed_transaction_id IS NULL) = (redeemed_transaction_created_at IS NULL)),
     CONSTRAINT chk_voucher_redeem_tx CHECK (NOT is_used OR redeemed_transaction_id IS NOT NULL),
@@ -125,7 +111,7 @@ CREATE TABLE IF NOT EXISTS vouchers(
     CONSTRAINT vouchers_amount_check CHECK (amount > 0::numeric));
 
 CREATE TABLE IF NOT EXISTS voucher_audit_log (
-    id bigserial NOT NULL,
+    id BIGSERIAL PRIMARY KEY NOT NULL,
     batch_id integer NOT NULL,
     action_type smallint NOT NULL,
     actor_user_id integer,
@@ -134,8 +120,7 @@ CREATE TABLE IF NOT EXISTS voucher_audit_log (
     amount numeric(18,8),
     currency smallint,
     details jsonb NOT NULL DEFAULT '{}'::jsonb,
-    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT voucher_audit_log_pkey PRIMARY KEY (id));
+    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP);
 COMMENT ON TABLE voucher_audit_log
     IS 'Kupon partisi yaşam döngüsü denetim izi: oluşturma, onay, iptal, PDF, kullanım.';
 CREATE INDEX IF NOT EXISTS idx_voucher_audit_action ON voucher_audit_log USING btree

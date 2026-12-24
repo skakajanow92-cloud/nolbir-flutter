@@ -40,8 +40,6 @@ CREATE TABLE IF NOT EXISTS marketplace_orders (
     CONSTRAINT uq_order_id_seller_user UNIQUE (id, seller_user_id),
     CONSTRAINT fk_order_branch FOREIGN KEY (branch_id, seller_institution_id)
         REFERENCES institution_branches (id, institution_id) ON DELETE RESTRICT,
-    CONSTRAINT fk_order_pos FOREIGN KEY (pos_session_id, seller_institution_id)
-        REFERENCES pos_sessions (id, institution_id) ON DELETE RESTRICT,
     CONSTRAINT fk_order_escrow FOREIGN KEY (escrow_id, escrow_created_at)
         REFERENCES escrow_records (id, created_at) ON DELETE RESTRICT,
     CONSTRAINT fk_order_transaction FOREIGN KEY (transaction_id, transaction_created_at)
@@ -211,8 +209,6 @@ CREATE TABLE IF NOT EXISTS custom_production_details (
         REFERENCES order_items (id, listing_id) ON DELETE RESTRICT,
     CONSTRAINT fk_cpd_listing FOREIGN KEY (listing_id, institution_id)
         REFERENCES listings (id, institution_id) ON DELETE RESTRICT,
-    CONSTRAINT fk_cpd_run FOREIGN KEY (production_run_id, institution_id)
-        REFERENCES production_runs (id, institution_id) ON DELETE RESTRICT,
     CONSTRAINT chk_cpd_proof CHECK (proof_approved_at IS NULL OR proof_media_id IS NOT NULL) );
 -- NOT: production_runs 029'da geleceği için fk_cpd_run 099_post_links.sql'de eklenir.
 

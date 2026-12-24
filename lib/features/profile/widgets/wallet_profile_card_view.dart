@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nolbir/models/user_roles.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/network/enum_providers.dart';
 import '../../../models/feed_card/feed_card.dart';
@@ -412,7 +413,7 @@ class _LiveWalletsBody extends ConsumerWidget {
     WidgetRef ref,
     List<WalletAccount> existing,
   ) async {
-    // 1) Enum'ları backend'den çek (cache'li, ikinci açılışta hızlı)
+    // 1) Enum'ları çek
     final Map<String, Map<int, String>> enums;
     try {
       enums = await ref.read(enumsProvider('currency_code,wallet_type').future);
@@ -428,52 +429,87 @@ class _LiveWalletsBody extends ConsumerWidget {
     final currencyMap = enums['currency_code'] ?? const <int, String>{};
     final walletTypeMap = enums['wallet_type'] ?? const <int, String>{};
 
-    // 2) USER wallet_type kodunu enum'dan bul — sabit "0" yazmıyoruz,
-    //    label'dan koda çeviriyoruz (kural 3: sabit liste yok)
-    final userWalletTypeCode = walletTypeMap.entries
-        .firstWhere(
-          (e) => e.value == 'USER',
-          orElse: () => const MapEntry(-1, ''),
-        )
-        .key;
-    if (userWalletTypeCode < 0) {
-      // Backend enum'unda USER yoksa (olmamalı) — sessizce devam etme
+    // 2) Kullanıcının yetkilerini al (header card'daki roles'ten)
+    final headerCard = ref
+        .read(profileFeedProvider)
+        .value
+        ?.whereType<ProfileHeaderCard>()
+        .firstOrNull;
+    final capabilities =
+        headerCard?.roles.walletCapabilities ?? const WalletCapabilities();
+
+    // 3) Açılabilecek wallet_type'ları belirle — sadece yetkili olduklarımız
+    final allowedTypes = <(int, String)>[];
+    for (final entry in walletTypeMap.entries) {
+      final code = entry.key;
+      final label = entry.value;
+      if (label == 'USER' && capabilities.canOpenUserWallet) {
+        allowedTypes.add((code, label));
+      } else if (label == 'WORKER' && capabilities.canOpenWorkerWallet) {
+        allowedTypes.add((code, label));
+      } else if (label == 'INSTITUTION' &&
+          capabilities.canOpenInstitutionWallet) {
+        allowedTypes.add((code, label));
+      }
+    }
+
+    if (allowedTypes.isEmpty) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text("wallet_type enum'unda USER bulunamadı"),
-          ),
+          const SnackBar(content: Text("Cüzdan açma yetkiniz yok")),
         );
       }
       return;
     }
 
-    // 3) Kullanıcı cüzdanı için uygun para birimleri: SAP (sistem/hesap
-    //    birimi) hariç. Bu bir iş kuralı — enum'dan gelen bir şey değil.
-    //    İleride backend'den "kullanıcı cüzdanı için geçerli currency'ler"
-    //    diye bir alan gelirse buradaki filtre kalkar.
+    // 4) Currency listesi — tüm currency'ler (SAP dahil)
     final userCurrencies = currencyMap.entries
         .map((e) => (code: e.key, label: e.value))
         .toList();
 
-    // 4) Mevcut cüzdanların currency kodlarını çıkar — aynı para biriminde
-    //    ikinci cüzdan açılamaz (ensureWallet idempotent)
-    final existingCodes = existing.map((w) => w.currency).toSet();
-    final available = userCurrencies
-        .where((c) => !existingCodes.contains(c.code))
-        .toList();
+    // 5) Seçili wallet_type'a göre mevcut cüzdanları filtrele
+    //    (USER cüzdanı ile WORKER cüzdanı aynı currency'de ayrı ayrı olabilir)
+    int selectedTypeCode = allowedTypes.first.$1;
+    int selectedCurrency = userCurrencies.first.code;
 
-    if (available.isEmpty) {
+    // Dialog'da her iki dropdown'ı da göster; currency listesi
+    // seçili wallet_type'a göre filtrelenir.
+    List<({int code, String label})> availableCurrenciesForType(int typeCode) {
+      final existingCodes = existing
+          .where(
+            (w) => w.walletType == _walletTypeLabel(walletTypeMap, typeCode),
+          )
+          .map((w) => w.currency)
+          .toSet();
+      return userCurrencies
+          .where((c) => !existingCodes.contains(c.code))
+          .toList();
+    }
+
+    var availableCurrencies = availableCurrenciesForType(selectedTypeCode);
+    if (availableCurrencies.isEmpty) {
+      // İlk seçilen tipte currency kalmamışsa sonraki tipe geç
+      for (final t in allowedTypes.skip(1)) {
+        final list = availableCurrenciesForType(t.$1);
+        if (list.isNotEmpty) {
+          selectedTypeCode = t.$1;
+          availableCurrencies = list;
+          break;
+        }
+      }
+    }
+    if (availableCurrencies.isEmpty) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Tüm para birimlerinde cüzdanınız var")),
+          const SnackBar(content: Text("Açılabilecek cüzdan kalmadı")),
         );
       }
       return;
     }
+    selectedCurrency = availableCurrencies.first.code;
 
-    int selected = available.first.code;
     final ok = await showDialog<bool>(
+      // ignore: use_build_context_synchronously
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setState) => AlertDialog(
@@ -486,23 +522,53 @@ class _LiveWalletsBody extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (allowedTypes.length > 1) ...[
+                const Text(
+                  "Cüzdan türü:",
+                  style: TextStyle(color: Colors.white70),
+                ),
+                const SizedBox(height: 8),
+                DropdownButton<int>(
+                  value: selectedTypeCode,
+                  isExpanded: true,
+                  dropdownColor: const Color(0xFF161B19),
+                  style: const TextStyle(color: Colors.white),
+                  items: allowedTypes
+                      .map(
+                        (t) => DropdownMenuItem(value: t.$1, child: Text(t.$2)),
+                      )
+                      .toList(),
+                  onChanged: (v) {
+                    if (v == null) return;
+                    final list = availableCurrenciesForType(v);
+                    if (list.isEmpty) return;
+                    setState(() {
+                      selectedTypeCode = v;
+                      availableCurrencies = list;
+                      selectedCurrency = list.first.code;
+                    });
+                  },
+                ),
+                const SizedBox(height: 16),
+              ],
               const Text(
-                "Para birimi seçin:",
+                "Para birimi:",
                 style: TextStyle(color: Colors.white70),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
               DropdownButton<int>(
-                value: selected,
+                value: selectedCurrency,
+                isExpanded: true,
                 dropdownColor: const Color(0xFF161B19),
                 style: const TextStyle(color: Colors.white),
-                items: available
+                items: availableCurrencies
                     .map(
                       (c) =>
                           DropdownMenuItem(value: c.code, child: Text(c.label)),
                     )
                     .toList(),
                 onChanged: (v) {
-                  if (v != null) setState(() => selected = v);
+                  if (v != null) setState(() => selectedCurrency = v);
                 },
               ),
             ],
@@ -528,7 +594,10 @@ class _LiveWalletsBody extends ConsumerWidget {
     try {
       await ref
           .read(profileFeedProvider.notifier)
-          .createWallet(currencyCode: selected, walletType: userWalletTypeCode);
+          .createWallet(
+            currencyCode: selectedCurrency,
+            walletType: selectedTypeCode,
+          );
       if (context.mounted) {
         ScaffoldMessenger.of(
           context,
@@ -541,6 +610,10 @@ class _LiveWalletsBody extends ConsumerWidget {
         ).showSnackBar(SnackBar(content: Text(e.message)));
       }
     }
+  }
+
+  String _walletTypeLabel(Map<int, String> walletTypeMap, int code) {
+    return walletTypeMap[code] ?? '';
   }
 }
 

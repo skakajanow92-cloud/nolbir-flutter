@@ -108,17 +108,7 @@ CREATE TABLE IF NOT EXISTS payroll_lines(
         REFERENCES payroll_runs (id, institution_id) MATCH SIMPLE
         ON UPDATE NO ACTION ON DELETE RESTRICT,
     CONSTRAINT fk_pl_transaction FOREIGN KEY (transaction_id, transaction_created_at)
-        REFERENCES transactions (id, created_at) MATCH SIMPLE
-        ON UPDATE NO ACTION ON DELETE RESTRICT,
-    CONSTRAINT fk_pl_transaction_1 FOREIGN KEY (transaction_id, transaction_created_at)
-        REFERENCES transactions_2026 (id, created_at) MATCH SIMPLE
-        ON UPDATE NO ACTION ON DELETE RESTRICT,
-    CONSTRAINT fk_pl_transaction_2 FOREIGN KEY (transaction_id, transaction_created_at)
-        REFERENCES transactions_2027 (id, created_at) MATCH SIMPLE
-        ON UPDATE NO ACTION ON DELETE RESTRICT,
-    CONSTRAINT fk_pl_transaction_3 FOREIGN KEY (transaction_id, transaction_created_at)
-        REFERENCES transactions_default (id, created_at) MATCH SIMPLE
-        ON UPDATE NO ACTION ON DELETE RESTRICT,
+        REFERENCES transactions (id, created_at) ON DELETE RESTRICT,
     CONSTRAINT chk_pl_tax CHECK ((line_type <> ALL (ARRAY[2, 3, 4])) OR tax_rate_rule_id IS NOT NULL),
     CONSTRAINT chk_pl_tx_only_net CHECK (transaction_id IS NULL OR line_type = 6),
     CONSTRAINT chk_pl_tx_pair CHECK ((transaction_id IS NULL) = (transaction_created_at IS NULL)),

@@ -241,8 +241,8 @@ CREATE TABLE IF NOT EXISTS institution_closure_distribution_log (
     transaction_created_at TIMESTAMP WITH TIME ZONE,
     is_unclaimed BOOLEAN NOT NULL DEFAULT false,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_icdl_transaction FOREIGN KEY (transaction_id, transaction_created_at)
-        REFERENCES transactions (id, created_at) ON DELETE RESTRICT,
+    --CONSTRAINT fk_icdl_transaction FOREIGN KEY (transaction_id, transaction_created_at)
+        --REFERENCES transactions (id, created_at) ON DELETE RESTRICT,
     CONSTRAINT fk_icdl_closure_institution FOREIGN KEY (application_id, institution_id)
          REFERENCES institution_closure_applications (id, institution_id) ON DELETE RESTRICT,
     CONSTRAINT chk_icdl_tx_pair CHECK ((transaction_id IS NULL) = (transaction_created_at IS NULL)),

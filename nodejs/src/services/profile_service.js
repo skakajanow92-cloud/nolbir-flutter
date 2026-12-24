@@ -36,6 +36,129 @@ function profileService(fastify) {
     }
 
     // ============================================================
+    // KULLANICI ROLLERİ — frontend'in yetki kararları için
+    // ============================================================
+    // Tüm kontroller PG'den. Frontend bu bilgiye göre UI gösterir
+    // (ör. "Worker cüzdanı aç" butonu sadece worker ise görünür),
+    // ama asıl güvenlik PG'deki fn_get_or_create_user_wallet + trigger'da.
+    async function buildUserRoles(userId) {
+        // 1) Worker mı?
+        const { rows: workerRows } = await pg().query(
+            `SELECT id, worker_name, is_verified, rating
+           FROM nolbir_flutter.workers
+          WHERE user_id = $1 LIMIT 1`,
+            [userId]
+        );
+        const worker = workerRows[0] || null;
+
+        // 2) Şirket ortağı mı? (aktif hissesi olan ortaklıklar)
+        //    NOT: institution_shareholders tablo adı/kolonları şemaya göre
+        //    doğrulanmalı — aşağıdaki örnekte makul varsayım.
+        const { rows: shareholderRows } = await pg().query(
+            `SELECT s.institution_id, s.share_percentage, i.name AS institution_name
+           FROM nolbir_flutter.institution_shareholders s
+           JOIN nolbir_flutter.institutions i ON i.id = s.institution_id
+          WHERE s.user_id = $1 AND s.is_active = true AND s.share_percentage > 0
+          ORDER BY s.share_percentage DESC`,
+            [userId]
+        );
+
+        // 3) Kurum çalışanı mı? (worker_institution_positions veya benzeri)
+        //    Pozisyon + kurum + rol bilgisi.
+        const { rows: employeeRows } = await pg().query(
+            `SELECT p.institution_id, i.name AS institution_name,
+                p.position_key, p.is_active
+           FROM nolbir_flutter.worker_institution_positions p
+           JOIN nolbir_flutter.institutions i ON i.id = p.institution_id
+          WHERE p.user_id = $1 AND p.is_active = true`,
+            [userId]
+        );
+
+        // 4) Platform yöneticisi mi? — license_type=0 (sistem lisansı)
+        //    olan kurumun çalışanı/ortağı ise. institutions tablosunda
+        //    license_type doğrudan var mı yoksa institution_licenses
+        //    üzerinden mi geliyor, şemaya göre doğrulanmalı.
+        const { rows: platformAdminRows } = await pg().query(
+            `SELECT 1
+           FROM nolbir_flutter.institution_employees e
+           JOIN nolbir_flutter.institution_licenses l
+             ON l.institution_id = e.institution_id
+          WHERE e.user_id = $1
+            AND e.is_active = true
+            AND l.license_type = 0        -- PLATFORM lisansı (sistem)
+            AND l.is_active = true
+          LIMIT 1`,
+            [userId]
+        );
+        const isPlatformAdmin = platformAdminRows.length > 0;
+
+        // 5) Moderatör mü? — ayrı bir tablo/rol varsa (ör. user_roles,
+        //    moderation_team) buradan okunur. Şemada görmedim; varsa ekle.
+        //    Şimdilik false.
+        const isModerator = false;
+
+        return {
+            // Worker bilgisi — cüzdan tipi 2 için gerekli
+            worker: worker ? {
+                id: worker.id,
+                worker_name: worker.worker_name,
+                is_verified: worker.is_verified,
+                rating: worker.rating != null ? Number(worker.rating) : null,
+            } : null,
+
+            // Ortaklık bilgisi
+            shareholdings: shareholderRows.map((r) => ({
+                institution_id: r.institution_id,
+                institution_name: r.institution_name,
+                share_percentage: Number(r.share_percentage),
+            })),
+
+            // Çalışan bilgisi
+            employments: employeeRows.map((r) => ({
+                institution_id: r.institution_id,
+                institution_name: r.institution_name,
+                position_key: r.position_key,
+            })),
+
+            // Yüksek seviye bayraklar — frontend'in hızlı kontrolü için
+            /*flags: {
+                is_worker: worker != null,
+                is_verified_worker: worker?.is_verified === true,
+                is_shareholder: shareholderRows.length > 0,
+                is_employee: employeeRows.length > 0,
+                is_platform_admin: isPlatformAdmin,
+                is_moderator: isModerator,
+            },*/
+
+            flags: {
+                is_worker: worker != null,
+                is_verified_worker: worker?.is_verified === true,
+                is_shareholder: shareholderRows.length > 0,
+                is_employee: employeeRows.length > 0,
+                is_platform_admin: await pg().query(
+                    `SELECT fn_is_platform_admin($1) AS v`, [userId]
+                ).then(r => r.rows[0].v === true),
+                is_moderator: await pg().query(
+                    `SELECT fn_is_moderator($1) AS v`, [userId]
+                ).then(r => r.rows[0].v === true),
+                is_content_moderator: await pg().query(
+                    `SELECT fn_is_content_moderator($1) AS v`, [userId]
+                ).then(r => r.rows[0].v === true),
+                is_financial_moderator: await pg().query(
+                    `SELECT fn_is_financial_moderator($1) AS v`, [userId]
+                ).then(r => r.rows[0].v === true),
+            },
+
+            // Cüzdan açma yetkileri — frontend'in wallet_type seçimi için
+            wallet_capabilities: {
+                can_open_user_wallet: true,        // herkes
+                can_open_worker_wallet: worker != null,  // worker kaydı varsa
+                can_open_institution_wallet: false,      // kurum cüzdanı ayrı akış (institution_routes)
+            },
+        };
+    }
+
+    // ============================================================
     // KAPSAMLI PROFİL CEVABI — TEK FONKSİYON
     // ============================================================
     //
@@ -148,6 +271,8 @@ function profileService(fastify) {
             };
         }
 
+        const roles = await buildUserRoles(userId);
+
         // 5) Aktif modüller — şimdilik 12_user.json'daki 5 modül (hepsi açık).
         //    İleride system_feature_flags ile filtrelenebilir.
         const active_modules = [
@@ -195,6 +320,7 @@ function profileService(fastify) {
 
             verification,
             active_modules,
+            roles,
         };
 
         return { user };

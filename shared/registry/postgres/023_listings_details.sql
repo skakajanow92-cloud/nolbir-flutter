@@ -113,8 +113,6 @@ CREATE TABLE IF NOT EXISTS service_engagement_details (
     service_engagement_detail_status SMALLINT NOT NULL DEFAULT 0,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_sed_item FOREIGN KEY (order_item_id, listing_id)
-        REFERENCES order_items (id, listing_id) ON DELETE RESTRICT,
     CONSTRAINT chk_engagement_dates CHECK (target_end_date IS NULL OR start_date IS NULL OR target_end_date >= start_date),
     CONSTRAINT chk_engagement_actual CHECK (actual_end_date IS NULL OR start_date IS NULL OR actual_end_date >= start_date) );
 -- NOT: order_items 024'te geleceği için bu FK 099_post_links.sql'de eklenir.
@@ -175,8 +173,6 @@ CREATE TABLE IF NOT EXISTS education_enrollments (
     enrolled_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     completed_at TIMESTAMP WITH TIME ZONE,
     certificate_media_id UUID REFERENCES media_assets(id) ON DELETE RESTRICT,
-    CONSTRAINT fk_ee_item FOREIGN KEY (order_item_id, listing_id)
-        REFERENCES order_items (id, listing_id) ON DELETE RESTRICT,
     CONSTRAINT chk_ee_completed CHECK (enrollment_status <> 2 OR completed_at IS NOT NULL) );
 CREATE UNIQUE INDEX IF NOT EXISTS uq_enrollment_active
     ON education_enrollments(listing_id, user_id) WHERE enrollment_status <> 3;

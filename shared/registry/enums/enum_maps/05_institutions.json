@@ -173,6 +173,10 @@
       "5": "WAREHOUSE",
       "6": "SERVICE_CENTER",
       "7": "ONLINE"
+    },
+    "role_preset_audience": {
+      "0": "INSTITUTION",
+      "1": "PLATFORM"
     }
   },
   "columns": {
@@ -187,6 +191,7 @@
     "institution_business_permits.permit_type": "permit_type",
     "category_country_rules.required_permit_type": "permit_type",
     "institution_departments.department_type": "department_type",
-    "institution_branches.branch_type": "branch_type"
+    "institution_branches.branch_type": "branch_type",
+    "role_presets.audience": "role_preset_audience"
   }
 }

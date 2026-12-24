@@ -8,6 +8,28 @@ BEGIN;
 CREATE SCHEMA IF NOT EXISTS nolbir_flutter;
 SET search_path TO nolbir_flutter;
 
+-- Rol preset'leri — pozisyon oluşturulurken uygulanacak izin setleri.
+-- Kaynak: 13_role_presets.json (registry). DB'ye taşındı ki fn_apply_default_position_permissions
+-- buradan okuyabilsin (kural: PG tek doğruluk kaynağı).
+CREATE TABLE IF NOT EXISTS role_presets (
+    id SERIAL PRIMARY KEY,
+    preset_key VARCHAR(50) UNIQUE NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    audience SMALLINT NOT NULL,              -- 0=INSTITUTION, 1=PLATFORM
+    default_position_type SMALLINT,           -- 0=SALARIED_EMPLOYEE, 1=COMMISSION_WORKER, 2=EQUITY_PARTNER, 3=MANAGING_PARTNER
+    is_active BOOLEAN NOT NULL DEFAULT true,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP);
+
+-- Preset'in izinleri — worker_permission_catalog.permission_key'e referans
+CREATE TABLE IF NOT EXISTS role_preset_permissions (
+    id SERIAL PRIMARY KEY,
+    preset_id INTEGER NOT NULL REFERENCES role_presets(id) ON DELETE CASCADE,
+    permission_key SMALLINT NOT NULL,         -- worker_permission_key enum değeri
+    is_active BOOLEAN NOT NULL DEFAULT true,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_preset_permission UNIQUE (preset_id, permission_key) );
+
 -- Kurum ortaklari
 CREATE TABLE IF NOT EXISTS institution_shareholders (
     id SERIAL PRIMARY KEY,
@@ -36,6 +58,7 @@ CREATE TABLE IF NOT EXISTS worker_institution_positions (
     position_type SMALLINT NOT NULL DEFAULT 0,
     department_id UUID REFERENCES institution_departments(id) ON DELETE RESTRICT,
     job_title VARCHAR(100),
+    preset_key VARCHAR(50) REFERENCES role_presets(preset_key) ON DELETE RESTRICT,
     work_mode SMALLINT NOT NULL DEFAULT 0,
     monthly_salary DECIMAL(18, 8) DEFAULT 0.00 CHECK (monthly_salary >= 0),
     commission_rate DECIMAL(5, 4) DEFAULT 0.0000 CHECK (commission_rate >= 0 AND commission_rate <= 1.0000),
@@ -66,6 +89,7 @@ CREATE INDEX IF NOT EXISTS idx_wip_department ON worker_institution_positions(de
 CREATE INDEX IF NOT EXISTS idx_wip_work_mode ON worker_institution_positions(institution_id, work_mode, is_active);
 CREATE INDEX IF NOT EXISTS idx_wip_job_title
     ON worker_institution_positions(institution_id, job_title) WHERE job_title IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_wip_preset_key ON worker_institution_positions(preset_key) WHERE preset_key IS NOT NULL;
 COMMENT ON COLUMN worker_institution_positions.termination_internal_approval_id IS
     'İç onay: kurul oyu / istifa (approval_type=20)';
 COMMENT ON COLUMN worker_institution_positions.termination_external_approval_id IS
@@ -139,5 +163,7 @@ COMMENT ON COLUMN institution_partner_exit_details.internal_approval_id IS
     'İç onay: kurul oyu / gönüllü çıkışta kendi oyu (approval_type=5)';
 COMMENT ON COLUMN institution_partner_exit_details.external_approval_id IS
     'Dış onay: platform moderatörlerinin onayı (approval_type=16)';
+
+
 
 COMMIT;

@@ -17,23 +17,66 @@ RETURNS BOOLEAN AS $$ DECLARE c_lic_active CONSTANT SMALLINT := 0; BEGIN IF p_li
         AND (valid_until IS NULL OR valid_until >= CURRENT_DATE)); END; $$ LANGUAGE plpgsql STABLE;
 
 -- 1) VARSAYILAN YETKİLER (pozisyon türüne göre, kurumun lisanslarıyla sınırlı)
-CREATE OR REPLACE FUNCTION fn_apply_default_position_permissions( p_position_id INTEGER, p_position_type SMALLINT) RETURNS VOID AS $$ DECLARE
-    c_pos_salaried CONSTANT SMALLINT := 0; c_pos_commission CONSTANT SMALLINT := 1; c_pos_equity_partner CONSTANT SMALLINT := 2;
-    c_pos_managing_partner CONSTANT SMALLINT := 3; v_institution_id INTEGER; BEGIN
-    SELECT institution_id INTO v_institution_id FROM worker_institution_positions WHERE id = p_position_id AND is_active;
-    IF NOT FOUND THEN RETURN;  END IF;
+CREATE OR REPLACE FUNCTION fn_apply_default_position_permissions(
+    p_position_id INTEGER,
+    p_position_type SMALLINT
+) RETURNS VOID AS $$
+DECLARE
+    c_pos_salaried          CONSTANT SMALLINT := 0;
+    c_pos_commission        CONSTANT SMALLINT := 1;
+    c_pos_equity_partner    CONSTANT SMALLINT := 2;
+    c_pos_managing_partner  CONSTANT SMALLINT := 3;
+    v_institution_id INTEGER;
+    v_preset_key VARCHAR(50);
+    v_preset_id INTEGER;
+    v_has_preset BOOLEAN := false;
+BEGIN
+    SELECT institution_id, preset_key INTO v_institution_id, v_preset_key
+      FROM worker_institution_positions
+     WHERE id = p_position_id AND is_active;
+    IF NOT FOUND THEN RETURN; END IF;
     PERFORM set_config('nolbir.system_grant', '1', true);
-    IF p_position_type IN (c_pos_equity_partner, c_pos_managing_partner) THEN
-        INSERT INTO worker_position_permissions (position_id, permission_id, granted_by_user_id)
-        SELECT p_position_id, c.id, NULL FROM worker_permission_catalog c
-        WHERE c.is_active AND fn_institution_has_license(v_institution_id, c.required_license_type)
-        ON CONFLICT (position_id, permission_id) DO NOTHING;
-    ELSIF p_position_type IN (c_pos_salaried, c_pos_commission) THEN
-        INSERT INTO worker_position_permissions (position_id, permission_id, granted_by_user_id)
-        SELECT p_position_id, c.id, NULL FROM worker_permission_catalog c
-        WHERE c.is_active AND c.is_default_for_employee AND fn_institution_has_license(v_institution_id, c.required_license_type)
-        ON CONFLICT (position_id, permission_id) DO NOTHING; END IF;
-        PERFORM set_config('nolbir.system_grant', '', true); END; $$ LANGUAGE plpgsql;
+    -- 1) Pozisyonun preset_key'i varsa ve preset aktifse → preset izinlerini uygula
+    IF v_preset_key IS NOT NULL THEN
+        SELECT id INTO v_preset_id FROM role_presets
+         WHERE preset_key = v_preset_key AND is_active;
+        IF FOUND THEN
+            v_has_preset := true;
+            INSERT INTO worker_position_permissions (position_id, permission_id, granted_by_user_id)
+            SELECT p_position_id, c.id, NULL
+              FROM role_preset_permissions rpp
+              JOIN worker_permission_catalog c ON c.permission_key = rpp.permission_key AND c.is_active
+             WHERE rpp.preset_id = v_preset_id
+               AND rpp.is_active
+               AND fn_institution_has_license(v_institution_id, c.required_license_type)
+            ON CONFLICT (position_id, permission_id) DO NOTHING;
+        END IF;
+    END IF;
+    -- 2) Preset yoksa eski davranışa düş (geriye uyumluluk)
+    IF NOT v_has_preset THEN
+        IF p_position_type IN (c_pos_equity_partner, c_pos_managing_partner) THEN
+            -- Eski davranış: ortak pozisyonları için tüm katalog (lisans kontrolüyle)
+            INSERT INTO worker_position_permissions (position_id, permission_id, granted_by_user_id)
+            SELECT p_position_id, c.id, NULL
+              FROM worker_permission_catalog c
+             WHERE c.is_active
+               AND fn_institution_has_license(v_institution_id, c.required_license_type)
+            ON CONFLICT (position_id, permission_id) DO NOTHING;
+        ELSIF p_position_type IN (c_pos_salaried, c_pos_commission) THEN
+            -- Eski davranış: maaşlı/komisyonlu için is_default_for_employee=true olanlar
+            INSERT INTO worker_position_permissions (position_id, permission_id, granted_by_user_id)
+            SELECT p_position_id, c.id, NULL
+              FROM worker_permission_catalog c
+             WHERE c.is_active
+               AND c.is_default_for_employee
+               AND fn_institution_has_license(v_institution_id, c.required_license_type)
+            ON CONFLICT (position_id, permission_id) DO NOTHING;
+        END IF;
+    END IF;
+
+    PERFORM set_config('nolbir.system_grant', '', true);
+END;
+$$ LANGUAGE plpgsql;
 
 CREATE OR REPLACE FUNCTION fn_trg_grant_default_position_permissions() RETURNS TRIGGER AS $$ BEGIN
     PERFORM fn_apply_default_position_permissions(NEW.id, NEW.position_type); RETURN NULL; END; $$ LANGUAGE plpgsql;

@@ -38,45 +38,6 @@ CREATE INDEX IF NOT EXISTS idx_gta_country ON government_tax_authorities(country
 COMMENT ON TABLE government_tax_authorities IS
  'Ülkeden bağımsız, parametrik devlet/vergi dairesi tanım tablosu. Yeni ülke = yeni satır.';
 
-CREATE TABLE IF NOT EXISTS government_tax_remittances (
-    id uuid NOT NULL DEFAULT gen_random_uuid(),
-    institution_id integer NOT NULL,
-    institution_government_tax_account_id uuid NOT NULL,
-    tax_filing_period_id uuid,
-    real_world_account_id integer NOT NULL,
-    movement_id uuid,
-    amount numeric(18,8) NOT NULL,
-    currency smallint NOT NULL,
-    remittance_reference character varying(100) COLLATE pg_catalog."default",
-    remittance_media_id uuid,
-    journal_entry_id uuid,
-    issued_by_user_id integer,
-    government_tax_remittance_status smallint NOT NULL DEFAULT 0,
-    notes text COLLATE pg_catalog."default",
-    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
-    updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT government_tax_remittances_pkey PRIMARY KEY (id),
-    CONSTRAINT fk_gtr_currency FOREIGN KEY (real_world_account_id, currency)
-        REFERENCES real_world_accounts (id, currency) MATCH SIMPLE
-        ON UPDATE NO ACTION ON DELETE RESTRICT,
-    CONSTRAINT fk_gtr_inst_gov_tax_filing_period FOREIGN KEY (tax_filing_period_id, institution_government_tax_account_id)
-        REFERENCES tax_filing_periods (id, institution_government_tax_account_id) MATCH SIMPLE
-        ON UPDATE NO ACTION ON DELETE RESTRICT,
-    CONSTRAINT fk_gtr_journal FOREIGN KEY (journal_entry_id, institution_id)
-        REFERENCES journal_entries (id, institution_id) MATCH SIMPLE
-        ON UPDATE NO ACTION ON DELETE RESTRICT,
-    CONSTRAINT fk_gtr_rwa FOREIGN KEY (real_world_account_id, institution_id)
-        REFERENCES real_world_accounts (id, owner_institution_id) MATCH SIMPLE
-        ON UPDATE NO ACTION ON DELETE RESTRICT,
-    CONSTRAINT fk_gtr_tax_account FOREIGN KEY (institution_government_tax_account_id, institution_id)
-        REFERENCES institution_government_tax_accounts (id, institution_id) MATCH SIMPLE
-        ON UPDATE NO ACTION ON DELETE RESTRICT,
-    CONSTRAINT government_tax_remittances_amount_check CHECK (amount > 0::numeric))TABLESPACE pg_default;
-CREATE INDEX IF NOT EXISTS idx_gtr_status ON government_tax_remittances USING btree
-    (government_tax_remittance_status ASC NULLS LAST);
-CREATE INDEX IF NOT EXISTS idx_gtr_tax_account ON government_tax_remittances USING btree
-    (institution_government_tax_account_id ASC NULLS LAST);
-
 -- Ulke bazli vergi kurallarini ve miktarini tutar
 CREATE TABLE IF NOT EXISTS tax_rates_and_rules (
     id SERIAL PRIMARY KEY,
@@ -109,6 +70,7 @@ CREATE TABLE IF NOT EXISTS licensed_banks (
     bank_name VARCHAR(150) NOT NULL,
     bank_license_number VARCHAR(100) NOT NULL,
     bank_license_type SMALLINT NOT NULL DEFAULT 0,
+    license_media_id UUID,
     swift_code VARCHAR(20),
     is_active BOOLEAN NOT NULL DEFAULT true,
     notes TEXT,

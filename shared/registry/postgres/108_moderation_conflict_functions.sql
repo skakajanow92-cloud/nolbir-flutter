@@ -8,31 +8,157 @@ BEGIN;
 CREATE SCHEMA IF NOT EXISTS nolbir_flutter;
 SET search_path TO nolbir_flutter;
 
+-- Platform yöneticisi: iki platform kurumundan (license_type IN (0,1,2))
+-- herhangi birinde PLATFORM_* modüllerinden (3001-3499) en az bir izne sahip.
+-- Bu, hem içerik hem finansal moderatörleri kapsar, ayrıca diğer platform
+-- izinlerine (FEATURE_FLAG_MANAGE, LICENSE_ASSIGN vb.) sahip olanları da.
+CREATE OR REPLACE FUNCTION fn_is_platform_admin(p_user_id INTEGER) RETURNS BOOLEAN AS $$
+DECLARE
+    v_platform_institution_ids INTEGER[];
+BEGIN
+    SELECT array_agg(DISTINCT i.id) INTO v_platform_institution_ids
+      FROM institutions i
+      JOIN institution_licenses l ON l.institution_id = i.id
+     WHERE l.license_type IN (0, 1, 2)
+       AND l.license_status = 0
+       AND i.is_active;
+
+    IF v_platform_institution_ids IS NULL OR array_length(v_platform_institution_ids, 1) = 0 THEN
+        RETURN FALSE;
+    END IF;
+
+    RETURN EXISTS (
+        SELECT 1
+          FROM unnest(v_platform_institution_ids) AS inst_id
+         WHERE EXISTS (
+             SELECT 1
+               FROM unnest(fn_effective_permission_keys(p_user_id, inst_id)) AS perm_key
+              WHERE perm_key BETWEEN 3001 AND 3499
+         )
+    );
+END;
+$$ LANGUAGE plpgsql STABLE;
+
 -- 3) DEĞERLENDİRME MODERASYONUNDA ÇIKAR ÇATIŞMASI BARİYERİ
-CREATE OR REPLACE FUNCTION fn_check_rating_moderation_conflict() RETURNS TRIGGER AS $$ DECLARE
-    c_rating_hidden CONSTANT SMALLINT := 2; BEGIN
-    IF NEW.rating_status IS NOT DISTINCT FROM OLD.rating_status THEN RETURN NEW; END IF;
+CREATE OR REPLACE FUNCTION fn_check_rating_moderation_conflict() RETURNS TRIGGER AS $$ 
+DECLARE
+    c_rating_hidden CONSTANT SMALLINT := 2; 
+BEGIN
+    IF NEW.rating_status IS NOT DISTINCT FROM OLD.rating_status 
+        THEN RETURN NEW; 
+    END IF;
     IF NEW.rating_status = c_rating_hidden OR OLD.rating_status = c_rating_hidden THEN
-        IF NEW.moderated_by_user_id IS NULL THEN RAISE EXCEPTION
-            'Değerlendirmeyi gizlemek veya geri açmak için moderatör (moderated_by_user_id) zorunludur! rating_id: %', NEW.id; END IF;
+        IF NEW.moderated_by_user_id IS NULL THEN 
+            RAISE EXCEPTION
+            'Değerlendirmeyi gizlemek veya geri açmak için moderatör (moderated_by_user_id) zorunludur! rating_id: %', NEW.id; 
+        END IF;
         IF NEW.rating_status = c_rating_hidden AND COALESCE(btrim(NEW.moderation_reason), '') = '' THEN
-            RAISE EXCEPTION 'Değerlendirmeyi gizlemek için gerekçe (moderation_reason) zorunludur! rating_id: %', NEW.id; END IF; END IF;
-    IF NEW.moderated_by_user_id IS NOT NULL THEN IF NOT EXISTS (SELECT 1 FROM users WHERE id = NEW.moderated_by_user_id AND is_active) THEN
-            RAISE EXCEPTION 'Moderatör kullanıcı bulunamadı veya aktif değil: %', NEW.moderated_by_user_id; END IF;
-        IF NEW.moderated_by_user_id IS NOT DISTINCT FROM NEW.target_user_id THEN
-            RAISE EXCEPTION 'Çıkar çatışması: Kendisi hakkındaki değerlendirmeyi moderasyona alamazsınız! user_id: %',
-            NEW.moderated_by_user_id; END IF; IF NEW.target_institution_id IS NOT NULL
-           AND fn_is_user_affiliated_with_institution(NEW.moderated_by_user_id, NEW.target_institution_id) THEN
-            RAISE EXCEPTION 'Çıkar çatışması: Moderatör, değerlendirmenin hedefi olan kuruma bağlı (ortak/çalışan)! user_id: %, institution_id: %',
-            NEW.moderated_by_user_id, NEW.target_institution_id; END IF; END IF; RETURN NEW; END; $$ LANGUAGE plpgsql;
+            RAISE EXCEPTION 'Değerlendirmeyi gizlemek için gerekçe (moderation_reason) zorunludur! rating_id: %', NEW.id; 
+        END IF; 
+    END IF;
+    IF NEW.moderated_by_user_id IS NOT NULL 
+        THEN IF NOT EXISTS (SELECT 1 FROM users 
+        WHERE id = NEW.moderated_by_user_id AND is_active) 
+        THEN
+            RAISE EXCEPTION 'Moderatör kullanıcı bulunamadı veya aktif değil: %', 
+            NEW.moderated_by_user_id; 
+        END IF;
+        IF NEW.moderated_by_user_id 
+            IS NOT DISTINCT FROM NEW.target_user_id 
+            THEN
+            RAISE EXCEPTION 
+            'Çıkar çatışması: Kendisi hakkındaki değerlendirmeyi moderasyona alamazsınız! user_id: %',
+            NEW.moderated_by_user_id; 
+        END IF; 
+        IF NEW.target_institution_id 
+            IS NOT NULL
+            AND fn_is_user_affiliated_with_institution
+                (NEW.moderated_by_user_id, NEW.target_institution_id) 
+                THEN
+                    RAISE EXCEPTION 'Çıkar çatışması: Moderatör, değerlendirmenin hedefi olan kuruma bağlı (ortak/çalışan)! user_id: %, institution_id: %',
+                    NEW.moderated_by_user_id, NEW.target_institution_id; 
+            END IF; 
+        END IF; 
+    RETURN NEW; 
+END; $$ LANGUAGE plpgsql;
+
+-- İçerik/Sosyal Moderatör: kullanıcı paylaşımları, kurum paylaşımları,
+-- ilan kuralları, reklam politikaları, içerik denetimi.
+-- Kurum 1 (license_type IN (0,2)) üzerinden.
+CREATE OR REPLACE FUNCTION fn_is_content_moderator(p_user_id INTEGER) RETURNS BOOLEAN AS $$
+DECLARE
+    v_institution_ids INTEGER[];
+BEGIN
+    -- İçerik/sosyal moderasyon kurumu: license_type IN (0,2)
+    SELECT array_agg(DISTINCT i.id) INTO v_institution_ids
+      FROM institutions i
+      JOIN institution_licenses l ON l.institution_id = i.id
+     WHERE l.license_type IN (0, 2)
+       AND l.license_status = 0
+       AND i.is_active;
+
+    IF v_institution_ids IS NULL OR array_length(v_institution_ids, 1) = 0 THEN
+        RETURN FALSE;
+    END IF;
+
+    RETURN EXISTS (
+        SELECT 1
+          FROM unnest(v_institution_ids) AS inst_id
+         WHERE fn_user_has_permission(p_user_id, inst_id, 3015::smallint)  -- COMPLAINT_ESCALATION_HANDLE
+            OR fn_user_has_permission(p_user_id, inst_id, 3011::smallint)  -- USER_DOCUMENT_REVIEW
+            OR fn_user_has_permission(p_user_id, inst_id, 3014::smallint)  -- USER_SUPPORT_VIEW
+            OR fn_user_has_permission(p_user_id, inst_id, 3008::smallint)  -- FORMATION_APPLICATION_REVIEW
+            OR fn_user_has_permission(p_user_id, inst_id, 3009::smallint)  -- BRANCH_APPLICATION_REVIEW
+            OR fn_user_has_permission(p_user_id, inst_id, 3018::smallint)  -- INSTITUTION_PERMIT_REVIEW
+            OR fn_user_has_permission(p_user_id, inst_id, 3301::smallint)  -- DISPUTE_PLATFORM_HANDLE (sosyal uyuşmazlık)
+            OR fn_user_has_permission(p_user_id, inst_id, 3302::smallint)  -- ARBITRATOR_APPOINT
+            OR fn_user_has_permission(p_user_id, inst_id, 3303::smallint)  -- AWARD_ISSUE
+    );
+END;
+$$ LANGUAGE plpgsql STABLE;
+
+-- Finansal Moderatör: kullanıcı↔kurum, kurum↔kurum para akışı denetimi,
+-- şüpheli işlem tespiti, müdahale.
+-- Kurum 2 (license_type = 1, FINANCE_BANK_AGREEMENTS) üzerinden.
+CREATE OR REPLACE FUNCTION fn_is_financial_moderator(p_user_id INTEGER) RETURNS BOOLEAN AS $$
+DECLARE
+    v_institution_ids INTEGER[];
+BEGIN
+    -- Finans kurumu: license_type = 1
+    SELECT array_agg(DISTINCT i.id) INTO v_institution_ids
+      FROM institutions i
+      JOIN institution_licenses l ON l.institution_id = i.id
+     WHERE l.license_type = 1
+       AND l.license_status = 0
+       AND i.is_active;
+
+    IF v_institution_ids IS NULL OR array_length(v_institution_ids, 1) = 0 THEN
+        RETURN FALSE;
+    END IF;
+
+    RETURN EXISTS (
+        SELECT 1
+          FROM unnest(v_institution_ids) AS inst_id
+         WHERE fn_user_has_permission(p_user_id, inst_id, 3111::smallint)  -- SYSTEM_WALLET_VIEW
+            OR fn_user_has_permission(p_user_id, inst_id, 3104::smallint)  -- DEPOSIT_VERIFY
+            OR fn_user_has_permission(p_user_id, inst_id, 3105::smallint)  -- DEPOSIT_APPROVE
+            OR fn_user_has_permission(p_user_id, inst_id, 3106::smallint)  -- RESERVE_RECONCILE
+            OR fn_user_has_permission(p_user_id, inst_id, 3107::smallint)  -- RESERVE_RECONCILE_APPROVE
+            OR fn_user_has_permission(p_user_id, inst_id, 3103::smallint)  -- BANK_MOVEMENT_ENTER
+            OR fn_user_has_permission(p_user_id, inst_id, 3108::smallint)  -- VOUCHER_BATCH_CREATE
+            OR fn_user_has_permission(p_user_id, inst_id, 3109::smallint)  -- VOUCHER_BATCH_APPROVE
+            OR fn_user_has_permission(p_user_id, inst_id, 3301::smallint)  -- DISPUTE_PLATFORM_HANDLE (finansal uyuşmazlık)
+            OR fn_user_has_permission(p_user_id, inst_id, 3302::smallint)  -- ARBITRATOR_APPOINT
+            OR fn_user_has_permission(p_user_id, inst_id, 3303::smallint)  -- AWARD_ISSUE
+    );
+END;
+$$ LANGUAGE plpgsql STABLE;
 
 -- Kullanıcı moderatör mü?
-CREATE OR REPLACE FUNCTION fn_is_moderator(p_user_id INTEGER) RETURNS BOOLEAN AS $$ DECLARE v_platform_id INTEGER; BEGIN
-    SELECT i.id INTO v_platform_id FROM institutions i JOIN institution_licenses l ON l.institution_id = i.id
-    WHERE l.license_type = 0 AND l.license_status = 0 AND i.is_active LIMIT 1;
-    IF v_platform_id IS NULL THEN RETURN FALSE; END IF;
-    RETURN fn_user_has_permission(p_user_id, v_platform_id, 3401::smallint)
-    OR fn_user_has_permission(p_user_id, v_platform_id, 3015::smallint); END; $$ LANGUAGE plpgsql STABLE;
+-- Genel moderatör: içerik VEYA finansal moderatör.
+CREATE OR REPLACE FUNCTION fn_is_moderator(p_user_id INTEGER) RETURNS BOOLEAN AS $$
+    SELECT fn_is_content_moderator(p_user_id) OR fn_is_financial_moderator(p_user_id);
+$$ LANGUAGE sql STABLE;
 
 -- Şikayet çözüldüğünde: report_status güncelle + moderasyon eylemi aç
 CREATE OR REPLACE FUNCTION fn_apply_moderation_action( p_report_id BIGINT, p_moderator_user_id INTEGER, p_action_type SMALLINT,

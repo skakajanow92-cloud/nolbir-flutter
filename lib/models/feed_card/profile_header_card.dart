@@ -1,3 +1,4 @@
+import '../user_roles.dart';
 import 'base.dart';
 
 /// --- SOL TAB (Profil) için kart tipleri ---
@@ -16,6 +17,7 @@ class ProfileHeaderCard extends FeedCard implements Collectible {
   final String country;
   final String gender;
   final String birthDate;
+  final UserRoles roles;
 
   const ProfileHeaderCard({
     required String id,
@@ -32,6 +34,7 @@ class ProfileHeaderCard extends FeedCard implements Collectible {
     required this.gender,
     required this.birthDate,
     this.followerCount = 0,
+    this.roles = const UserRoles(),
   }) : super(id);
 
   String get fullName => "$firstName $lastName".trim();
@@ -50,6 +53,7 @@ class ProfileHeaderCard extends FeedCard implements Collectible {
     String? gender,
     String? birthDate,
     int? followerCount,
+    UserRoles? roles,
   }) {
     return ProfileHeaderCard(
       id: id,
@@ -66,6 +70,7 @@ class ProfileHeaderCard extends FeedCard implements Collectible {
       gender: gender ?? this.gender,
       birthDate: birthDate ?? this.birthDate,
       followerCount: followerCount ?? this.followerCount,
+      roles: roles ?? this.roles,
     );
   }
 

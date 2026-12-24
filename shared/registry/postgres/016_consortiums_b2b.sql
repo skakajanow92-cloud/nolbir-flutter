@@ -131,9 +131,7 @@ CREATE TABLE IF NOT EXISTS distributor_stock_sync_log (
     sync_source SMALLINT NOT NULL DEFAULT 0,
     synced_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_dssl_relationship FOREIGN KEY (distributor_relationship_id, manufacturer_institution_id)
-        REFERENCES distributor_relationships (id, manufacturer_institution_id) ON DELETE RESTRICT,
-    CONSTRAINT fk_dssl_listing FOREIGN KEY (listing_id, manufacturer_institution_id)
-        REFERENCES listings (id, institution_id) ON DELETE RESTRICT );
+        REFERENCES distributor_relationships (id, manufacturer_institution_id) ON DELETE RESTRICT);
 CREATE INDEX IF NOT EXISTS idx_dist_stock_sync_relationship
     ON distributor_stock_sync_log(distributor_relationship_id, listing_id, synced_at DESC);
 -- NOT: listings tablosu 022'de geleceği için bu FK 099_post_links.sql'de eklenir.
