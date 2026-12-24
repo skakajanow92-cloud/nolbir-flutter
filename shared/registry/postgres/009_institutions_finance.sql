@@ -40,6 +40,28 @@ CREATE TABLE IF NOT EXISTS real_world_accounts (
     CONSTRAINT chk_rwa_platform_owner CHECK (account_role = 0 OR owner_institution_id IS NOT NULL),
     CONSTRAINT chk_rwa_bank_link CHECK (account_role = 0 OR partner_bank_id IS NOT NULL) );
 
+CREATE TABLE IF NOT EXISTS real_world_account_movements (
+    id uuid NOT NULL DEFAULT gen_random_uuid(),
+    real_world_account_id integer NOT NULL,
+    direction smallint NOT NULL DEFAULT 0,
+    amount numeric(18,8) NOT NULL,
+    currency smallint NOT NULL,
+    bank_reference VARCHAR(100) NOT NULL,
+    value_date date NOT NULL,
+    counterparty_name VARCHAR(150),
+    counterparty_account VARCHAR(64),
+    bank_description text,
+    movement_status smallint NOT NULL DEFAULT 0,
+    statement_media_id uuid,
+    entered_by_user_id integer NOT NULL,
+    journal_entry_id uuid,
+    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    updated_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT unq_rwam_bank_ref UNIQUE (real_world_account_id, bank_reference),
+    CONSTRAINT fk_rwam_currency FOREIGN KEY (real_world_account_id, currency)
+        REFERENCES real_world_accounts (id, currency) ON DELETE RESTRICT,
+    CONSTRAINT real_world_account_movements_amount_check CHECK (amount > 0::numeric));
+
 -- Her kurumun kendi hesap plani
 CREATE TABLE IF NOT EXISTS chart_of_accounts (
     id SERIAL PRIMARY KEY,
@@ -254,6 +276,65 @@ CREATE INDEX IF NOT EXISTS idx_icc_contributor ON institution_capital_contributi
 CREATE INDEX IF NOT EXISTS idx_icc_approval ON institution_capital_contributions(approval_id) WHERE approval_id IS NOT NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_icc_asset_open ON institution_capital_contributions(fixed_asset_id)
     WHERE fixed_asset_id IS NOT NULL AND institution_capital_contribution_status IN (0, 1);
+
+-- Table: nolbir_flutter.institution_deposit_requests
+
+-- DROP TABLE IF EXISTS nolbir_flutter.institution_deposit_requests;
+
+CREATE TABLE IF NOT EXISTS institution_deposit_requests (
+    id uuid NOT NULL DEFAULT gen_random_uuid(),
+    institution_id integer NOT NULL,
+    requested_by_user_id integer NOT NULL,
+    target_real_world_account_id integer NOT NULL,
+    source_real_world_account_id integer NOT NULL,
+    reference_code character varying(20) COLLATE pg_catalog."default" NOT NULL,
+    expected_amount numeric(18,8) NOT NULL,
+    currency smallint NOT NULL,
+    receipt_media_id uuid,
+    declared_sender_name character varying(150) COLLATE pg_catalog."default",
+    declared_bank_reference character varying(100) COLLATE pg_catalog."default",
+    declared_at timestamp with time zone,
+    deposit_request_status smallint NOT NULL DEFAULT 0,
+    movement_id uuid,
+    credited_amount numeric(18,8),
+    verified_by_user_id integer,
+    approved_by_user_id integer,
+    transaction_id uuid,
+    transaction_created_at timestamp with time zone,
+    rejection_reason text COLLATE pg_catalog."default",
+    expires_at timestamp with time zone NOT NULL,
+    created_at timestamp with time zone DEFAULT CURRENT_TIMESTAMP,
+    completed_at timestamp with time zone,
+    CONSTRAINT institution_deposit_requests_pkey PRIMARY KEY (id),
+    CONSTRAINT institution_deposit_requests_reference_code_key UNIQUE (reference_code),
+    CONSTRAINT fk_idr_currency FOREIGN KEY (target_real_world_account_id, currency)
+        REFERENCES real_world_accounts (id, currency) MATCH SIMPLE
+        ON UPDATE NO ACTION ON DELETE RESTRICT,
+    CONSTRAINT fk_idr_source FOREIGN KEY (source_real_world_account_id, institution_id)
+        REFERENCES real_world_accounts (id, owner_institution_id) MATCH SIMPLE
+        ON UPDATE NO ACTION ON DELETE RESTRICT,
+    CONSTRAINT fk_idr_transaction FOREIGN KEY (transaction_id, transaction_created_at)
+        REFERENCES transactions (id, created_at) MATCH SIMPLE
+        ON UPDATE NO ACTION ON DELETE RESTRICT,
+    CONSTRAINT fk_idr_transaction_1 FOREIGN KEY (transaction_id, transaction_created_at)
+        REFERENCES transactions_2026 (id, created_at) MATCH SIMPLE
+        ON UPDATE NO ACTION ON DELETE RESTRICT,
+    CONSTRAINT fk_idr_transaction_2 FOREIGN KEY (transaction_id, transaction_created_at)
+        REFERENCES transactions_2027 (id, created_at) MATCH SIMPLE
+        ON UPDATE NO ACTION ON DELETE RESTRICT,
+    CONSTRAINT fk_idr_transaction_3 FOREIGN KEY (transaction_id, transaction_created_at)
+        REFERENCES transactions_default (id, created_at) MATCH SIMPLE
+        ON UPDATE NO ACTION ON DELETE RESTRICT,
+    CONSTRAINT chk_idr_mov_cre_amount CHECK (deposit_request_status <> 3 OR movement_id IS NOT NULL AND credited_amount IS NOT NULL AND transaction_id IS NOT NULL),
+    CONSTRAINT chk_idr_rej_reason CHECK (deposit_request_status <> 4 OR rejection_reason IS NOT NULL),
+    CONSTRAINT chk_idr_two_people CHECK (approved_by_user_id IS NULL OR approved_by_user_id <> verified_by_user_id),
+    CONSTRAINT chk_idr_tx_pair CHECK ((transaction_id IS NULL) = (transaction_created_at IS NULL)),
+    CONSTRAINT institution_deposit_requests_credited_amount_check CHECK (credited_amount > 0::numeric),
+    CONSTRAINT institution_deposit_requests_expected_amount_check CHECK (expected_amount > 0::numeric)) TABLESPACE pg_default;
+CREATE INDEX IF NOT EXISTS idx_idr_institution ON institution_deposit_requests USING btree
+    (institution_id ASC NULLS LAST, deposit_request_status ASC NULLS LAST);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_idr_movement ON institution_deposit_requests USING btree
+    (movement_id ASC NULLS LAST) WHERE movement_id IS NOT NULL;
 
 -- Isden ayrilma ortakliktan cikis hesaplasmalari
 CREATE TABLE IF NOT EXISTS institution_exit_settlements (

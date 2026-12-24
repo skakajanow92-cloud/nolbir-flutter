@@ -281,6 +281,8 @@ class DioVerificationRepository implements VerificationRepository {
     };
   }
 
+  static const _base = "/api/v1/auth";
+
   VerificationStatus _fromJson(Map<String, dynamic> json) {
     final activeLevels = (json['active_levels'] as List?) ?? const [];
     final pendingApprovals = (json['pending_approvals'] as List?) ?? const [];
@@ -335,7 +337,7 @@ class DioVerificationRepository implements VerificationRepository {
   @override
   Future<VerificationStatus> fetchStatus() async {
     final response = await _client.get<Map<String, dynamic>>(
-      "/auth/verification/me",
+      "$_base/verification/me",
     );
     return _fromJson(response.data!);
   }
@@ -343,7 +345,7 @@ class DioVerificationRepository implements VerificationRepository {
   @override
   Future<void> sendPhoneCode() async {
     // Backend phoneNumber almıyor; kullanıcının kayıtlı telefonu kullanılır.
-    await _client.post("/auth/phone/request");
+    await _client.post("$_base/phone/request");
   }
 
   @override
@@ -390,14 +392,14 @@ class DioVerificationRepository implements VerificationRepository {
   Future<VerificationStatus> submitNationalDocument(
     DocumentUploadPayload payload,
   ) {
-    return _submitDocumentMultipart('/auth/verification/b1', payload);
+    return _submitDocumentMultipart('$_base/verification/b1', payload);
   }
 
   @override
   Future<VerificationStatus> submitInternationalDocument(
     DocumentUploadPayload payload,
   ) {
-    return _submitDocumentMultipart('/auth/verification/b2', payload);
+    return _submitDocumentMultipart('$_base/verification/b2', payload);
   }
 
   @override
@@ -411,7 +413,7 @@ class DioVerificationRepository implements VerificationRepository {
     ].join(' · ');
 
     await _client.post<Map<String, dynamic>>(
-      "/auth/verification/c1",
+      "$_base/verification/c1",
       data: {"note": combinedNote},
     );
     return fetchStatus();

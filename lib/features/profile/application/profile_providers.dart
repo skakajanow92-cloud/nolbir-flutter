@@ -1,7 +1,12 @@
+import 'package:nolbir/core/network/api_exception.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../core/cart/profile_module_order.dart';
+import '../../../core/network/api_auth_context.dart';
+import '../../../data/repositories/profile_mock/wallet_mock.dart';
 import '../../../data/repositories/profile_repository.dart';
 import '../../../models/feed_card/feed_card.dart';
+import '../../../models/wallet.dart';
+import '../../auth/application/auth_providers.dart';
 import '../../cart/application/cart_providers.dart';
 
 part 'profile_providers.g.dart';
@@ -9,19 +14,33 @@ part 'profile_providers.g.dart';
 @riverpod
 ProfileRepository profileRepository(Ref ref) {
   return DioProfileRepository();
+  //return MockProfileRepository();
 }
 
 @riverpod
 class ProfileFeed extends _$ProfileFeed {
   @override
   Future<List<FeedCard>> build() async {
+    final isUser = ref.watch(isUserProvider);
+    if (!isUser) return [];
     final repo = ref.watch(profileRepositoryProvider);
+    Map<String, dynamic> me;
 
-    // 1) Kapsamlı profil (backend /api/v1/auth/me)
-    final me = await repo.fetchMe();
+    try {
+      me = await repo.fetchMe();
+    } on ApiException catch (e) {
+      if (e.statusCode == 401) {
+        // Token geçersiz — oturumu kapat, login formuna dön
+        await ref.read(isUserProvider.notifier).logout();
+        return [];
+      }
+      rethrow;
+    }
 
     final fullName = (me['full_name'] as String?) ?? '';
-    final parts = fullName.trim().isEmpty ? <String>[] : fullName.trim().split(' ');
+    final parts = fullName.trim().isEmpty
+        ? <String>[]
+        : fullName.trim().split(' ');
     final firstName = parts.isNotEmpty ? parts.first : '';
     final lastName = parts.length > 1 ? parts.sublist(1).join(' ') : '';
     final profile = me['profile'] is Map
@@ -31,19 +50,42 @@ class ProfileFeed extends _$ProfileFeed {
     final headerCard = ProfileHeaderCard(
       id: "profile_header_${me['id'] ?? 'me'}",
       username: (me['user_name'] as String?) ?? '',
+      email: (me['email'] as String?) ?? '',
+      phoneNo: (me['phone_no'] as String?) ?? '',
+      isActive: (me['is_active'] as bool?) ?? true,
+      isPrivate: (me['is_private'] as bool?) ?? false,
       avatarUrl: (profile['avatar_url'] as String?) ?? '',
       bio: (profile['bio'] as String?) ?? '',
       firstName: firstName,
       lastName: lastName,
       country: (me['nationality_country'] as String?) ?? '',
       gender: (me['gender'] as String?) ?? '',
+      birthDate: (me['birth_date'] as String?) ?? '',
       followerCount: 0,
+    );
+
+    // --- Gerçek cüzdanlar (backend /me -> user.wallets) ---
+    final walletsRaw = (me['wallets'] as List?) ?? const [];
+    final liveWallets = walletsRaw
+        .whereType<Map>()
+        .map((w) => WalletAccount.fromJson(Map<String, dynamic>.from(w)))
+        .toList();
+
+    // Mock wallet kartını al (accounts/creditCards fallback olarak korunur)
+    final mockWallet = buildWalletMock();
+    final walletCard = WalletProfileCard(
+      id: mockWallet.id, // "wallet1" — sıralama bozulmasın
+      accounts: mockWallet.accounts, // fallback, ileride boşalacak
+      creditCards: mockWallet.creditCards, // fallback, ileride boşalacak
+      wallets: liveWallets, // 👈 gerçek veri
     );
 
     // 2) Diğer modül kartları (geçici: mock) — backend'de modül profilleri
     //    eklenene kadar mock'tan gelsin, header'ı hariç tut.
     final mockCards = await repo.fetchProfileFeed("current_user");
-    final nonHeaderCards = mockCards.where((c) => c is! ProfileHeaderCard).toList();
+    final nonHeaderCards = mockCards
+        .where((c) => c is! ProfileHeaderCard && c is! WalletProfileCard)
+        .toList();
 
     // 3) Sepet kartları
     final carts = await ref.watch(allCartsProvider.future);
@@ -66,6 +108,7 @@ class ProfileFeed extends _$ProfileFeed {
 
     final result = ProfileModuleOrder.sort([
       headerCard,
+      walletCard,
       ...nonHeaderCards,
       ...cartCards,
       verificationCard,
@@ -73,6 +116,35 @@ class ProfileFeed extends _$ProfileFeed {
       adminCard,
     ]);
     return result;
+  }
+
+  WalletProfileCard _mergeWallet(WalletProfileCard card, WalletAccount w) {
+    // ensureWallet idempotent — aynı cüzdanı dönebilir, id ile kontrol et
+    final exists = card.wallets.any((x) => x.id == w.id);
+    return WalletProfileCard(
+      id: card.id,
+      accounts: card.accounts,
+      creditCards: card.creditCards,
+      wallets: exists ? card.wallets : [...card.wallets, w],
+    );
+  }
+
+  Future<WalletAccount> createWallet({
+    required int currencyCode,
+    required int walletType,
+  }) async {
+    final repo = ref.read(profileRepositoryProvider);
+    final newWallet = await repo.createWallet(
+      currencyCode: currencyCode,
+      walletType: walletType,
+    );
+
+    final current = state.value ?? [];
+    state = AsyncData([
+      for (final c in current)
+        if (c is WalletProfileCard) _mergeWallet(c, newWallet) else c,
+    ]);
+    return newWallet;
   }
 
   Future<void> refresh() async {
@@ -93,5 +165,21 @@ class ProfileFeed extends _$ProfileFeed {
     state = AsyncData([
       for (final c in current) c is ProfileHeaderCard ? updated : c,
     ]);
+  }
+
+  /// Oturumu kapat: önce backend'e haber ver, sonra yerel kimlik bilgilerini
+  /// temizle ve auth state'ini sıfırla (login formuna dönülür).
+  Future<void> logout() async {
+    final repo = ref.read(profileRepositoryProvider);
+    try {
+      await repo.logout();
+    } on ApiException catch (e) {
+      // Token zaten geçersizse (401) backend'e ulaşamasak da yerel temizlik
+      // yapılmalı — kullanıcıyı oturumda tutmanın anlamı yok.
+      if (e.statusCode != 401) rethrow;
+    } finally {
+      ApiAuthContext.clear(); // token + extraHeaders sıfırla
+      await ref.read(isUserProvider.notifier).logout(); // auth state'i kapat
+    }
   }
 }

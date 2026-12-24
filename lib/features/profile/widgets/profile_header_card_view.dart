@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/network/api_exception.dart';
 import '../../../core/widgets/card_shell.dart';
 import '../../../models/feed_card/feed_card.dart';
+import '../application/profile_providers.dart';
 import 'edit_profile_sheet.dart';
 
 /// Kullanıcının "Temel Bilgiler" kimlik kartı — profil akışının ilk modülü.
@@ -11,7 +14,7 @@ import 'edit_profile_sheet.dart';
 /// gösterişsiz. İleride eklenecek diğer profil modülleri (bankacılık,
 /// sağlık, seyahat...) kendi vurgu renklerini seçecek — böylece kullanıcı
 /// akışta kaydırırken hangi modülde olduğunu renk üzerinden de hisseder.
-class ProfileHeaderCardView extends StatelessWidget {
+class ProfileHeaderCardView extends ConsumerWidget {
   final ProfileHeaderCard card;
 
   const ProfileHeaderCardView({super.key, required this.card});
@@ -32,8 +35,44 @@ class ProfileHeaderCardView extends StatelessWidget {
     );
   }
 
+  Future<void> _confirmLogout(BuildContext context, WidgetRef ref) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: _baseEnd,
+        title: const Text("Çıkış yap", style: TextStyle(color: Colors.white)),
+        content: const Text(
+          "Oturumunuzu kapatmak istediğinize emin misiniz?",
+          style: TextStyle(color: Colors.white70),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text("Vazgeç"),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: accent),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text("Çıkış Yap"),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+
+    try {
+      await ref.read(profileFeedProvider.notifier).logout();
+    } on ApiException catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.message)));
+      }
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return CardShell(
       background: Container(
         decoration: const BoxDecoration(
@@ -62,7 +101,22 @@ class ProfileHeaderCardView extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            "@${card.username}",
+            "Kullanici Adi: @${card.username}",
+            style: const TextStyle(color: Colors.white54, fontSize: 14),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            "E-posta Adresi: ${card.email}",
+            style: const TextStyle(color: Colors.white54, fontSize: 14),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            "Telefon Numarasi: ${card.phoneNo}",
+            style: const TextStyle(color: Colors.white54, fontSize: 14),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            "Dogum Gunu: ${card.birthDate}",
             style: const TextStyle(color: Colors.white54, fontSize: 14),
           ),
           const SizedBox(height: 14),
@@ -71,9 +125,29 @@ class ProfileHeaderCardView extends StatelessWidget {
             runSpacing: 8,
             children: [
               if (card.country.isNotEmpty)
-                _InfoChip(icon: Icons.public, label: card.country),
+                _InfoChip(
+                  icon: Icon(Icons.public, color: Colors.blueAccent),
+                  label: card.country,
+                ),
               if (card.gender.isNotEmpty)
-                _InfoChip(icon: Icons.person_outline, label: card.gender),
+                _InfoChip(
+                  icon: Icon(Icons.person_outline, color: Colors.deepPurple),
+                  label: card.gender,
+                ),
+              _InfoChip(
+                icon: Icon(
+                  card.isActive == true ? Icons.verified_user : Icons.block,
+                  color: card.isActive == true ? Colors.green : Colors.red,
+                ),
+                label: card.isActive == true ? "ACTIVE" : "PASSIVE",
+              ),
+              _InfoChip(
+                icon: Icon(
+                  card.isPrivate == true ? Icons.lock : Icons.public,
+                  color: Colors.blue,
+                ),
+                label: card.isPrivate == true ? "PRIVATE" : "PUBLIC",
+              ),
             ],
           ),
           if (card.bio.isNotEmpty) ...[
@@ -88,10 +162,6 @@ class ProfileHeaderCardView extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 14),
-          Text(
-            "${card.followerCount} takipçi",
-            style: const TextStyle(color: Colors.white38, fontSize: 13),
-          ),
         ],
       ),
       actions: [
@@ -104,6 +174,10 @@ class ProfileHeaderCardView extends StatelessWidget {
           icon: Icons.settings_outlined,
           label: "Ayarlar",
           onTap: () {},
+        ),
+        CardActionButton(
+          icon: Icons.logout,
+          onTap: () => _confirmLogout(context, ref),
         ),
       ],
     );
@@ -168,7 +242,7 @@ class _Avatar extends StatelessWidget {
 }
 
 class _InfoChip extends StatelessWidget {
-  final IconData icon;
+  final Widget icon;
   final String label;
 
   const _InfoChip({required this.icon, required this.label});
@@ -185,7 +259,7 @@ class _InfoChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: ProfileHeaderCardView.accent),
+          icon,
           const SizedBox(width: 6),
           Text(
             label,

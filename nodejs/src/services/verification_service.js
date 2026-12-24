@@ -169,6 +169,8 @@ function verificationService(fastify) {
         const approvalType = targetLevel === 2 ? 11 : 12;       // 11=B1, 12=B2
         const requestedLevel = targetLevel;                      // 2=B1, 3=B2
 
+        const mediaAssetId = await uploadDocument({ userId, file: files.id_document });
+
         const client = await pg().connect();
         try {
             await client.query('BEGIN');
@@ -227,7 +229,7 @@ function verificationService(fastify) {
             }
 
             // 1) Belgeyi yükle + media_assets kaydı aç (transaction dışı — MinIO)
-            const mediaAssetId = await uploadDocument({ userId, file: files.id_document });
+           // const mediaAssetId = await uploadDocument({ userId, file: files.id_document });
 
             // 2) user_country_documents — PENDING
             const { rows: ucd } = await client.query(

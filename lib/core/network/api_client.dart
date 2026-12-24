@@ -111,6 +111,12 @@ class ApiClient {
           handler.next(response);
         },
         onError: (DioException error, handler) {
+          if (error.response?.statusCode == 401) {
+            // Token geçersiz — sessizce handler.next ile geç, tekrar deneme yapma
+            // (İleride logout/refresh mantığı buraya eklenebilir)
+            handler.next(error);
+            return;
+          }
           if (kDebugMode) {
             debugPrint(
               "❌ ${ApiException.fromDio(error).message}: ${error.response?.data}",

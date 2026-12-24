@@ -10,10 +10,10 @@ class AppConfig {
 
   // Debug modda aynı makinede çalışırken en stabil yol: localhost.
   // Fiziksel cihaz/release modda makinenin yerel ağ IP'si kullanılır.
-  static const String _localIp = "192.168.1.110";
+  static const String _localIp = "192.168.1.102";
 
   static String get mainApiUrl =>
-      kDebugMode ? "http://127.0.0.1:3000" : "http://$_localIp:3000";
+      kDebugMode ? "http://$_localIp:3000" : "http://$_localIp:3000";
 
   // İleride ikinci bir servis (ör. medya/CDN, AI, ödeme) eklendiğinde
   // buraya yeni bir getter eklemek yeterli — ApiClient tarafı değişmez.

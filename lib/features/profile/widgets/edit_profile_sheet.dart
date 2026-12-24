@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/network/api_exception.dart';
 import '../../../models/feed_card/feed_card.dart';
 import '../application/profile_providers.dart';
 import 'profile_header_card_view.dart';
@@ -19,13 +20,10 @@ class EditProfileSheet extends ConsumerStatefulWidget {
 }
 
 class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
-  static const _genders = ["Kadın", "Erkek", "Belirtmek istemiyorum"];
+  static const _genders = ["UNSPECIFIED", "MALE", "FEMALE"];
 
   late final TextEditingController _firstName;
   late final TextEditingController _lastName;
-  late final TextEditingController _username;
-  late final TextEditingController _country;
-  late final TextEditingController _bio;
   late String _gender;
 
   @override
@@ -34,9 +32,6 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
     final c = widget.card;
     _firstName = TextEditingController(text: c.firstName);
     _lastName = TextEditingController(text: c.lastName);
-    _username = TextEditingController(text: c.username);
-    _country = TextEditingController(text: c.country);
-    _bio = TextEditingController(text: c.bio);
     _gender = c.gender.isNotEmpty ? c.gender : _genders.first;
   }
 
@@ -44,23 +39,32 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
   void dispose() {
     _firstName.dispose();
     _lastName.dispose();
-    _username.dispose();
-    _country.dispose();
-    _bio.dispose();
     super.dispose();
   }
 
-  void _save() {
-    final updated = widget.card.copyWith(
-      firstName: _firstName.text.trim(),
-      lastName: _lastName.text.trim(),
-      username: _username.text.trim(),
-      country: _country.text.trim(),
-      bio: _bio.text.trim(),
-      gender: _gender,
-    );
-    ref.read(profileFeedProvider.notifier).updateHeader(updated);
-    Navigator.of(context).pop();
+  Future<void> _save() async {
+    final repo = ref.read(profileRepositoryProvider);
+    try {
+      await repo.updateProfile({
+        'full_name': '${_firstName.text.trim()} ${_lastName.text.trim()}'
+            .trim(),
+        'gender': _gender,
+      });
+      final updated = widget.card.copyWith(
+        firstName: _firstName.text.trim(),
+        lastName: _lastName.text.trim(),
+        gender: _gender,
+      );
+      ref.read(profileFeedProvider.notifier).updateHeader(updated);
+      if (mounted) Navigator.of(context).pop();
+    } on ApiException catch (e) {
+      // Hata kullanıcıya gösterilsin
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.message)));
+      }
+    }
   }
 
   @override
@@ -82,9 +86,10 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
                   const Text(
                     "Temel bilgileri düzenle",
                     style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 18),
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 18,
+                    ),
                   ),
                   IconButton(
                     icon: const Icon(Icons.close, color: Colors.white54),
@@ -100,14 +105,9 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
                   Expanded(child: _field("Soyad", _lastName)),
                 ],
               ),
-              const SizedBox(height: 12),
-              _field("Kullanıcı adı", _username, prefix: "@"),
-              const SizedBox(height: 12),
-              _field("Ülke", _country),
+
               const SizedBox(height: 12),
               _genderSelector(),
-              const SizedBox(height: 12),
-              _field("Biyografi", _bio, maxLines: 3),
               const SizedBox(height: 24),
               SizedBox(
                 width: double.infinity,
@@ -127,8 +127,12 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
     );
   }
 
-  Widget _field(String label, TextEditingController controller,
-      {String? prefix, int maxLines = 1}) {
+  Widget _field(
+    String label,
+    TextEditingController controller, {
+    String? prefix,
+    int maxLines = 1,
+  }) {
     return TextField(
       controller: controller,
       maxLines: maxLines,
@@ -160,7 +164,9 @@ class _EditProfileSheetState extends ConsumerState<EditProfileSheet> {
           onSelected: (_) => setState(() => _gender = g),
           selectedColor: ProfileHeaderCardView.accent,
           backgroundColor: Colors.white10,
-          labelStyle: TextStyle(color: selected ? Colors.white : Colors.white70),
+          labelStyle: TextStyle(
+            color: selected ? Colors.white : Colors.white70,
+          ),
         );
       }).toList(),
     );

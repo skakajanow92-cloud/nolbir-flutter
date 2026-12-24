@@ -12,4 +12,4 @@ SET search_path TO nolbir_flutter;
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp" SCHEMA nolbir_flutter;
 CREATE EXTENSION IF NOT EXISTS pgcrypto SCHEMA nolbir_flutter;
 
-COMMIT;
+COMMIT;  

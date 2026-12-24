@@ -182,13 +182,13 @@ function profileService(fastify) {
                 sync_seq: mongo.syncSeq ?? null,
             } : null,
 
-            wallets: w.rows.map((x) => ({
+            wallets: w.map((x) => ({
                 id: x.id,
                 wallet_number: x.wallet_number,
                 wallet_type: label('wallet_type', x.wallet_type),
                 currency: Number(x.currency),
                 currency_code: label('currency_code', x.currency),
-                balance: String(x.balance),   // NUMERIC → string (JS precision)
+                balance: String(x.balance),
                 wallet_status: label('wallet_status', x.wallet_status),
                 created_at: x.created_at,
             })),

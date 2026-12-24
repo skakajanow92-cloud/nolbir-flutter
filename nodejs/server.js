@@ -57,6 +57,14 @@ fastify.register(require('./src/plugins/db'));
 fastify.register(require('./src/plugins/genesis_guard'));
 fastify.register(require('./src/plugins/enum-mapper'));
 
+fastify.register(require('@fastify/cors'), {
+    origin: isDev ? true : (process.env.CORS_ORIGINS || '').split(',').filter(Boolean),
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],   // dizi formatı — string değil
+    allowedHeaders: ['Origin', 'X-Requested-With', 'Content-Type', 'Accept', 'Authorization'],
+    credentials: true,
+    preflightMaxAge: 86400,
+});
+
 // ---- Güvenlik ----
 // Test paneli (public/test.html) inline script kullanır. CSP'yi sadece /test/ altında gevşetiyoruz.
 // Gerçek API rotalarında sıkı CSP korunur.
@@ -77,9 +85,7 @@ fastify.register(require('@fastify/helmet'), {
     // HTTPS varsa upgrade-insecure-requests açık kalabilir; HTTP test ortamı için kapat:
     crossOriginEmbedderPolicy: false,
 });
-fastify.register(require('@fastify/cors'), {
-    origin: isDev ? true : (process.env.CORS_ORIGINS || '').split(',').filter(Boolean)
-});
+
 fastify.register(require('@fastify/rate-limit'), {
     global: true,
     max: 300,
@@ -123,6 +129,7 @@ fastify.after(() => {
     fastify.register(require('./src/routes/stock_routes'));
     fastify.register(require('./src/routes/production_routes'));
     fastify.register(require('./src/routes/lifecycle_routes'));
+    fastify.register(require('./src/routes/enum_routes'));
 
     if (process.env.NODE_ENV === 'development') {
         fastify.get('/api/dev/reset', async (request, reply) => {
@@ -137,7 +144,11 @@ fastify.after(() => {
 
 // ---- Hata yönetimi ----
 fastify.setErrorHandler((error, request, reply) => {
-    fastify.log.error(error);
+    fastify.log.error({
+        err: error.message,
+        code: error.code,
+        stack: error.stack,
+    }, '🔴 Hata yakalandı');
     if (error.validation) {
         return sendResponse(reply, { statusCode: 400, message: 'Hatali veri girişi.', error: error.validation });
     }

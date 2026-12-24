@@ -272,4 +272,22 @@ CREATE TABLE IF NOT EXISTS institution_business_permits (
 CREATE INDEX IF NOT EXISTS idx_ibp_institution ON institution_business_permits(institution_id, permit_type, verification_status);
 CREATE INDEX IF NOT EXISTS idx_ibp_expiry ON institution_business_permits(valid_until) WHERE valid_until IS NOT NULL;
 
+CREATE TABLE IF NOT EXISTS reserve_reconciliations (
+    id uuid NOT NULL DEFAULT gen_random_uuid(),
+    real_world_account_id INTEGER NOT NULL REFERENCES real_world_accounts(id) ON DELETE RESTRICT,
+    as_of_date date NOT NULL,
+    bank_reported_balance numeric(18,8) NOT NULL,
+    ledger_balance numeric(18,8) NOT NULL,
+    difference numeric(18,8) GENERATED ALWAYS AS ((bank_reported_balance - ledger_balance)) STORED,
+    statement_media_id uuid NOT NULL,
+    reconciliation_status smallint NOT NULL DEFAULT 0,
+    performed_by_user_id integer NOT NULL,
+    approved_by_user_id integer,
+    notes TEXT,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT reserve_reconciliations_pkey PRIMARY KEY (id),
+    CONSTRAINT uq_rr_account_date UNIQUE (real_world_account_id, as_of_date),
+    CONSTRAINT chk_reconciliation_status CHECK (reconciliation_status <> 1 OR difference = 0::numeric),
+    CONSTRAINT chk_rr_two_people CHECK (approved_by_user_id IS NULL OR approved_by_user_id <> performed_by_user_id) );
+
 COMMIT;

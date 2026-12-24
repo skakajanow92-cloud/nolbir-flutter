@@ -272,25 +272,34 @@ function authService(fastify) {
     // GİRİŞ — identifier (email veya phone) + password
     // ============================================================
     async function login({ identifier, password, deviceInfo, ipAddress }) {
+        fastify.log.info({ identifier }, '🔍 login başladı');
         if (!identifier || !password) {
             throw Object.assign(new Error('Kimlik ve parola zorunlu.'), { statusCode: 400 });
         }
         const ident = String(identifier).trim();
         const normalizedEmail = lowerEmail(ident);
 
-        const { rows } = await pg().query(
-            `SELECT id, email, user_name, full_name, is_active, password_hash
+        let rows;
+        try {
+            ({ rows } = await pg().query(
+                `SELECT id, email, user_name, full_name, is_active, password_hash
                FROM nolbir_flutter.users
               WHERE lower(email) = $1 OR phone_no = $2
               LIMIT 1`,
-            [normalizedEmail, ident]
-        );
+                [normalizedEmail, ident]
+            ));
+        } catch (e) {
+            fastify.log.error({ err: e.message, code: e.code }, '🔴 users sorgusu hatası');
+            throw e;
+        }
+        fastify.log.info({ found: rows.length > 0 }, '🟢 users sorgusu OK');
 
         const row = rows[0];
         const DUMMY_BCRYPT_HASH = '$2b$12$' + 'x'.repeat(53);
         const ok = row && row.password_hash
             ? await bcrypt.compare(password, row.password_hash)
             : (await bcrypt.compare(password, DUMMY_BCRYPT_HASH), false);
+        fastify.log.info({ ok }, '🟢 bcrypt OK');
 
         if (!row || !ok) {
             throw Object.assign(new Error('Kimlik veya parola hatalı.'), { statusCode: 401, code: 'INVALID_CREDENTIALS' });
@@ -299,8 +308,23 @@ function authService(fastify) {
             throw Object.assign(new Error('Hesap aktif değil.'), { statusCode: 403, code: 'USER_INACTIVE' });
         }
 
-        const session = await createSession({ userId: row.id, deviceInfo, ipAddress, ttlDays: 30 });
-        const profile = await buildProfileResponse(row.id);
+        let session;
+        try {
+            session = await createSession({ userId: row.id, deviceInfo, ipAddress, ttlDays: 30 });
+        } catch (e) {
+            fastify.log.error({ err: e.message, code: e.code, stack: e.stack }, '🔴 createSession hatası');
+            throw e;
+        }
+        fastify.log.info({ sid: session.sid }, '🟢 createSession OK');
+
+        let profile;
+        try {
+            profile = await buildProfileResponse(row.id);
+        } catch (e) {
+            fastify.log.error({ err: e.message, code: e.code, stack: e.stack }, '🔴 buildProfileResponse hatası');
+            throw e;
+        }
+        fastify.log.info('🟢 buildProfileResponse OK');
         return { ...profile, token: session.token, session };
     }
 
@@ -347,6 +371,9 @@ function authService(fastify) {
     // 3) last_seen_at: PG fn_touch_auth_session + Redis session.touch (60 sn'de bir)
     const TOUCH_INTERVAL_MS = 60 * 1000;
     async function authenticate(request, reply) {
+        if (request.method === 'OPTIONS') {
+            return reply.code(204).send();   // preflight başarılı, boş dön
+        }
         let payload;
         try {
             payload = await request.jwtVerify();

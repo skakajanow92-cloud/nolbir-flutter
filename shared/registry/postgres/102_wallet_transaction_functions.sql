@@ -9,23 +9,109 @@ CREATE SCHEMA IF NOT EXISTS nolbir_flutter;
 SET search_path TO nolbir_flutter;
 
 -- Kullanıcı cüzdanını getirir; yoksa açar (para birimi doğrulaması ile)
-CREATE OR REPLACE FUNCTION fn_get_or_create_user_wallet( p_user_id INTEGER, p_wallet_type SMALLINT,  p_currency SMALLINT
-) RETURNS UUID AS $$ DECLARE c_wallet_active CONSTANT SMALLINT := 0;
-    v_id UUID; v_status SMALLINT; v_cur_active BOOLEAN; v_cur_prov BOOLEAN; BEGIN
-    SELECT id, wallet_status INTO v_id, v_status FROM wallets WHERE user_id = p_user_id AND wallet_type = p_wallet_type
-      AND currency = p_currency AND wallet_status <> 2; IF FOUND THEN IF v_status <> c_wallet_active THEN
-        RAISE EXCEPTION 'Cüzdan aktif değil (id: %, durum: %)', v_id, v_status; END IF; RETURN v_id; END IF;
+CREATE OR REPLACE FUNCTION fn_get_or_create_user_wallet(
+    p_user_id INTEGER,
+    p_wallet_type SMALLINT,
+    p_currency SMALLINT
+) RETURNS UUID AS $$
+DECLARE
+    c_wallet_active   CONSTANT SMALLINT := 0;
+    c_wallet_type_user     CONSTANT SMALLINT := 0;
+    c_wallet_type_worker   CONSTANT SMALLINT := 2;
+    v_id UUID;
+    v_status SMALLINT;
+    v_cur_active BOOLEAN;
+    v_cur_prov BOOLEAN;
+BEGIN
+    -- 1) WORKER cüzdanı için workers kaydı zorunlu (güvenlik kontrolü)
+    IF p_wallet_type = c_wallet_type_worker THEN
+        IF NOT EXISTS (SELECT 1 FROM workers WHERE user_id = p_user_id) THEN
+            RAISE EXCEPTION 'WORKER cüzdanı için workers kaydı gerekli (user_id: %)', p_user_id
+                USING ERRCODE = 'check_violation';
+        END IF;
+        -- İsteğe bağlı: sadece onaylı worker'lar için
+        -- IF NOT EXISTS (SELECT 1 FROM workers WHERE user_id = p_user_id AND is_verified) THEN
+        --     RAISE EXCEPTION 'WORKER cüzdanı için doğrulanmış workers kaydı gerekli (user_id: %)', p_user_id;
+        -- END IF;
+    END IF;
+
+    -- 2) Mevcut cüzdan var mı?
+    SELECT id, wallet_status INTO v_id, v_status
+      FROM wallets
+     WHERE user_id = p_user_id
+       AND wallet_type = p_wallet_type
+       AND currency = p_currency
+       AND wallet_status <> 2;
+    IF FOUND THEN
+        IF v_status <> c_wallet_active THEN
+            RAISE EXCEPTION 'Cüzdan aktif değil (id: %, durum: %)', v_id, v_status;
+        END IF;
+        RETURN v_id;
+    END IF;
+
+    -- 3) Para birimi destekleniyor mu?
     SELECT is_active, wallet_columns_provisioned INTO v_cur_active, v_cur_prov
-    FROM supported_currencies WHERE currency_code = p_currency; IF NOT FOUND OR NOT v_cur_active OR NOT v_cur_prov THEN
-        RAISE EXCEPTION 'Para birimi desteklenmiyor veya cüzdan hazır değil: %', p_currency; END IF;
+      FROM supported_currencies
+     WHERE currency_code = p_currency;
+    IF NOT FOUND OR NOT v_cur_active OR NOT v_cur_prov THEN
+        RAISE EXCEPTION 'Para birimi desteklenmiyor veya cüzdan hazır değil: %', p_currency;
+    END IF;
+
+    -- 4) Kullanıcı aktif mi?
     IF NOT EXISTS (SELECT 1 FROM users WHERE id = p_user_id AND is_active) THEN
-    RAISE EXCEPTION 'Kullanıcı bulunamadı veya aktif değil: %', p_user_id; END IF;
-    INSERT INTO wallets (wallet_type, user_id, wallet_number, currency) VALUES (p_wallet_type, p_user_id,
-            'W-' || upper(substr(md5(random()::text || clock_timestamp()::text), 1, 18)), p_currency)
-    ON CONFLICT (user_id, wallet_type, currency) WHERE user_id IS NOT NULL AND wallet_status <> 2
-    DO NOTHING RETURNING id INTO v_id; IF v_id IS NULL THEN SELECT id INTO v_id FROM wallets
-        WHERE user_id = p_user_id AND wallet_type = p_wallet_type AND currency = p_currency AND wallet_status <> 2;
-    END IF; RETURN v_id; END; $$ LANGUAGE plpgsql;
+        RAISE EXCEPTION 'Kullanıcı bulunamadı veya aktif değil: %', p_user_id;
+    END IF;
+
+    -- 5) INSERT (idempotent yarış güvenli)
+    INSERT INTO wallets (wallet_type, user_id, wallet_number, currency)
+    VALUES (
+        p_wallet_type,
+        p_user_id,
+        'W-' || upper(substr(md5(random()::text || clock_timestamp()::text), 1, 18)),
+        p_currency
+    )
+    ON CONFLICT (user_id, wallet_type, currency)
+       WHERE user_id IS NOT NULL AND wallet_status <> 2
+    DO NOTHING
+    RETURNING id INTO v_id;
+
+    IF v_id IS NULL THEN
+        SELECT id INTO v_id
+          FROM wallets
+         WHERE user_id = p_user_id
+           AND wallet_type = p_wallet_type
+           AND currency = p_currency
+           AND wallet_status <> 2;
+    END IF;
+
+    RETURN v_id;
+END;
+$$ LANGUAGE plpgsql;
+
+-- 303_finance_tax_triggers.sql'e ekle (veya yeni bir dosya: 304_wallet_triggers.sql)
+
+-- WORKER cüzdanı için workers kaydı zorunlu
+CREATE OR REPLACE FUNCTION fn_trg_validate_wallet_owner() RETURNS TRIGGER AS $$
+DECLARE
+    c_wallet_type_worker CONSTANT SMALLINT := 2;
+BEGIN
+    IF NEW.wallet_type = c_wallet_type_worker THEN
+        IF NEW.user_id IS NULL THEN
+            RAISE EXCEPTION 'WORKER cüzdanı için user_id zorunlu'
+                USING ERRCODE = 'check_violation';
+        END IF;
+        IF NOT EXISTS (SELECT 1 FROM workers WHERE user_id = NEW.user_id) THEN
+            RAISE EXCEPTION 'WORKER cüzdanı için workers kaydı gerekli (user_id: %)', NEW.user_id
+                USING ERRCODE = 'check_violation';
+        END IF;
+        -- İsteğe bağlı: sadece onaylı worker'lar
+        -- IF NOT EXISTS (SELECT 1 FROM workers WHERE user_id = NEW.user_id AND is_verified) THEN
+        --     RAISE EXCEPTION 'WORKER cüzdanı için doğrulanmış workers kaydı gerekli (user_id: %)', NEW.user_id;
+        -- END IF;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
 
 -- Cüzdanlar arası transfer: işlem kaydı + iki tarafın bakiyesi. Bakiyeyi değiştiren TEK yer.
 -- Gönderen NULL = dış yükleme (kupon vb.), alıcı NULL = dışarı çıkış

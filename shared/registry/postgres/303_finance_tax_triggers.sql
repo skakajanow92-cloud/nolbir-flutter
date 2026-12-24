@@ -82,4 +82,8 @@ DROP TRIGGER IF EXISTS trg_audit_voucher_redeem ON vouchers;
 CREATE TRIGGER trg_audit_voucher_redeem AFTER UPDATE ON vouchers FOR EACH ROW
 WHEN (OLD.is_used = false AND NEW.is_used = true) EXECUTE FUNCTION fn_audit_voucher_redeem();
 
+DROP TRIGGER IF EXISTS trg_validate_wallet_owner ON wallets;
+CREATE TRIGGER trg_validate_wallet_owner BEFORE INSERT OR UPDATE OF wallet_type, user_id ON wallets
+FOR EACH ROW EXECUTE FUNCTION fn_trg_validate_wallet_owner();
+
 COMMIT;

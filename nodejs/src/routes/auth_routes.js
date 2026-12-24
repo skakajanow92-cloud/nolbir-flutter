@@ -25,6 +25,13 @@ async function parseMultipart(req) {
     return { files, fields };
 }
 
+function authPreHandler(auth) {
+    return async (request, reply) => {
+        if (request.method === 'OPTIONS') return;   // preflight'ı auth'a sokma
+        return auth.authenticate(request, reply);
+    };
+}
+
 function errReply(reply, err, fallback = 'İşlem başarısız') {
     return sendResponse(reply, {
         statusCode: err.statusCode || 500,
@@ -144,7 +151,7 @@ async function authRoutes(fastify) {
     // ============================================================
     // PROFİL
     // ============================================================
-    fastify.get('/api/v1/auth/me', { preHandler: auth.authenticate }, async (req, reply) => {
+    fastify.get('/api/v1/auth/me', { preHandler:  authPreHandler(auth) }, async (req, reply) => {
         try {
             const out = await auth.me({ userId: req.userId });
             return sendResponse(reply, { statusCode: 200, message: 'OK', data: out });

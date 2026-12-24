@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/network/api_exception.dart';
+import '../../../core/network/enum_providers.dart';
 import '../../../models/feed_card/feed_card.dart';
 import '../../../models/wallet.dart';
 import '../../../core/utils/formatters.dart';
+import '../application/profile_providers.dart';
 
 /// Cüzdan Profili — ikinci profil modülü.
 ///
@@ -48,39 +52,44 @@ class WalletProfileCardView extends StatelessWidget {
                 child: _Header(card: card),
               ),
               const SizedBox(height: 28),
-              _SectionLabel(text: "Hesaplarım (${card.accounts.length})"),
-              const SizedBox(height: 12),
-              SizedBox(
-                height: 152,
-                child: card.accounts.isEmpty
-                    ? const _EmptyHint(text: "Henüz bağlı hesap yok")
-                    : ListView.separated(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        scrollDirection: Axis.horizontal,
-                        itemCount: card.accounts.length,
-                        separatorBuilder: (_, _) => const SizedBox(width: 12),
-                        itemBuilder: (_, i) =>
-                            _AccountMiniCard(account: card.accounts[i]),
-                      ),
-              ),
-              const SizedBox(height: 28),
-              _SectionLabel(
-                text: "Kredi Kartlarım (${card.creditCards.length})",
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                height: 152,
-                child: card.creditCards.isEmpty
-                    ? const _EmptyHint(text: "Henüz kayıtlı kredi kartı yok")
-                    : ListView.separated(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        scrollDirection: Axis.horizontal,
-                        itemCount: card.creditCards.length,
-                        separatorBuilder: (_, _) => const SizedBox(width: 12),
-                        itemBuilder: (_, i) =>
-                            _CreditCardMiniCard(card: card.creditCards[i]),
-                      ),
-              ),
+              if (card.hasLiveWallets)
+                _LiveWalletsBody(wallets: card.wallets)
+              else ...[
+                // Eski mock fallback — backend modül profilleri gelene kadar
+                _SectionLabel(text: "Hesaplarım (${card.accounts.length})"),
+                const SizedBox(height: 12),
+                SizedBox(
+                  height: 152,
+                  child: card.accounts.isEmpty
+                      ? const _EmptyHint(text: "Henüz bağlı hesap yok")
+                      : ListView.separated(
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          scrollDirection: Axis.horizontal,
+                          itemCount: card.accounts.length,
+                          separatorBuilder: (_, _) => const SizedBox(width: 12),
+                          itemBuilder: (_, i) =>
+                              _AccountMiniCard(account: card.accounts[i]),
+                        ),
+                ),
+                const SizedBox(height: 28),
+                _SectionLabel(
+                  text: "Kredi Kartlarım (${card.creditCards.length})",
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  height: 152,
+                  child: card.creditCards.isEmpty
+                      ? const _EmptyHint(text: "Henüz kayıtlı kredi kartı yok")
+                      : ListView.separated(
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          scrollDirection: Axis.horizontal,
+                          itemCount: card.creditCards.length,
+                          separatorBuilder: (_, _) => const SizedBox(width: 12),
+                          itemBuilder: (_, i) =>
+                              _CreditCardMiniCard(card: card.creditCards[i]),
+                        ),
+                ),
+              ],
             ],
           ),
         ),
@@ -95,6 +104,10 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final total = card.hasLiveWallets
+        ? card.walletsTotalBalance
+        : card.totalBalance;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -114,7 +127,7 @@ class _Header extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          "${card.totalBalance.toStringAsFixed(2)} TRY",
+          "${total.toStringAsFixed(2)} TRY",
           style: const TextStyle(
             color: Colors.white,
             fontSize: 32,
@@ -124,7 +137,7 @@ class _Header extends StatelessWidget {
         ),
         const SizedBox(height: 2),
         const Text(
-          "toplam bakiye (vadesiz + vadeli)",
+          "toplam bakiye",
           style: TextStyle(color: Colors.white38, fontSize: 13),
         ),
       ],
@@ -344,4 +357,247 @@ const _bankPalette = <Color>[
 Color _bankColor(String bankName) {
   final index = bankName.hashCode.abs() % _bankPalette.length;
   return _bankPalette[index];
+}
+
+class _LiveWalletsBody extends ConsumerWidget {
+  final List<WalletAccount> wallets;
+  const _LiveWalletsBody({required this.wallets});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  "Cüzdanlarım (${wallets.length})",
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: () => _showCreateDialog(context, ref, wallets),
+                  icon: const Icon(Icons.add, size: 18),
+                  label: const Text("Yeni"),
+                  style: TextButton.styleFrom(
+                    foregroundColor: WalletProfileCardView.moduleAccent,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Expanded(
+            child: ListView.separated(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+              itemCount: wallets.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 10),
+              itemBuilder: (_, i) => _WalletRow(wallet: wallets[i]),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _showCreateDialog(
+    BuildContext context,
+    WidgetRef ref,
+    List<WalletAccount> existing,
+  ) async {
+    // 1) Enum'ları backend'den çek (cache'li, ikinci açılışta hızlı)
+    final Map<String, Map<int, String>> enums;
+    try {
+      enums = await ref.read(enumsProvider('currency_code,wallet_type').future);
+    } on ApiException catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Enum listesi alınamadı: ${e.message}")),
+        );
+      }
+      return;
+    }
+
+    final currencyMap = enums['currency_code'] ?? const <int, String>{};
+    final walletTypeMap = enums['wallet_type'] ?? const <int, String>{};
+
+    // 2) USER wallet_type kodunu enum'dan bul — sabit "0" yazmıyoruz,
+    //    label'dan koda çeviriyoruz (kural 3: sabit liste yok)
+    final userWalletTypeCode = walletTypeMap.entries
+        .firstWhere(
+          (e) => e.value == 'USER',
+          orElse: () => const MapEntry(-1, ''),
+        )
+        .key;
+    if (userWalletTypeCode < 0) {
+      // Backend enum'unda USER yoksa (olmamalı) — sessizce devam etme
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text("wallet_type enum'unda USER bulunamadı"),
+          ),
+        );
+      }
+      return;
+    }
+
+    // 3) Kullanıcı cüzdanı için uygun para birimleri: SAP (sistem/hesap
+    //    birimi) hariç. Bu bir iş kuralı — enum'dan gelen bir şey değil.
+    //    İleride backend'den "kullanıcı cüzdanı için geçerli currency'ler"
+    //    diye bir alan gelirse buradaki filtre kalkar.
+    final userCurrencies = currencyMap.entries
+        .map((e) => (code: e.key, label: e.value))
+        .toList();
+
+    // 4) Mevcut cüzdanların currency kodlarını çıkar — aynı para biriminde
+    //    ikinci cüzdan açılamaz (ensureWallet idempotent)
+    final existingCodes = existing.map((w) => w.currency).toSet();
+    final available = userCurrencies
+        .where((c) => !existingCodes.contains(c.code))
+        .toList();
+
+    if (available.isEmpty) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Tüm para birimlerinde cüzdanınız var")),
+        );
+      }
+      return;
+    }
+
+    int selected = available.first.code;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setState) => AlertDialog(
+          backgroundColor: const Color(0xFF161B19),
+          title: const Text(
+            "Yeni cüzdan",
+            style: TextStyle(color: Colors.white),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                "Para birimi seçin:",
+                style: TextStyle(color: Colors.white70),
+              ),
+              const SizedBox(height: 12),
+              DropdownButton<int>(
+                value: selected,
+                dropdownColor: const Color(0xFF161B19),
+                style: const TextStyle(color: Colors.white),
+                items: available
+                    .map(
+                      (c) =>
+                          DropdownMenuItem(value: c.code, child: Text(c.label)),
+                    )
+                    .toList(),
+                onChanged: (v) {
+                  if (v != null) setState(() => selected = v);
+                },
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text("Vazgeç"),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: WalletProfileCardView.moduleAccent,
+              ),
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text("Oluştur"),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (ok != true) return;
+
+    try {
+      await ref
+          .read(profileFeedProvider.notifier)
+          .createWallet(currencyCode: selected, walletType: userWalletTypeCode);
+      if (context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text("Cüzdan oluşturuldu")));
+      }
+    } on ApiException catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.message)));
+      }
+    }
+  }
+}
+
+class _WalletRow extends StatelessWidget {
+  final WalletAccount wallet;
+  const _WalletRow({required this.wallet});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = _bankColor(wallet.walletType);
+    final isActive = wallet.walletStatus == 'ACTIVE';
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: color.withValues(alpha: 0.4)),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.account_balance_wallet_outlined,
+            color: isActive ? Colors.greenAccent : Colors.redAccent,
+            size: 20,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  wallet.walletType,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  wallet.walletNumber,
+                  style: const TextStyle(color: Colors.white54, fontSize: 11),
+                ),
+              ],
+            ),
+          ),
+          Text(
+            '${formatMoney(wallet.balanceValue, decimals: 2)} ${wallet.currencyCode}',
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

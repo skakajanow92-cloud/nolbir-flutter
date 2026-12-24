@@ -182,4 +182,32 @@ COMMENT ON TABLE gdpr_anonymization_requests IS
  'GDPR/KVKK Right-to-be-Forgotten request tracking and audit log.';
 -- NOT: approval_id FK'si approvals dosyasından sonra 099_post_links.sql'de eklenir.
 
+CREATE TABLE IF NOT EXISTS worker_permission_catalog (
+    id SERIAL PRIMARY KEY NOT NULL,
+    permission_key SMALLINT UNIQUE NOT NULL,
+    screen_key VARCHAR(100) NOT NULL,
+    description TEXT NOT NULL,
+    required_license_type SMALLINT,
+    is_sensitive BOOLEAN NOT NULL DEFAULT false,
+    is_default_for_employee BOOLEAN NOT NULL DEFAULT false,
+    is_active BOOLEAN NOT NULL DEFAULT true,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP );
+CREATE INDEX IF NOT EXISTS idx_permission_catalog_app
+    ON worker_permission_catalog USING btree (is_active ASC NULLS LAST);
+
+CREATE TABLE IF NOT EXISTS worker_position_permissions (
+    id SERIAL PRIMARY KEY NOT NULL,
+    position_id INTEGER NOT NULL,
+    permission_id INTEGER NOT NULL,
+    granted_by_user_id INTEGER,
+    is_active BOOLEAN NOT NULL DEFAULT true,
+    granted_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    revoked_at TIMESTAMP WITH TIME ZONE,
+    revoked_by_user_id INTEGER,
+    CONSTRAINT unq_position_permission UNIQUE (position_id, permission_id),
+    CONSTRAINT chk_wpp_active_revoke CHECK (is_active = (revoked_at IS NULL)));
+CREATE INDEX IF NOT EXISTS idx_wpp_position_active ON worker_position_permissions USING btree
+    (position_id ASC NULLS LAST) WHERE is_active = true;
+
 COMMIT;
