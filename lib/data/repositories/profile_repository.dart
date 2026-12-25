@@ -33,7 +33,6 @@ abstract class ProfileRepository {
 class MockProfileRepository implements ProfileRepository {
   final List<FeedCard> _cards = [
     buildHeaderMock(),
-    buildWalletMock(),
     buildInsuranceMock(),
     buildTravelMock(),
     buildAccommodationMock(),

@@ -1,8 +1,10 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
 import 'package:nolbir/core/network/api_exception.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../core/cart/profile_module_order.dart';
 import '../../../core/network/api_auth_context.dart';
-import '../../../data/repositories/profile_mock/wallet_mock.dart';
 import '../../../data/repositories/profile_repository.dart';
 import '../../../models/feed_card/feed_card.dart';
 import '../../../models/user_roles.dart';
@@ -15,7 +17,6 @@ part 'profile_providers.g.dart';
 @riverpod
 ProfileRepository profileRepository(Ref ref) {
   return DioProfileRepository();
-  //return MockProfileRepository();
 }
 
 @riverpod
@@ -29,6 +30,7 @@ class ProfileFeed extends _$ProfileFeed {
 
     try {
       me = await repo.fetchMe();
+      debugPrint("🔵 /me cevabı: ${jsonEncode(me)}");
     } on ApiException catch (e) {
       if (e.statusCode == 401) {
         // Token geçersiz — oturumu kapat, login formuna dön
@@ -92,13 +94,11 @@ class ProfileFeed extends _$ProfileFeed {
         .map((w) => WalletAccount.fromJson(Map<String, dynamic>.from(w)))
         .toList();
 
-    // Mock wallet kartını al (accounts/creditCards fallback olarak korunur)
-    final mockWallet = buildWalletMock();
     final walletCard = WalletProfileCard(
-      id: mockWallet.id, // "wallet1" — sıralama bozulmasın
-      accounts: mockWallet.accounts, // fallback, ileride boşalacak
-      creditCards: mockWallet.creditCards, // fallback, ileride boşalacak
-      wallets: liveWallets, // 👈 gerçek veri
+      id: "wallet1", // ProfileModuleOrder'daki id sabit
+      accounts: const [], // mock kaldırıldı — ileride backend'den
+      creditCards: const [], // mock kaldırıldı — ileride backend'den
+      wallets: liveWallets, // gerçek cüzdanlar
     );
 
     // 2) Diğer modül kartları (geçici: mock) — backend'de modül profilleri
@@ -121,11 +121,14 @@ class ProfileFeed extends _$ProfileFeed {
         )
         .toList();
 
-    const shareholderCard = ShareholderApplicationCard(
-      id: "shareholder_application_status",
-    );
-    const adminCard = AdminApplicationCard(id: "admin_application_status");
     const verificationCard = VerificationProfileCard(id: "verification_center");
+    const formationCard = InstitutionFormationCard(id: "institution_formation");
+    const partnershipCard = PartnershipApplicationCard(
+      id: "partnership_application",
+    );
+    const employmentCard = EmploymentApplicationCard(
+      id: "employment_application",
+    );
 
     final result = ProfileModuleOrder.sort([
       if (moderationCard != null) moderationCard,
@@ -134,8 +137,9 @@ class ProfileFeed extends _$ProfileFeed {
       ...nonHeaderCards,
       ...cartCards,
       verificationCard,
-      shareholderCard,
-      adminCard,
+      formationCard,
+      partnershipCard,
+      employmentCard
     ]);
     return result;
   }

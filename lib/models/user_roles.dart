@@ -121,8 +121,9 @@ class RoleFlags {
   final bool isPlatformAdmin;
   final bool isModerator;
   final bool isContentModerator;
-  final bool isFinancialModerator; 
+  final bool isFinancialModerator;
   final bool canVerifyUsers;
+  final bool hasB1;
 
   const RoleFlags({
     this.isWorker = false,
@@ -133,7 +134,8 @@ class RoleFlags {
     this.isModerator = false,
     this.isContentModerator = false,
     this.isFinancialModerator = false,
-    this.canVerifyUsers = false
+    this.canVerifyUsers = false,
+    this.hasB1 = false,
   });
 
   factory RoleFlags.fromJson(Map<String, dynamic> j) => RoleFlags(
@@ -145,7 +147,8 @@ class RoleFlags {
     isModerator: j['is_moderator'] == true,
     isContentModerator: j['is_content_moderator'] == true,
     isFinancialModerator: j['is_financial_moderator'] == true,
-    canVerifyUsers: j['can_verify_users'] == true
+    canVerifyUsers: j['can_verify_users'] == true,
+    hasB1: j['has_b1'] == true,
   );
 }
 

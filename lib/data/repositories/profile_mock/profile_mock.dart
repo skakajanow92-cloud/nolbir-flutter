@@ -11,7 +11,6 @@
 library;
 
 export 'header_mock.dart';
-export 'wallet_mock.dart';
 export 'insurance_mock.dart';
 export 'travel_mock.dart';
 export 'accommodation_mock.dart';

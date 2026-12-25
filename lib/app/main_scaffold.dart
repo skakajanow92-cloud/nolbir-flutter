@@ -34,23 +34,5 @@ class _MainScaffoldState extends State<MainScaffold> {
       currentIndex: _tabIndex,
       onSelected: (i) => setState(() => _tabIndex = i),
     );
-    /*Scaffold(
-      backgroundColor: Colors.black,
-      extendBody: true,
-      body: IndexedStack(index: _tabIndex, children: _tabs),
-      bottomNavigationBar: BottomNavigationBar(
-        backgroundColor: Colors.black,
-        type: BottomNavigationBarType.fixed,
-        selectedItemColor: Colors.white,
-        unselectedItemColor: Colors.white38,
-        currentIndex: _tabIndex,
-        onTap: (i) => setState(() => _tabIndex = i),
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.person), label: "Profil"),
-          BottomNavigationBarItem(icon: Icon(Icons.explore), label: "Akış"),
-          BottomNavigationBarItem(icon: Icon(Icons.bookmark), label: "Koleksiyon"),
-        ],
-      ),
-    );*/
   }
 }

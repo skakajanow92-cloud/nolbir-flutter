@@ -96,7 +96,7 @@ class _FullAccessRequestCardViewState
         if (stepStatus == StepStatus.pending) {
           return const PendingNotice(
             title: "Tam Yetki Başvurusu İnceleniyor (C1)",
-            message: "Talebin admin tarafından inceleniyor. Onaylanınca "
+            message: "Talebin moderator tarafından inceleniyor. Onaylanınca "
                 "sınırsız imkanların tamamı açılacak.",
           );
         }

@@ -114,12 +114,26 @@ fastify.get('/health', async () => ({ status: 'ok' }));
 // --- 3. ROTA KAYITLARI ---
 fastify.after(() => {
     // A. DEV & SYSTEM ROUTES
+    // server.js — fastify.after(() => { ... }) içinde:
+
+    // A. DEV & SYSTEM ROUTES
     fastify.register(require('./src/routes/system_routes'), { prefix: '/api/v1/system' });
     fastify.register(require('./src/routes/auth_routes'));
     fastify.register(require('./src/routes/media_routes'));
     fastify.register(require('./src/routes/graph_routes'));
-    fastify.register(require('./src/routes/institution_routes'));
-    fastify.register(require('./src/routes/branch_routes'));
+
+    // B. INSTITUTION — konu bazlı rota dosyaları (institution_routes.js'ten bölündü)
+    fastify.register(require('./src/routes/formation_routes'));
+    fastify.register(require('./src/routes/institution_profile_routes'));
+    fastify.register(require('./src/routes/partnership_routes'));
+    fastify.register(require('./src/routes/employment_routes'));
+    fastify.register(require('./src/routes/institution_branch_routes'));
+    fastify.register(require('./src/routes/institution_lifecycle_routes'));
+    fastify.register(require('./src/routes/approval_routes'));
+    fastify.register(require('./src/routes/user_profile_routes'));
+
+    // C. MEVCUT DİĞER ROUTE'LAR (değişmez)
+    fastify.register(require('./src/routes/branch_routes'));          // şube CRUD (mevcut)
     fastify.register(require('./src/routes/department_routes'));
     fastify.register(require('./src/routes/position_routes'));
     fastify.register(require('./src/routes/permission_routes'));
@@ -128,8 +142,10 @@ fastify.after(() => {
     fastify.register(require('./src/routes/payroll_routes'));
     fastify.register(require('./src/routes/stock_routes'));
     fastify.register(require('./src/routes/production_routes'));
-    fastify.register(require('./src/routes/lifecycle_routes'));
+    fastify.register(require('./src/routes/lifecycle_routes'));      // red/finalize/mutabakat (mevcut)
     fastify.register(require('./src/routes/enum_routes'));
+
+    // institution_routes.js artık register edilmiyor — silinir
 
     if (process.env.NODE_ENV === 'development') {
         fastify.get('/api/dev/reset', async (request, reply) => {

@@ -1,9 +1,8 @@
 import 'dart:typed_data';
 
 import '../../core/network/api_client.dart';
-import '../../core/network/api_exception.dart';
-import '../../models/form_card/verification_level.dart';
 import '../../core/utils/formatters.dart';
+import '../../models/form_card/verification_level.dart';
 
 /// Bir adımın güncel durumu.
 enum StepStatus { locked, available, pending, approved, rejected }
@@ -21,10 +20,6 @@ extension FullAccessRequestTypeX on FullAccessRequestType {
 }
 
 /// Backend'in `documents` dizisindeki tek bir belge kaydı (B1/B2).
-///
-/// Backend enum label string döner:
-///   document_type: "PASSPORT" | "NATIONAL_ID" | "RESIDENCE_PERMIT" | "CITIZENSHIP_CERTIFICATE"
-///   verification_status: "PENDING" | "VERIFIED" | "REJECTED"
 class VerificationDocument {
   final String id;
   final String documentType;
@@ -50,14 +45,21 @@ class VerificationDocument {
 /// Kullanıcının doğrulama akışındaki TEK gerçek kaynak.
 ///
 /// Backend'in `/auth/verification/me` cevabına göre şekillenir:
-/// - `approvedLevel`: `active_levels` içindeki en yüksek seviye
+/// - `approvedLevels`: `active_levels` içindeki tüm seviyeler (Set)
 /// - `pendingLevel`: `pending_approvals` içindeki `requested_level`
 /// - `documents`: belge geçmişi (B1/B2)
 ///
-/// A1 (emailVerified) artık kullanıcı aksiyonu gerektirmiyor — register
-/// içinde otomatik açılıyor. `approvedLevel` en az `emailVerified` olur.
+/// SEVİYE HİYERARŞİSİ:
+/// - A1 (emailVerified) — register'da otomatik
+/// - A2 (phoneVerified) — A1 sonrası
+/// - B1 (nationalDocumentVerified) — A2 sonrası; temel seviye
+/// - B2 (internationalDocumentVerified) — B1 sonrası; **C1'den bağımsız**
+/// - C1 (fullAccess) — B1 sonrası; **B2'den bağımsız**
+///
+/// B2 ve C1 birbirini gerektirmez. B1 açıksa ikisi de başvuruya açıktır.
 class VerificationStatus {
-  final VerificationLevel approvedLevel;
+  /// Onaylı tüm seviyeler (Set). Kümülatif değil — her seviye bağımsız.
+  final Set<VerificationLevel> approvedLevels;
   final VerificationLevel? pendingLevel;
   final String? rejectionReason;
   final String? pendingApprovalId;
@@ -65,13 +67,21 @@ class VerificationStatus {
   final List<VerificationDocument> documents;
 
   const VerificationStatus({
-    this.approvedLevel = VerificationLevel.none,
+    this.approvedLevels = const {},
     this.pendingLevel,
     this.rejectionReason,
     this.pendingApprovalId,
     this.pendingApprovalType,
     this.documents = const [],
   });
+
+  /// En yüksek onaylı seviye — geriye uyumluluk için (ör. "mevcut seviye"
+  /// gösterimi, kümülatif yetenek getter'ları). `approvedLevels` boşsa
+  /// `VerificationLevel.none` döner.
+  VerificationLevel get approvedLevel {
+    if (approvedLevels.isEmpty) return VerificationLevel.none;
+    return approvedLevels.reduce((a, b) => a.index >= b.index ? a : b);
+  }
 
   /// Kullanıcıya gösterilecek adımlar — A1 (email) çıkarıldı çünkü
   /// register'da otomatik açılıyor. Sadece A2/B1/B2/C1 gösterilir.
@@ -82,19 +92,51 @@ class VerificationStatus {
     VerificationLevel.fullAccess,
   ];
 
+  /// Bir seviyenin güncel durumu.
   StepStatus statusFor(VerificationLevel level) {
-    if (level.index <= approvedLevel.index) return StepStatus.approved;
+    // 1) Bu seviye onaylı mı?
+    if (approvedLevels.contains(level)) return StepStatus.approved;
+    // 2) Bu seviye için bekleyen başvuru var mı?
     if (pendingLevel == level) return StepStatus.pending;
-    final previousApproved = level.index - 1 <= approvedLevel.index;
-    if (!previousApproved) return StepStatus.locked;
+    // 3) Ön koşul sağlanmış mı?
+    if (!_prerequisitesMet(level)) return StepStatus.locked;
+    // 4) Reddedilmiş mi?
     if (rejectionReason != null && pendingLevel == null) {
       return StepStatus.rejected;
     }
     return StepStatus.available;
   }
 
+  /// Seviye için ön koşullar:
+  /// - A2 (phoneVerified): A1 (emailVerified) — register'da otomatik
+  /// - B1 (nationalDocumentVerified): A2
+  /// - B2 (internationalDocumentVerified): B1 (C1 değil)
+  /// - C1 (fullAccess): B1 (B2 değil)
+  bool _prerequisitesMet(VerificationLevel level) {
+    switch (level) {
+      case VerificationLevel.none:
+        return true;
+      case VerificationLevel.emailVerified:
+        return true;
+      case VerificationLevel.phoneVerified:
+        return approvedLevels.contains(VerificationLevel.emailVerified);
+      case VerificationLevel.nationalDocumentVerified:
+        return approvedLevels.contains(VerificationLevel.phoneVerified);
+      case VerificationLevel.internationalDocumentVerified:
+        // B2 için tek ön koşul B1 — C1 gerekmez
+        return approvedLevels.contains(
+          VerificationLevel.nationalDocumentVerified,
+        );
+      case VerificationLevel.fullAccess:
+        // C1 için tek ön koşul B1 — B2 gerekmez
+        return approvedLevels.contains(
+          VerificationLevel.nationalDocumentVerified,
+        );
+    }
+  }
+
   VerificationStatus copyWith({
-    VerificationLevel? approvedLevel,
+    Set<VerificationLevel>? approvedLevels,
     VerificationLevel? pendingLevel,
     bool clearPending = false,
     String? rejectionReason,
@@ -104,7 +146,7 @@ class VerificationStatus {
     List<VerificationDocument>? documents,
   }) {
     return VerificationStatus(
-      approvedLevel: approvedLevel ?? this.approvedLevel,
+      approvedLevels: approvedLevels ?? this.approvedLevels,
       pendingLevel: clearPending ? null : (pendingLevel ?? this.pendingLevel),
       rejectionReason: clearRejection
           ? null
@@ -174,99 +216,6 @@ abstract class VerificationRepository {
   });
 }
 
-/// Geliştirme/mock implementasyonu.
-class MockVerificationRepository implements VerificationRepository {
-  VerificationStatus _status = const VerificationStatus();
-
-  @override
-  Future<VerificationStatus> fetchStatus() async {
-    await Future.delayed(const Duration(milliseconds: 250));
-    return _status;
-  }
-
-  @override
-  Future<void> sendPhoneCode({required String phoneNo}) async {
-    await Future.delayed(const Duration(milliseconds: 300));
-  }
-
-  @override
-  Future<VerificationStatus> confirmPhoneCode({required String code}) async {
-    await Future.delayed(const Duration(milliseconds: 300));
-    _requireSixDigitCode(code);
-    _status = _status.copyWith(
-      approvedLevel: VerificationLevel.phoneVerified,
-      clearPending: true,
-      clearRejection: true,
-    );
-    return _status;
-  }
-
-  @override
-  Future<VerificationStatus> submitNationalDocument(
-    DocumentUploadPayload payload,
-  ) async {
-    await Future.delayed(const Duration(milliseconds: 400));
-    _status = _status.copyWith(
-      pendingLevel: VerificationLevel.nationalDocumentVerified,
-      clearRejection: true,
-      pendingApprovalId: "mock_approval_b1",
-      pendingApprovalType: "B1",
-    );
-    Future.delayed(const Duration(seconds: 3), () {
-      if (_status.pendingLevel == VerificationLevel.nationalDocumentVerified) {
-        _status = _status.copyWith(
-          approvedLevel: VerificationLevel.nationalDocumentVerified,
-          clearPending: true,
-        );
-      }
-    });
-    return _status;
-  }
-
-  @override
-  Future<VerificationStatus> submitInternationalDocument(
-    DocumentUploadPayload payload,
-  ) async {
-    await Future.delayed(const Duration(milliseconds: 400));
-    _status = _status.copyWith(
-      pendingLevel: VerificationLevel.internationalDocumentVerified,
-      clearRejection: true,
-      pendingApprovalId: "mock_approval_b2",
-      pendingApprovalType: "B2",
-    );
-    Future.delayed(const Duration(seconds: 3), () {
-      if (_status.pendingLevel ==
-          VerificationLevel.internationalDocumentVerified) {
-        _status = _status.copyWith(
-          approvedLevel: VerificationLevel.internationalDocumentVerified,
-          clearPending: true,
-        );
-      }
-    });
-    return _status;
-  }
-
-  @override
-  Future<VerificationStatus> submitFullAccessRequest({
-    required FullAccessRequestType type,
-    String? note,
-  }) async {
-    await Future.delayed(const Duration(milliseconds: 400));
-    _status = _status.copyWith(
-      approvedLevel: VerificationLevel.fullAccess,
-      clearPending: true,
-      clearRejection: true,
-    );
-    return _status;
-  }
-
-  void _requireSixDigitCode(String code) {
-    if (code.length != 6 || !RegExp(r'^\d+$').hasMatch(code)) {
-      throw const ApiException("Kod 6 haneli olmalı");
-    }
-  }
-}
-
 /// Gerçek backend'e bağlı implementasyon.
 class DioVerificationRepository implements VerificationRepository {
   final ApiClient _client;
@@ -293,10 +242,13 @@ class DioVerificationRepository implements VerificationRepository {
     final pendingApprovals = (json['pending_approvals'] as List?) ?? const [];
     final documentsJson = (json['documents'] as List?) ?? const [];
 
-    int maxLevel = -1;
+    // Tüm aktif seviyeleri Set'e ekle (kümülatif değil — her seviye bağımsız)
+    final approvedLevels = <VerificationLevel>{};
     for (final a in activeLevels) {
-      final lv = (a['level'] as num?)?.toInt() ?? -1;
-      if (lv > maxLevel) maxLevel = lv;
+      final lv = (a['level'] as num?)?.toInt();
+      if (lv != null) {
+        approvedLevels.add(_levelFromInt(lv));
+      }
     }
 
     int? pendingLevelInt;
@@ -310,7 +262,7 @@ class DioVerificationRepository implements VerificationRepository {
     }
 
     return VerificationStatus(
-      approvedLevel: _levelFromInt(maxLevel >= 0 ? maxLevel : null),
+      approvedLevels: approvedLevels,
       pendingLevel: pendingLevelInt != null
           ? _levelFromInt(pendingLevelInt)
           : null,
@@ -349,10 +301,7 @@ class DioVerificationRepository implements VerificationRepository {
 
   @override
   Future<void> sendPhoneCode({required String phoneNo}) async {
-    await _client.post(
-      '$_base/phone/request',
-      data: {'phone_no': phoneNo}, // 👈 body'ye ekle
-    );
+    await _client.post('$_base/phone/request', data: {'phone_no': phoneNo});
   }
 
   @override

@@ -156,7 +156,4 @@ DROP TRIGGER IF EXISTS trg_check_shipment_sla ON logistics_status_events;
 CREATE TRIGGER trg_check_shipment_sla AFTER INSERT ON logistics_status_events
 FOR EACH ROW EXECUTE FUNCTION fn_check_shipment_sla();
 
--- ─── SYNC TRIGGER BAĞLAMA ───
-CALL sp_attach_sync_triggers();
-
 COMMIT;

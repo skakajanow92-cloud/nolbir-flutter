@@ -20,7 +20,13 @@ const PG_ERROR_MAP = {
 function mapPgError(err) {
     if (!err || !err.code) return null;
     const m = PG_ERROR_MAP[err.code];
-    return m ? Object.assign(new Error(m.message), { statusCode: m.status, code: m.code, cause: err }) : null;
+    if (!m) return null;
+    return Object.assign(new Error(m.message), {
+        statusCode: m.status,
+        code: m.code,
+        details: { pgMessage: err.message, constraint: err.constraint, detail: err.detail },
+        cause: err,
+    });
 }
 
 function authService(fastify) {
@@ -166,16 +172,15 @@ function authService(fastify) {
             throw Object.assign(new Error('Parola en az 8 karakter olmalı.'), { statusCode: 400, code: 'WEAK_PASSWORD' });
         }
         const isProduction = process.env.NODE_ENV === 'production';
-        // Development: sadece "kod boş değil" kontrolü — gerçek kod karşılaştırması yok
-        if (!isProduction && (code === undefined || code === null || String(code).trim() === '')) {
+        if (!isProduction && String(code).trim() === '') {
             throw Object.assign(new Error('Kod alanı boş olamaz.'), { statusCode: 400, code: 'CODE_REQUIRED' });
         }
+
         const normalized = lowerEmail(email);
         const codeHash = hashToken(code);
         const hash = await bcrypt.hash(password, BCRYPT_ROUNDS);
         const cur = Number(currencyCode ?? DEFAULT_CURRENCY);
         const normalizedPhone = phone_no && String(phone_no).trim() !== '' ? String(phone_no).trim() : null;
-        // gender: label veya smallint kabul et
         let genderVal = null;
         if (gender !== undefined && gender !== null && gender !== '') {
             genderVal = typeof gender === 'string' && isNaN(Number(gender))
@@ -184,16 +189,16 @@ function authService(fastify) {
         }
 
         const client = await pg().connect();
-        let userRow, wallet;
+        let userRow;
         try {
             await client.query('BEGIN');
 
             // 1) pending_registrations satırını kilitle ve doğrula
             const { rows: pr } = await client.query(
                 `SELECT id, email, code_hash, expires_at, attempts, verified_at
-                   FROM nolbir_flutter.pending_registrations
-                  WHERE lower(email) = $1 AND verified_at IS NULL
-                  ORDER BY created_at DESC LIMIT 1 FOR UPDATE`,
+               FROM nolbir_flutter.pending_registrations
+              WHERE lower(email) = $1 AND verified_at IS NULL
+              ORDER BY created_at DESC LIMIT 1 FOR UPDATE`,
                 [normalized]
             );
             const p = pr[0];
@@ -205,10 +210,10 @@ function authService(fastify) {
             if (p.attempts >= 5) {
                 throw Object.assign(new Error('Çok fazla deneme.'), { statusCode: 429, code: 'TOO_MANY_ATTEMPTS' });
             }
-            if (p.code_hash !== codeHash && isProduction) {
+            if (isProduction && p.code_hash !== codeHash) {
                 await client.query(
                     `UPDATE nolbir_flutter.pending_registrations
-                        SET attempts = attempts + 1 WHERE id = $1`, [p.id]
+                    SET attempts = attempts + 1 WHERE id = $1`, [p.id]
                 );
                 await client.query('COMMIT');
                 throw Object.assign(new Error('Doğrulama kodu hatalı.'), { statusCode: 400, code: 'INVALID_CODE' });
@@ -217,45 +222,38 @@ function authService(fastify) {
             // 2) users insert
             const { rows } = await client.query(
                 `INSERT INTO nolbir_flutter.users
-                    (email, password_hash, user_name, full_name, phone_no, birth_date, gender, is_active)
-                 VALUES ($1, $2, $3, $4, $5, $6, $7, true)
-                 RETURNING id, email, user_name, full_name, is_active, created_at`,
+                (email, password_hash, user_name, full_name, phone_no, birth_date, gender, is_active)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, true)
+             RETURNING id, email, user_name, full_name, is_active, created_at`,
                 [normalized, hash, user_name || null, full_name || null, normalizedPhone,
                     birth_date || null, genderVal]
             );
             userRow = rows[0];
 
-            // 3) A1 (level 0) otomatik aç — register içinde
+            // 3) A1 (level 0) otomatik aç
             await client.query(
                 `INSERT INTO nolbir_flutter.user_verification_levels
-                    (user_id, verification_level, level_status, verified_at)
-                 VALUES ($1, 0, 0, CURRENT_TIMESTAMP)
-                 ON CONFLICT (user_id, verification_level) WHERE level_status = 0 DO NOTHING`,
+                (user_id, verification_level, level_status, verified_at)
+             VALUES ($1, 0, 0, CURRENT_TIMESTAMP)
+             ON CONFLICT (user_id, verification_level) WHERE level_status = 0 DO NOTHING`,
                 [userRow.id]
             );
 
             // 4) pending_registrations.verified_at = now
             await client.query(
                 `UPDATE nolbir_flutter.pending_registrations
-                    SET verified_at = CURRENT_TIMESTAMP, attempts = attempts + 1 WHERE id = $1`,
+                SET verified_at = CURRENT_TIMESTAMP, attempts = attempts + 1 WHERE id = $1`,
                 [p.id]
             );
 
-            // 5) Cüzdan aç (aynı transaction)
-            const { rows: wid } = await client.query(
-                `SELECT nolbir_flutter.fn_get_or_create_user_wallet($1, 0::smallint, $2::smallint) AS wallet_id`,
-                [userRow.id, cur]
-            );
-            const { rows: w } = await client.query(
-                `SELECT id, wallet_number, wallet_type, currency, balance, wallet_status, created_at
-                   FROM nolbir_flutter.wallets WHERE id = $1`,
-                [wid[0].wallet_id]
-            );
-            wallet = w[0];
+            // 5) Cüzdan açma KALDIRILDI — kullanıcı B1 doğrulaması yaptıktan
+            //    sonra manuel olarak cüzdan açar (`fn_get_or_create_user_wallet`
+            //    B1 kontrolü yapıyor; register'da B1 yok).
 
             await client.query('COMMIT');
         } catch (err) {
             await client.query('ROLLBACK').catch(() => { });
+            fastify.log.error({ err: err.message, code: err.code, constraint: err.constraint, detail: err.detail }, '🔴 register hata');
             const m = mapPgError(err);
             if (m) throw m;
             if (/Para birimi/.test(err.message)) {

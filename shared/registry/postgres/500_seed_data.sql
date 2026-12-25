@@ -249,4 +249,7 @@ INSERT INTO verification_requirements
     -- C1 (seviye 4) — yüksek değerli
     (21, NULL, 4, CURRENT_DATE, true) ON CONFLICT DO NOTHING;
 
+-- ─── SYNC TRIGGER BAĞLAMA ───
+CALL sp_attach_sync_triggers();
+
 COMMIT;

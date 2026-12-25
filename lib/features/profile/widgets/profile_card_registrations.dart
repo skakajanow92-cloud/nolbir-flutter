@@ -33,6 +33,7 @@ void registerProfileCardViews() {
     (context, card, isActive) =>
         ModerationPanelCardView(card: card as ModerationPanelCard),
   );
+  ProfileModuleOrder.register<ModerationPanelCard>();
   CardViewRegistry.register<ProfileHeaderCard>(
     (context, card, isActive) =>
         ProfileHeaderCardView(card: card as ProfileHeaderCard),

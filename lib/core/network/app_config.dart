@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+//import 'package:flutter/foundation.dart';
 
 /// Backend adreslerinin TEK kaynağı.
 ///
@@ -12,8 +12,10 @@ class AppConfig {
   // Fiziksel cihaz/release modda makinenin yerel ağ IP'si kullanılır.
   static const String _localIp = "192.168.1.106";
 
-  static String get mainApiUrl =>
-      kDebugMode ? "http://$_localIp:3000" : "http://$_localIp:3000";
+  //static String get mainApiUrl =>
+  //kDebugMode ? "http://$_localIp:3000" : "http://$_localIp:3000";
+
+  static String get mainApiUrl => "http://$_localIp:3000";
 
   // İleride ikinci bir servis (ör. medya/CDN, AI, ödeme) eklendiğinde
   // buraya yeni bir getter eklemek yeterli — ApiClient tarafı değişmez.

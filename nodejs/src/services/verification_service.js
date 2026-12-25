@@ -390,15 +390,6 @@ function verificationService(fastify) {
                 throw Object.assign(new Error('C1 için önce B1 doğrulaması tamamlanmalı.'),
                     { statusCode: 409, code: 'B1_REQUIRED' });
             }
-            const { rows: b2 } = await client.query(
-                `SELECT 1 FROM nolbir_flutter.user_verification_levels
-                  WHERE user_id = $1 AND verification_level = 3 AND level_status = 0
-                    AND (valid_until IS NULL OR valid_until > CURRENT_TIMESTAMP) LIMIT 1`, [userId]
-            );
-            if (!b2[0]) {
-                throw Object.assign(new Error('C1 için önce B2 doğrulaması tamamlanmalı.'),
-                    { statusCode: 409, code: 'B2_REQUIRED' });
-            }
             const { rows: active } = await client.query(
                 `SELECT 1 FROM nolbir_flutter.user_verification_levels
                   WHERE user_id = $1 AND verification_level = 4 AND level_status = 0

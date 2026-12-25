@@ -19,6 +19,8 @@ const fs = require('fs');
 const path = require('path');
 const bcrypt = require('bcrypt');
 const crypto = require('crypto');
+// genesis_service.js başına ekle:
+const { loadJsonRegistry } = require('../enums/definitions.js');
 
 const BCRYPT_ROUNDS = 12;
 const CAPITAL_CURRENCY = 4;  // TMT — sermaye para birimi (zorunlu)
@@ -108,60 +110,54 @@ function loadGenesisConfig(logger) {
 // Permission catalog yükleme (mevcut kod aynı)
 // ------------------------------------------------------------
 function loadPermissionCatalog(logger) {
-    const registryRoot = process.env.REGISTRY_ROOT || '';
-    const screenMapPath = process.env.PERMISSION_SCREEN_MAP_PATH
-        || path.join(registryRoot, 'enum_maps', 'permission_screen_map.json');
-    const enumMapsPath = process.env.ENUM_MAPS_PATH
-        || path.join(registryRoot, 'enum_maps', 'enum_maps.json');
-    const licenseMapPath = process.env.LICENSE_MAP_PATH
-        || path.join(registryRoot, 'enum_maps', 'license_map.json');
+    // 1) permission_screen_map.json'ı loadJsonRegistry ile yükle
+    //    — parts listesindeki tüm permission_screens/*.json dosyalarını
+    //    birleştirir, modules + permissions + screens dizilerini döner.
+    const screenMap = loadJsonRegistry('PERMISSION_SCREEN_MAP_PATH');
 
+    // 2) license_map.json'dan license_key → code eşlemesi
+    const licenseMap = loadJsonRegistry('LICENSE_MAP_PATH');
     const licenseCodeByKey = new Map();
-    if (fs.existsSync(licenseMapPath)) {
-        const lm = JSON.parse(fs.readFileSync(licenseMapPath, 'utf8'));
-        for (const lic of (lm.licenses || [])) licenseCodeByKey.set(lic.key, lic.code);
+    for (const lic of (licenseMap.licenses || [])) {
+        licenseCodeByKey.set(lic.key, lic.code);
     }
 
-    if (fs.existsSync(screenMapPath)) {
-        const raw = JSON.parse(fs.readFileSync(screenMapPath, 'utf8'));
-        const moduleByKey = new Map();
-        for (const m of (raw.modules || [])) moduleByKey.set(m.key, m);
-        const out = new Map();
-        for (const perm of (raw.permissions || [])) {
-            const mod = moduleByKey.get(perm.module);
-            const licenseKeys = mod?.required_licenses_any || [];
-            const licenseKey = licenseKeys[0] || null;
-            const licenseCode = licenseKey ? (licenseCodeByKey.get(licenseKey) ?? null) : null;
-            out.set(perm.code, {
-                code: perm.code, key: perm.key,
-                screen_key: perm.primary_screen || '/unknown',
-                description: perm.name || perm.key,
-                license_code: licenseCode,
-                is_sensitive: perm.is_sensitive === true,
-                is_default_for_employee: perm.is_default_for_employee === true,
-            });
-        }
-        logger?.info?.({ source: 'permission_screen_map.json', count: out.size }, 'permission catalog yüklendi');
-        return out;
+    // 3) Modül key → modül objesi
+    const moduleByKey = new Map();
+    for (const m of (screenMap.modules || [])) {
+        moduleByKey.set(m.key, m);
     }
 
-    if (fs.existsSync(enumMapsPath)) {
-        const em = JSON.parse(fs.readFileSync(enumMapsPath, 'utf8'));
-        const map = em.enums?.worker_permission_key || {};
-        const out = new Map();
-        for (const [codeStr, key] of Object.entries(map)) {
-            const code = Number(codeStr);
-            out.set(code, {
-                code, key, screen_key: '/unknown', description: key,
-                license_code: 0, is_sensitive: false, is_default_for_employee: false,
-            });
-        }
-        logger?.warn?.({ source: 'enum_maps.json', count: out.size },
-            'permission_screen_map.json yok, enum_maps.json\'dan seed ediliyor');
-        return out;
+    // 4) İzinleri catalog'a dönüştür
+    const out = new Map();
+    for (const perm of (screenMap.permissions || [])) {
+        const mod = moduleByKey.get(perm.module);
+        const licenseKeys = mod?.required_licenses_any || [];
+        const licenseKey = licenseKeys[0] || null;
+        const licenseCode = licenseKey ? (licenseCodeByKey.get(licenseKey) ?? null) : null;
+        out.set(perm.code, {
+            code: perm.code,
+            key: perm.key,
+            screen_key: perm.primary_screen || '/unknown',
+            description: perm.name || perm.key,
+            license_code: licenseCode,
+            is_sensitive: perm.is_sensitive === true,
+            is_default_for_employee: perm.is_default_for_employee === true,
+        });
     }
 
-    throw new Error('Ne permission_screen_map.json ne enum_maps.json bulundu');
+    if (out.size === 0) {
+        throw new Error(
+            'permission catalog boş — PERMISSION_SCREEN_MAP_PATH parts listesini ve ' +
+            'permission_screens/*.json dosyalarını kontrol et.'
+        );
+    }
+
+    logger?.info?.(
+        { source: 'permission_screen_map.json (parts birleştirildi)', count: out.size },
+        'permission catalog yüklendi'
+    );
+    return out;
 }
 
 // ------------------------------------------------------------
@@ -234,52 +230,45 @@ function genesisService(fastify) {
     // FAZ 0: Referans veri seed'leri
     // ------------------------------------------------------------
     async function seedSupportedCurrencies(client) {
-        await client.query(`
-            INSERT INTO nolbir_flutter.supported_currencies
+        const enumMaps = loadJsonRegistry('ENUM_MAPS_PATH');
+        const currencyEnum = enumMaps.enums?.currency_code || {};
+        const entries = Object.entries(currencyEnum);
+        if (entries.length === 0) {
+            throw new Error('currency_code enum boş');
+        }
+        const notesByLabel = {
+            SAP: 'Sanal/dijital para birimi (sermaye olamaz)',
+            TMT: 'Türkmenistan Manatı — gerçek sermaye para birimi',
+        };
+
+        for (const [codeStr, label] of entries) {
+            const code = Number(codeStr);
+            await client.query(
+                `INSERT INTO nolbir_flutter.supported_currencies
                 (currency_code, currency_name, decimal_places, wallet_columns_provisioned, is_active, notes)
-            VALUES
-                (0, 'SAP', 2, true, true, 'Sanal/dijital para birimi (sermaye olamaz)'),
-                (1, 'USD', 2, true, true, NULL),
-                (2, 'EUR', 2, true, true, NULL),
-                (3, 'TRY', 2, true, true, NULL),
-                (4, 'TMT', 2, true, true, 'Türkmenistan Manatı — gerçek sermaye para birimi')
-            ON CONFLICT (currency_code) DO UPDATE
-              SET wallet_columns_provisioned = true, is_active = true
-        `);
+                VALUES ($1, $2, 2, true, true, $3)
+                ON CONFLICT (currency_code) DO UPDATE
+                SET wallet_columns_provisioned = true, is_active = true`,
+                [code, label, notesByLabel[label] || null]
+            );
+        }
+        log.info({ count: entries.length }, 'supported_currencies seed (enum)');
     }
 
     async function seedRolePresets(client) {
-        const registryRoot = process.env.REGISTRY_ROOT || '';
-        const screenMapPath = process.env.PERMISSION_SCREEN_MAP_PATH
-            || path.join(registryRoot, 'enums', 'permission_screen_map.json');
-
-        const presets = loadRolePresets(screenMapPath, log);
-        if (presets.length === 0) return;
-
-        // permission_key label → smallint code
-        const keyToCode = new Map();
-        const enumMapsPath = process.env.ENUM_MAPS_PATH
-            || path.join(registryRoot, 'enums', 'enum_maps.json');
-        if (fs.existsSync(enumMapsPath)) {
-            const em = JSON.parse(fs.readFileSync(enumMapsPath, 'utf8'));
-            const workerPermEnum = em.enums?.worker_permission_key || {};
-            for (const [codeStr, key] of Object.entries(workerPermEnum)) {
-                keyToCode.set(key, Number(codeStr));
-            }
-        }
-        // Fallback: 24_worker_permission_key.json doğrudan
-        if (keyToCode.size === 0) {
-            const directPath = path.join(path.dirname(enumMapsPath), 'enum_maps', '24_worker_permission_key.json');
-            if (fs.existsSync(directPath)) {
-                const wpe = JSON.parse(fs.readFileSync(directPath, 'utf8'));
-                for (const [codeStr, key] of Object.entries(wpe.enums?.worker_permission_key || {})) {
-                    keyToCode.set(key, Number(codeStr));
-                }
-            }
-        }
-        if (keyToCode.size === 0) {
-            log.warn('worker_permission_key enum bulunamadı — role_presets seed atlanıyor');
+        const screenMap = loadJsonRegistry('PERMISSION_SCREEN_MAP_PATH');
+        const presets = screenMap.role_presets || [];
+        if (presets.length === 0) {
+            log.warn('role_presets bulunamadı — permission_screen_map.json parts içinde 13_role_presets.json var mı?');
             return;
+        }
+
+        // permission_key label → smallint code (enum_maps.json'dan)
+        const enumMaps = loadJsonRegistry('ENUM_MAPS_PATH');
+        const workerPermEnum = enumMaps.enums?.worker_permission_key || {};
+        const keyToCode = new Map();
+        for (const [codeStr, key] of Object.entries(workerPermEnum)) {
+            keyToCode.set(key, Number(codeStr));
         }
 
         // worker_permission_catalog'daki mevcut key'ler (doğrulama için)
@@ -306,7 +295,6 @@ function genesisService(fastify) {
             const presetId = rows[0].id;
             presetCount++;
 
-            // Eski izinleri pasife al
             await client.query(
                 `UPDATE nolbir_flutter.role_preset_permissions
                 SET is_active = false
@@ -314,7 +302,6 @@ function genesisService(fastify) {
                 [presetId]
             );
 
-            // Yeni izinleri ekle
             for (const permKeyLabel of (preset.permissions || [])) {
                 const permCode = keyToCode.get(permKeyLabel);
                 if (permCode === undefined) {
@@ -344,28 +331,39 @@ function genesisService(fastify) {
     }
 
     async function seedLicenseTypes(client) {
-        await client.query(`
-            INSERT INTO nolbir_flutter.license_types (license_type, is_exclusive)
-            VALUES
-                (0, true), (1, true), (2, true),
-                (10,false),(11,false),(12,false),(13,false),(14,false),(15,false),(16,false),(17,false),
-                (20,false),(21,false),(22,false),(23,false),(24,false),(25,false),(26,false),(27,false),(28,false),(29,false),
-                (30,false),(31,false),(32,false),(33,false),(34,false),
-                (40,false),(41,false),(42,false),(43,false),(44,false),(45,false),(46,false),(47,false),(48,false),
-                (50,false),(51,false),(52,false),(53,false),(54,false),(55,false),(56,false),(57,false),(58,false),
-                (60,false),(61,false),(62,false),(63,false),(64,false),(65,false),(66,false),
-                (70,false),(71,false),(72,false),(73,false),
-                (80,false),(81,false),(82,false),(83,false),(84,false),
-                (90,false),(91,false),(92,false),(93,false),(94,false),(95,false),(96,false),
-                (100,false),(101,false),(102,false),(103,false),(104,false),
-                (110,false),(111,false),(112,false),(113,false),(114,false),
-                (120,false),(121,false),(122,false),(123,false),
-                (130,false),(131,false),
-                (140,false),(141,false),(142,false),(143,false)
-            ON CONFLICT (license_type) DO UPDATE
-            SET is_exclusive = EXCLUDED.is_exclusive
-            WHERE license_types.is_exclusive IS DISTINCT FROM EXCLUDED.is_exclusive
-        `);
+        // license_map.json'dan lisansları oku — code + is_exclusive
+        const licenseMap = loadJsonRegistry('LICENSE_MAP_PATH');
+        const licenses = licenseMap.licenses || [];
+        if (licenses.length === 0) {
+            throw new Error('license_map.json: licenses dizisi boş');
+        }
+
+        // license_type enum'u ile doğrulama (opsiyonel — kodlar eşleşmeli)
+        const enumMaps = loadJsonRegistry('ENUM_MAPS_PATH');
+        const licenseEnum = enumMaps.enums?.license_type || {};
+        const enumCodes = new Set(Object.keys(licenseEnum).map(Number));
+
+        let inserted = 0, skipped = 0;
+        for (const lic of licenses) {
+            const code = Number(lic.code);
+            if (!enumCodes.has(code)) {
+                log.warn({ code, key: lic.key },
+                    'license_map.json code, license_type enum\'unda yok — atlanıyor');
+                skipped++;
+                continue;
+            }
+            const isExclusive = lic.is_exclusive === true;
+            const r = await client.query(
+                `INSERT INTO nolbir_flutter.license_types (license_type, is_exclusive)
+                VALUES ($1, $2)
+                ON CONFLICT (license_type) DO UPDATE
+                SET is_exclusive = EXCLUDED.is_exclusive
+                WHERE license_types.is_exclusive IS DISTINCT FROM EXCLUDED.is_exclusive`,
+                [code, isExclusive]
+            );
+            if (r.rowCount > 0) inserted++;
+        }
+        log.info({ inserted, total: licenses.length, skipped }, 'license_types seed (license_map.json)');
     }
 
     async function seedWorkerPermissionCatalog(client) {
@@ -434,35 +432,44 @@ function genesisService(fastify) {
     }
 
     async function seedVerificationRequirements(client) {
-        // SQL'deki 22 satır (idempotent)
-        await client.query(`
-            INSERT INTO nolbir_flutter.verification_requirements
+        const enumMaps = loadJsonRegistry('ENUM_MAPS_PATH');
+        const opEnum = enumMaps.enums?.verification_operation || {};
+
+        // required_level iş kuralı — operation label'ına göre
+        const levelByOperation = {
+            WALLET_OPENING: 0,
+            STORY_UPLOAD: 1, FILE_UPLOAD: 1, RATING_WITH_MEDIA: 1,
+            TRANSFER: 2, WITHDRAWAL: 2, CURRENCY_CONVERSION: 2,
+            INSTITUTION_FORMATION: 2, BRANCH_OPENING: 2, PARTNER_ADMISSION: 2,
+            EMPLOYMENT: 2, BANK_ACCOUNT_LINKING: 2, LISTING_PUBLISH: 2,
+            MARKETPLACE_PURCHASE: 2, BOOKING_RESERVATION: 2,
+            TICKET_PURCHASE_DOMESTIC: 2, INSURANCE_PURCHASE: 2,
+            BETTING_PARTICIPATION: 2, CONTENT_ACCESS: 2,
+            TICKET_PURCHASE_INTERNATIONAL: 3, VISA_APPLICATION: 3,
+            HIGH_VALUE_TRANSFER: 4,
+        };
+
+        let inserted = 0, skipped = 0;
+        for (const [codeStr, label] of Object.entries(opEnum)) {
+            const opCode = Number(codeStr);
+            const requiredLevel = levelByOperation[label];
+            if (requiredLevel === undefined) {
+                log.warn({ label, code: opCode },
+                    'verification_operation için required_level tanımsız, atlanıyor');
+                skipped++;
+                continue;
+            }
+            const r = await client.query(
+                `INSERT INTO nolbir_flutter.verification_requirements
                 (operation_type, country_code, required_level, effective_from, is_active)
-            VALUES
-                (0,  NULL, 0, CURRENT_DATE, true),
-                (10, NULL, 1, CURRENT_DATE, true),
-                (11, NULL, 1, CURRENT_DATE, true),
-                (12, NULL, 1, CURRENT_DATE, true),
-                (1,  NULL, 2, CURRENT_DATE, true),
-                (2,  NULL, 2, CURRENT_DATE, true),
-                (3,  NULL, 2, CURRENT_DATE, true),
-                (7,  NULL, 2, CURRENT_DATE, true),
-                (8,  NULL, 2, CURRENT_DATE, true),
-                (9,  NULL, 2, CURRENT_DATE, true),
-                (13, NULL, 2, CURRENT_DATE, true),
-                (14, NULL, 2, CURRENT_DATE, true),
-                (15, NULL, 2, CURRENT_DATE, true),
-                (18, NULL, 2, CURRENT_DATE, true),
-                (19, NULL, 2, CURRENT_DATE, true),
-                (20, NULL, 2, CURRENT_DATE, true),
-                (4,  NULL, 2, CURRENT_DATE, true),
-                (5,  NULL, 2, CURRENT_DATE, true),
-                (6,  NULL, 2, CURRENT_DATE, true),
-                (16, NULL, 3, CURRENT_DATE, true),
-                (17, NULL, 3, CURRENT_DATE, true),
-                (21, NULL, 4, CURRENT_DATE, true)
-            ON CONFLICT DO NOTHING
-        `);
+                VALUES ($1, NULL, $2, CURRENT_DATE, true)
+                ON CONFLICT DO NOTHING`,
+                [opCode, requiredLevel]
+            );
+            if (r.rowCount > 0) inserted++;
+        }
+        log.info({ inserted, total: Object.keys(opEnum).length, skipped },
+            'verification_requirements seed (enum + policy)');
     }
 
     async function seedAnalyticsMetricTypes(client) {
@@ -484,26 +491,28 @@ function genesisService(fastify) {
     }
 
     async function seedSystemFeatureFlags(client) {
-        await client.query(`
-            INSERT INTO nolbir_flutter.system_feature_flags
+        const enumMaps = loadJsonRegistry('ENUM_MAPS_PATH');
+        const featureEnum = enumMaps.enums?.feature_key || {};
+        const entries = Object.entries(featureEnum);
+        if (entries.length === 0) {
+            throw new Error('feature_key enum boş — enum_maps.json kontrol et');
+        }
+
+        let inserted = 0;
+        for (const [codeStr, label] of entries) {
+            const code = Number(codeStr);
+            // MAINTENANCE_MODE varsayılan false, diğerleri true
+            const isEnabled = label !== 'MAINTENANCE_MODE';
+            const r = await client.query(
+                `INSERT INTO nolbir_flutter.system_feature_flags
                 (feature_key, is_enabled, rules_json, description)
-            VALUES
-                (0,  true, '{}', 'WITHDRAWAL_ENABLED'),
-                (1,  true, '{}', 'DEPOSIT_ENABLED'),
-                (2,  true, '{}', 'TRANSFER_ENABLED'),
-                (3,  true, '{}', 'B2B_EXCHANGE_ACTIVE'),
-                (4,  true, '{}', 'CURRENCY_CONVERSION_ENABLED'),
-                (5,  true, '{}', 'MARKETPLACE_ENABLED'),
-                (6,  true, '{}', 'BETTING_ENABLED'),
-                (7,  true, '{}', 'INSURANCE_ENABLED'),
-                (8,  true, '{}', 'NEW_REGISTRATION_ENABLED'),
-                (9,  true, '{}', 'INSTITUTION_FORMATION_ENABLED'),
-                (10, true, '{}', 'PAYROLL_ENABLED'),
-                (11, true, '{}', 'PROMOTIONS_ENABLED'),
-                (12, true, '{}', 'AI_ANALYSIS_ENABLED'),
-                (13, false,'{}', 'MAINTENANCE_MODE')
-            ON CONFLICT (feature_key) DO NOTHING
-        `);
+                VALUES ($1, $2, '{}', $3)
+                ON CONFLICT (feature_key) DO NOTHING`,
+                [code, isEnabled, label]
+            );
+            if (r.rowCount > 0) inserted++;
+        }
+        log.info({ inserted, total: entries.length }, 'system_feature_flags seed (enum)');
     }
 
     async function seedDigitalContracts(client) {
@@ -527,16 +536,44 @@ function genesisService(fastify) {
     }
 
     async function seedJurisdictionRules(client) {
-        await client.query(`
-            INSERT INTO nolbir_flutter.jurisdiction_rule_types (rule_code, rule_domain, description, parameter_schema)
-            VALUES
-                (0, 0, 'EMPLOYMENT_NOTICE', '{"type":"object"}'),
-                (1, 0, 'EMPLOYMENT_SEVERANCE', '{"type":"object"}'),
-                (2, 0, 'LEAVE_PAYOUT', '{"type":"object"}'),
-                (3, 1, 'PARTNER_EXIT_ENTITLEMENT', '{"type":"object"}'),
-                (4, 2, 'DISPUTE_PROCESS', '{"type":"object"}')
-            ON CONFLICT (rule_code) DO NOTHING
-        `);
+        const enumMaps = loadJsonRegistry('ENUM_MAPS_PATH');
+        const codeEnum = enumMaps.enums?.jurisdiction_rule_code || {};
+        const domainEnum = enumMaps.enums?.jurisdiction_rule_domain || {};
+
+        // rule_code → rule_domain eşlemesi (iş kuralı)
+        const domainByCode = {
+            EMPLOYMENT_NOTICE: 'EMPLOYEE_EXIT',
+            EMPLOYMENT_SEVERANCE: 'EMPLOYEE_EXIT',
+            LEAVE_PAYOUT: 'EMPLOYEE_EXIT',
+            PARTNER_EXIT_ENTITLEMENT: 'PARTNER_EXIT',
+            DISPUTE_PROCESS: 'DISPUTE_ARBITRATION',
+        };
+        const domainCodeByLabel = {};
+        for (const [codeStr, label] of Object.entries(domainEnum)) {
+            domainCodeByLabel[label] = Number(codeStr);
+        }
+
+        let inserted = 0, skipped = 0;
+        for (const [codeStr, label] of Object.entries(codeEnum)) {
+            const ruleCode = Number(codeStr);
+            const domainLabel = domainByCode[label];
+            if (!domainLabel || domainCodeByLabel[domainLabel] === undefined) {
+                log.warn({ label, code: ruleCode },
+                    'jurisdiction_rule_code için domain tanımsız, atlanıyor');
+                skipped++;
+                continue;
+            }
+            const r = await client.query(
+                `INSERT INTO nolbir_flutter.jurisdiction_rule_types
+                    (rule_code, rule_domain, description, parameter_schema)
+                    VALUES ($1, $2, $3, '{"type":"object"}')
+                    ON CONFLICT (rule_code) DO NOTHING`,
+                [ruleCode, domainCodeByLabel[domainLabel], label]
+            );
+            if (r.rowCount > 0) inserted++;
+        }
+        log.info({ inserted, total: Object.keys(codeEnum).length, skipped },
+            'jurisdiction_rule_types seed (enum + policy)');
     }
 
     async function seedCommissionRules(client) {
@@ -627,17 +664,17 @@ function genesisService(fastify) {
         const email = String(partner.email).trim().toLowerCase();
         const { rows } = await client.query(
             `SELECT id, email, user_name, full_name FROM nolbir_flutter.users
-              WHERE lower(email) = $1 LIMIT 1`, [email]
+          WHERE lower(email) = $1 LIMIT 1`, [email]
         );
         if (rows[0]) return { user: rows[0], created: false };
 
         const hash = await bcrypt.hash(partner.password, BCRYPT_ROUNDS);
         const { rows: ins } = await client.query(
             `INSERT INTO nolbir_flutter.users
-                (email, password_hash, user_name, full_name, birth_date,
-                 nationality_country_code, phone_no, is_active)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, true)
-             RETURNING id, email, user_name, full_name`,
+            (email, password_hash, user_name, full_name, birth_date,
+             nationality_country_code, phone_no, is_active)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, true)
+         RETURNING id, email, user_name, full_name`,
             [email, hash, partner.user_name || null, partner.full_name || null,
                 partner.birth_date || null,
                 partner.nationality_country_code == null ? null : Number(partner.nationality_country_code),
@@ -645,16 +682,70 @@ function genesisService(fastify) {
         );
         const user = ins[0];
 
-        // A1 + A2 otomatik (genesis kurucusu güvenilir)
+        // A1 + A2
         await client.query(
             `INSERT INTO nolbir_flutter.user_verification_levels
-                (user_id, verification_level, level_status, verified_at)
-             VALUES ($1, 0, 0, CURRENT_TIMESTAMP),
-                    ($1, 1, 0, CURRENT_TIMESTAMP)
-             ON CONFLICT (user_id, verification_level) WHERE level_status = 0 DO NOTHING`,
+            (user_id, verification_level, level_status, verified_at)
+         VALUES ($1, 0, 0, CURRENT_TIMESTAMP),
+                ($1, 1, 0, CURRENT_TIMESTAMP)
+         ON CONFLICT (user_id, verification_level) WHERE level_status = 0 DO NOTHING`,
             [user.id]
         );
-        log.info({ userId: user.id, email, levels: ['A1', 'A2'] }, '🟢 Genesis kurucusu: A1+A2');
+
+        // B1 + B2 — config'teki id_document'tan gerçek belge kaydı
+        const idDoc = partner.id_document;
+        if (idDoc && idDoc.number) {
+            const countryCode = Number(idDoc.country_code ?? partner.nationality_country_code ?? 0);
+            const documentType = Number(idDoc.type ?? 0);
+            const validFrom = idDoc.valid_from || null;
+            const validUntil = idDoc.valid_until || null;
+            const targetLevel = Number(idDoc.verification_level ?? 3);   // 2=B1, 3=B2
+
+            // user_country_documents — gerçek belge numarası, verification_status=1 (APPROVED)
+            // media_asset_id NULL — gerçek dosya sonradan uploadPartnerDocs ile yüklenir
+            const { rows: ucd } = await client.query(
+                `INSERT INTO nolbir_flutter.user_country_documents
+                (user_id, country_code, document_type, document_number,
+                 media_asset_id, valid_from, valid_until,
+                 verification_status, reviewed_by_user_id, reviewed_at)
+             VALUES ($1, $2, $3, $4, NULL, $5, $6, 1, $1, CURRENT_TIMESTAMP)
+             RETURNING id`,
+                [user.id, countryCode, documentType, idDoc.number, validFrom, validUntil]
+            );
+            const documentId = ucd[0].id;
+
+            // B1 (level 2) — her zaman aç (targetLevel >= 2)
+            if (targetLevel >= 2) {
+                await client.query(
+                    `INSERT INTO nolbir_flutter.user_verification_levels
+                    (user_id, verification_level, level_status, document_id, verified_at)
+                 VALUES ($1, 2, 0, $2, CURRENT_TIMESTAMP)
+                 ON CONFLICT (user_id, verification_level) WHERE level_status = 0 DO NOTHING`,
+                    [user.id, documentId]
+                );
+            }
+
+            // B2 (level 3) — targetLevel >= 3 ise
+            if (targetLevel >= 3) {
+                await client.query(
+                    `INSERT INTO nolbir_flutter.user_verification_levels
+                    (user_id, verification_level, level_status, document_id, verified_at)
+                 VALUES ($1, 3, 0, $2, CURRENT_TIMESTAMP)
+                 ON CONFLICT (user_id, verification_level) WHERE level_status = 0 DO NOTHING`,
+                    [user.id, documentId]
+                );
+            }
+
+            log.info({
+                userId: user.id, email,
+                levels: targetLevel >= 3 ? ['A1', 'A2', 'B1', 'B2'] : ['A1', 'A2', 'B1'],
+                documentId, documentNumber: idDoc.number,
+            }, '🟢 Genesis kurucusu: A1+A2+B1' + (targetLevel >= 3 ? '+B2' : '') + ' (belge kaydı oluşturuldu)');
+        } else {
+            log.warn({ userId: user.id, email },
+                '⚠️ Genesis kurucusu id_document eksik — B1/B2 açılmadı, cüzdan açılamaz');
+        }
+
         return { user, created: true };
     }
 
@@ -1166,6 +1257,10 @@ function genesisService(fastify) {
                 summary.companies.push(result);
             }
 
+            // ========== FAZ 2.5: Tüm genesis kurucularına C1 ==========
+            log.info('🟢 FAZ 2.5: Genesis kurucularına C1 ataması');
+            await assignGenesisC1ToAllFounders(client, partnerUsers);
+
             // ========== FAZ 6: Finalizasyon ==========
             const platformCompany = summary.companies.find(c => c.role === 'PLATFORM_OPERATOR');
             await client.query(
@@ -1227,13 +1322,6 @@ function genesisService(fastify) {
         for (const cur of allCurrencies) {
             institutionWallets[cur] = await ensureInstitutionWallet(client, institutionId, cur);
         }
-        /*for (const cur of (companyCfg.wallets?.institution_currencies || [CAPITAL_CURRENCY])) {
-            institutionWallets[cur] = await ensureInstitutionWallet(client, institutionId, cur);
-        }
-        // Sermaye için TMT cüzdanı zorunlu
-        if (!institutionWallets[CAPITAL_CURRENCY]) {
-            institutionWallets[CAPITAL_CURRENCY] = await ensureInstitutionWallet(client, institutionId, CAPITAL_CURRENCY);
-        }*/
 
         // 4) Lisanslar (yetkilerden önce)
         const firstPartnerUser = partnerUsers[companyCfg.partners[0].email];
@@ -1702,7 +1790,92 @@ function genesisService(fastify) {
         };
     }
 
-    return { runAll, uploadCompanyDocs, uploadPartnerDocs, status };
+    // FAZ 2.5: Tüm genesis kurucularına C1 ata — tüm kullanıcılar ve şubeler
+    // oluşturulduktan sonra tek geçiş. conducted_by_user_id: userId==1 için 2,
+    // diğerleri için 1 (kendi kendini onaylama trigger'ını aşmak için).
+    async function assignGenesisC1ToAllFounders(client, partnerUsers) {
+        const userIds = Object.values(partnerUsers).map(u => u.id).sort((a, b) => a - b);
+        if (userIds.length < 2) {
+            throw Object.assign(
+                new Error('Genesis en az 2 kurucu gerektirir (C1 ataması için conducted_by_user_id gerekli)'),
+                { statusCode: 400, code: 'GENESIS_MIN_TWO_FOUNDERS' }
+            );
+        }
+
+        for (const userId of userIds) {
+            // Zaten C1 var mı?
+            const { rows: existing } = await client.query(
+                `SELECT 1 FROM nolbir_flutter.user_verification_levels
+              WHERE user_id = $1 AND verification_level = 4 AND level_status = 0
+                AND (valid_until IS NULL OR valid_until > CURRENT_TIMESTAMP)
+              LIMIT 1`,
+                [userId]
+            );
+            if (existing[0]) continue;
+
+            // Kullanıcının aktif pozisyonunun kurumunun merkez şubesini bul
+            const { rows: branchRows } = await client.query(
+                `SELECT b.id AS branch_id, p.institution_id
+               FROM nolbir_flutter.worker_institution_positions p
+               JOIN nolbir_flutter.institution_branches b
+                 ON b.institution_id = p.institution_id AND b.is_headquarters = true
+              WHERE p.user_id = $1 AND p.is_active = true
+                AND b.is_active = true AND b.verified_at IS NOT NULL
+              ORDER BY p.id
+              LIMIT 1`,
+                [userId]
+            );
+            const branchId = branchRows[0]?.branch_id;
+            if (!branchId) {
+                log.warn({ userId },
+                    '⚠️ Genesis kurucusu için merkez şube bulunamadı — C1 atlanıyor');
+                continue;
+            }
+
+            // conducted_by_user_id: userId==1 → 2, diğerleri → 1
+            // (kendi kendini onaylama trigger'ını aşmak için farklı bir kullanıcı)
+            const conductorId = userId === 1 ? 2 : 1;
+            // conductorId gerçekten var mı?
+            const { rows: conductorRows } = await client.query(
+                `SELECT 1 FROM nolbir_flutter.users WHERE id = $1 AND is_active = true LIMIT 1`,
+                [conductorId]
+            );
+            if (!conductorRows[0]) {
+                log.warn({ userId, conductorId },
+                    '⚠️ C1 için conducted_by_user_id (1 veya 2) bulunamadı — C1 atlanıyor');
+                continue;
+            }
+
+            // Sahte session — IN_PERSON + branch_id
+            const { rows: sess } = await client.query(
+                `INSERT INTO nolbir_flutter.identity_verification_sessions
+                (target_user_id, conducted_by_user_id, branch_id,
+                 verification_method, target_verification_tier,
+                 session_status, conducted_at, worker_notes)
+             VALUES ($1, $2, $3, 0, 4, 1, CURRENT_TIMESTAMP,
+                     'Genesis kurucusu — otomatik C1 (sahte session, IN_PERSON)')
+             RETURNING id`,
+                [userId, conductorId, branchId]
+            );
+            const sessionId = sess[0].id;
+
+            // C1 (level 4) — session_id ile
+            await client.query(
+                `INSERT INTO nolbir_flutter.user_verification_levels
+                (user_id, verification_level, level_status, session_id, verified_at)
+             VALUES ($1, 4, 0, $2, CURRENT_TIMESTAMP)
+             ON CONFLICT (user_id, verification_level) WHERE level_status = 0 DO NOTHING`,
+                [userId, sessionId]
+            );
+
+            log.info({ userId, conductorId, sessionId, branchId },
+                '🟢 Genesis kurucusu: C1 (sahte session, IN_PERSON)');
+        }
+    }
+
+    return {
+        runAll, uploadCompanyDocs, uploadPartnerDocs, status
+    };
 }
 
 // Yardımcılar

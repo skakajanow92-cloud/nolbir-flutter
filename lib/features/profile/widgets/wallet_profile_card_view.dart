@@ -6,6 +6,7 @@ import '../../../core/network/enum_providers.dart';
 import '../../../models/feed_card/feed_card.dart';
 import '../../../models/wallet.dart';
 import '../../../core/utils/formatters.dart';
+import '../../verification/widgets/verification_profile_card_view.dart';
 import '../application/profile_providers.dart';
 
 /// Cüzdan Profili — ikinci profil modülü.
@@ -53,44 +54,7 @@ class WalletProfileCardView extends StatelessWidget {
                 child: _Header(card: card),
               ),
               const SizedBox(height: 28),
-              if (card.hasLiveWallets)
-                _LiveWalletsBody(wallets: card.wallets)
-              else ...[
-                // Eski mock fallback — backend modül profilleri gelene kadar
-                _SectionLabel(text: "Hesaplarım (${card.accounts.length})"),
-                const SizedBox(height: 12),
-                SizedBox(
-                  height: 152,
-                  child: card.accounts.isEmpty
-                      ? const _EmptyHint(text: "Henüz bağlı hesap yok")
-                      : ListView.separated(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          scrollDirection: Axis.horizontal,
-                          itemCount: card.accounts.length,
-                          separatorBuilder: (_, _) => const SizedBox(width: 12),
-                          itemBuilder: (_, i) =>
-                              _AccountMiniCard(account: card.accounts[i]),
-                        ),
-                ),
-                const SizedBox(height: 28),
-                _SectionLabel(
-                  text: "Kredi Kartlarım (${card.creditCards.length})",
-                ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  height: 152,
-                  child: card.creditCards.isEmpty
-                      ? const _EmptyHint(text: "Henüz kayıtlı kredi kartı yok")
-                      : ListView.separated(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          scrollDirection: Axis.horizontal,
-                          itemCount: card.creditCards.length,
-                          separatorBuilder: (_, _) => const SizedBox(width: 12),
-                          itemBuilder: (_, i) =>
-                              _CreditCardMiniCard(card: card.creditCards[i]),
-                        ),
-                ),
-              ],
+              Expanded(child: _LiveWalletsBody(wallets: card.wallets)),
             ],
           ),
         ),
@@ -146,205 +110,6 @@ class _Header extends StatelessWidget {
   }
 }
 
-class _SectionLabel extends StatelessWidget {
-  final String text;
-  const _SectionLabel({required this.text});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Text(
-        text,
-        style: const TextStyle(
-          color: Colors.white70,
-          fontSize: 15,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-}
-
-class _EmptyHint extends StatelessWidget {
-  final String text;
-  const _EmptyHint({required this.text});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: Text(
-          text,
-          style: const TextStyle(color: Colors.white38, fontSize: 13),
-        ),
-      ),
-    );
-  }
-}
-
-class _AccountMiniCard extends StatelessWidget {
-  final BankAccount account;
-  const _AccountMiniCard({required this.account});
-
-  @override
-  Widget build(BuildContext context) {
-    final color = _bankColor(account.bankName);
-    final isTimeDeposit = account.type == BankAccountType.timeDeposit;
-
-    return Container(
-      width: 190,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: color.withValues(alpha: 0.4)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  account.bankName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 6),
-              _TypeBadge(label: account.type.label, color: color),
-            ],
-          ),
-          const Spacer(),
-          Text(
-            "${account.balance.toStringAsFixed(2)} ${account.currency}",
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 19,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 4),
-          if (isTimeDeposit && account.maturityDate != null)
-            Text(
-              "Vade: ${formatDate(account.maturityDate!)}"
-              "${account.interestRate != null ? ' · %${account.interestRate}' : ''}",
-              style: const TextStyle(color: Colors.white54, fontSize: 11),
-            )
-          else
-            const Text(
-              "Anında kullanılabilir",
-              style: TextStyle(color: Colors.white38, fontSize: 11),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TypeBadge extends StatelessWidget {
-  final String label;
-  final Color color;
-  const _TypeBadge({required this.label, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.45),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        label,
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 10,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-}
-
-class _CreditCardMiniCard extends StatelessWidget {
-  final BankCreditCard card;
-  const _CreditCardMiniCard({required this.card});
-
-  @override
-  Widget build(BuildContext context) {
-    final color = _bankColor(card.bankName);
-
-    return Container(
-      width: 230,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [color, color.withValues(alpha: 0.55)],
-        ),
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: Text(
-                  card.bankName,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 13,
-                  ),
-                ),
-              ),
-              const Icon(Icons.credit_card, color: Colors.white70, size: 18),
-            ],
-          ),
-          const Spacer(),
-          Text(
-            card.maskedNumber,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 15,
-              letterSpacing: 1.5,
-            ),
-          ),
-          const SizedBox(height: 10),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              value: card.usageRatio,
-              minHeight: 5,
-              backgroundColor: Colors.white24,
-              valueColor: const AlwaysStoppedAnimation(Colors.white),
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            "${card.available.toStringAsFixed(0)} ${card.currency} kullanılabilir",
-            style: const TextStyle(color: Colors.white70, fontSize: 11),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 // Banka başına sabit, elle seçilmiş uyumlu bir palet — rastgele/asorti
 // renk karmaşasından kaçınmak için (bkz. frontend-design ilkeleri).
 const _bankPalette = <Color>[
@@ -366,6 +131,21 @@ class _LiveWalletsBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // headerCard'dan walletCapabilities'ı al
+    final feed = ref.watch(profileFeedProvider).value ?? const [];
+    ProfileHeaderCard? headerCard;
+    for (final c in feed) {
+      if (c is ProfileHeaderCard) {
+        headerCard = c;
+        break;
+      }
+    }
+    final capabilities =
+        headerCard?.roles.walletCapabilities ?? const WalletCapabilities();
+
+    final canOpenAnyWallet =
+        capabilities.canOpenUserWallet || capabilities.canOpenWorkerWallet;
+
     return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -383,25 +163,43 @@ class _LiveWalletsBody extends ConsumerWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                TextButton.icon(
-                  onPressed: () => _showCreateDialog(context, ref, wallets),
-                  icon: const Icon(Icons.add, size: 18),
-                  label: const Text("Yeni"),
-                  style: TextButton.styleFrom(
-                    foregroundColor: WalletProfileCardView.moduleAccent,
+                if (canOpenAnyWallet)
+                  TextButton.icon(
+                    onPressed: () => _showCreateDialog(context, ref, wallets),
+                    icon: const Icon(Icons.add, size: 18),
+                    label: const Text("Yeni"),
+                    style: TextButton.styleFrom(
+                      foregroundColor: WalletProfileCardView.moduleAccent,
+                    ),
                   ),
-                ),
               ],
             ),
           ),
           const SizedBox(height: 12),
           Expanded(
-            child: ListView.separated(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-              itemCount: wallets.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 10),
-              itemBuilder: (_, i) => _WalletRow(wallet: wallets[i]),
-            ),
+            child: wallets.isEmpty
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 32),
+                      child: Text(
+                        canOpenAnyWallet
+                            ? "Henüz cüzdanın yok. 'Yeni' butonuyla cüzdan oluşturabilirsin."
+                            : "Cüzdan için B1 (kimlik) doğrulaması gerekli.",
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Colors.white54,
+                          fontSize: 13,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+                    itemCount: wallets.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    itemBuilder: (_, i) => _WalletRow(wallet: wallets[i]),
+                  ),
           ),
         ],
       ),

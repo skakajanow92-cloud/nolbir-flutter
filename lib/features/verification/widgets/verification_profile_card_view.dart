@@ -289,7 +289,7 @@ class _LevelRow extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   isPending
-                      ? "Admin incelemesi bekleniyor"
+                      ? "Moderator incelemesi bekleniyor"
                       : isRejected
                           ? "Reddedildi — tekrar deneyebilirsin"
                           : level.description,

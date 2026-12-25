@@ -71,7 +71,7 @@ function profileService(fastify) {
           WHERE p.user_id = $1 AND p.is_active = true`,
             [userId]
         );
-    
+
 
         // 4) İçerik/finansal moderatör — SQL fonksiyonlarından
         const { rows: modRows } = await pg().query(
@@ -84,18 +84,29 @@ function profileService(fastify) {
         );
         const mod = modRows[0] || {};
 
+        // B1 doğrulaması var mı?
+        const { rows: b1Rows } = await pg().query(
+            `SELECT EXISTS (
+                SELECT 1 FROM nolbir_flutter.user_verification_levels
+                WHERE user_id = $1 AND verification_level = 2 AND level_status = 0
+                AND (valid_until IS NULL OR valid_until > CURRENT_TIMESTAMP)
+            ) AS has_b1`,
+            [userId]
+        );
+        const hasB1 = b1Rows[0]?.has_b1 === true;
+
         // Platform doğrulama yetkisi (3204 = VERIFICATION_LEVEL_GRANT)
         const { rows: verPerm } = await pg().query(
             `SELECT EXISTS (
-        SELECT 1 FROM unnest(
-            ARRAY(
-                SELECT i.id FROM nolbir_flutter.institutions i
-                JOIN nolbir_flutter.institution_licenses l ON l.institution_id = i.id
-                WHERE l.license_type IN (0,1,2) AND l.license_status = 0 AND i.is_active
-            )
-        ) AS inst_id
-        WHERE fn_user_has_permission($1, inst_id, 3204::smallint)
-    ) AS has`,
+                SELECT 1 FROM unnest(
+                ARRAY(
+                    SELECT i.id FROM nolbir_flutter.institutions i
+                    JOIN nolbir_flutter.institution_licenses l ON l.institution_id = i.id
+                    WHERE l.license_type IN (0,1,2) AND l.license_status = 0 AND i.is_active
+                )
+            ) AS inst_id
+                WHERE fn_user_has_permission($1, inst_id, 3204::smallint)
+            ) AS has`,
             [userId]
         );
         const canVerifyUsers = verPerm[0]?.has === true;
@@ -133,11 +144,12 @@ function profileService(fastify) {
                 is_moderator: mod.is_moderator === true,
                 is_content_moderator: mod.is_content_moderator === true,
                 is_financial_moderator: mod.is_financial_moderator === true,
-                can_verify_users: canVerifyUsers,  
+                can_verify_users: canVerifyUsers,
+                has_b1: hasB1,
             },
 
             wallet_capabilities: {
-                can_open_user_wallet: true,
+                can_open_user_wallet: hasB1,
                 can_open_worker_wallet: worker != null,
                 can_open_institution_wallet: false,
             },
@@ -385,10 +397,76 @@ function profileService(fastify) {
         return buildProfileResponse(userId);
     }
 
+    // ============================================================
+    // KULLANICI PUBLIC PROFİLİ
+    // ============================================================
+    // is_private ise: sadece kendisi veya arkadaşı görebilir.
+    // Arkadaşlık kontrolü Postgres'ten (friendships tablosu).
+    async function getPublicUserProfile({ userId, requesterUserId }) {
+        const { rows } = await pg().query(
+            `SELECT id, user_name, full_name, is_active, is_private, created_at
+           FROM nolbir_flutter.users WHERE id = $1`,
+            [userId]
+        );
+        if (!rows[0] || !rows[0].is_active) {
+            throw Object.assign(new Error('Kullanıcı bulunamadı.'), { statusCode: 404 });
+        }
+        const u = rows[0];
+
+        // is_private ise: sadece kendisi veya arkadaşı görebilir
+        if (u.is_private && Number(userId) !== requesterUserId) {
+            const { rows: fr } = await pg().query(
+                `SELECT 1 FROM nolbir_flutter.friendships
+              WHERE user_a_id = LEAST($1, $2) AND user_b_id = GREATEST($1, $2) AND status = 0
+              LIMIT 1`,
+                [userId, requesterUserId || 0]
+            );
+            if (!fr[0]) {
+                return {
+                    user_id: Number(u.id),
+                    is_private: true,
+                    message: 'Bu hesap gizli. Profili görmek için arkadaş olmalısınız.',
+                };
+            }
+        }
+
+        // Public profil detayları
+        const { rows: extra } = await pg().query(
+            `SELECT
+            (SELECT COUNT(*) FROM nolbir_flutter.user_gallery_photos
+             WHERE user_id = $1 AND slot_status = 0) AS gallery_count,
+            (SELECT COUNT(*) FROM nolbir_flutter.institution_shareholders
+             WHERE user_id = $1 AND is_active) AS partner_institutions,
+            (SELECT COUNT(*) FROM nolbir_flutter.worker_institution_positions
+             WHERE user_id = $1 AND is_active) AS worker_positions,
+            (SELECT COUNT(*) FROM nolbir_flutter.friendships
+             WHERE (user_a_id = $1 OR user_b_id = $1) AND status = 0) AS friend_count,
+            (SELECT COUNT(*) FROM nolbir_flutter.channels
+             WHERE owner_user_id = $1 AND is_active = true) AS channel_count
+        `,
+            [userId]
+        );
+        const e = extra[0];
+
+        return {
+            user_id: Number(u.id),
+            user_name: u.user_name,
+            full_name: u.full_name,
+            is_private: u.is_private,
+            gallery_count: Number(e.gallery_count),
+            partner_institutions: Number(e.partner_institutions),
+            worker_positions: Number(e.worker_positions),
+            friend_count: Number(e.friend_count),
+            channel_count: Number(e.channel_count),
+            created_at: u.created_at,
+        };
+    }
+
     return {
         buildProfileResponse,
         updateProfile,
         readMongoProfile,
+        getPublicUserProfile
     };
 }
 

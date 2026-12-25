@@ -15,7 +15,7 @@ CREATE OR REPLACE FUNCTION fn_get_or_create_user_wallet(
     p_currency SMALLINT
 ) RETURNS UUID AS $$
 DECLARE
-    c_wallet_active   CONSTANT SMALLINT := 0;
+    c_wallet_active        CONSTANT SMALLINT := 0;
     c_wallet_type_user     CONSTANT SMALLINT := 0;
     c_wallet_type_worker   CONSTANT SMALLINT := 2;
     v_id UUID;
@@ -23,19 +23,27 @@ DECLARE
     v_cur_active BOOLEAN;
     v_cur_prov BOOLEAN;
 BEGIN
-    -- 1) WORKER cüzdanı için workers kaydı zorunlu (güvenlik kontrolü)
+    -- 1) WORKER cüzdanı için workers kaydı zorunlu
     IF p_wallet_type = c_wallet_type_worker THEN
         IF NOT EXISTS (SELECT 1 FROM workers WHERE user_id = p_user_id) THEN
             RAISE EXCEPTION 'WORKER cüzdanı için workers kaydı gerekli (user_id: %)', p_user_id
                 USING ERRCODE = 'check_violation';
         END IF;
-        -- İsteğe bağlı: sadece onaylı worker'lar için
-        -- IF NOT EXISTS (SELECT 1 FROM workers WHERE user_id = p_user_id AND is_verified) THEN
-        --     RAISE EXCEPTION 'WORKER cüzdanı için doğrulanmış workers kaydı gerekli (user_id: %)', p_user_id;
-        -- END IF;
     END IF;
 
-    -- 2) Mevcut cüzdan var mı?
+    -- 2) USER cüzdanı için B1 doğrulaması zorunlu (istisna yok)
+    IF p_wallet_type = c_wallet_type_user THEN
+        IF NOT EXISTS (
+            SELECT 1 FROM user_verification_levels
+             WHERE user_id = p_user_id AND verification_level = 2 AND level_status = 0
+               AND (valid_until IS NULL OR valid_until > CURRENT_TIMESTAMP)
+        ) THEN
+            RAISE EXCEPTION 'USER cüzdanı açmak için B1 (kimlik) doğrulaması gerekli (user_id: %)', p_user_id
+                USING ERRCODE = 'check_violation';
+        END IF;
+    END IF;
+
+    -- 3) Mevcut cüzdan var mı?
     SELECT id, wallet_status INTO v_id, v_status
       FROM wallets
      WHERE user_id = p_user_id
@@ -49,7 +57,7 @@ BEGIN
         RETURN v_id;
     END IF;
 
-    -- 3) Para birimi destekleniyor mu?
+    -- 4) Para birimi destekleniyor mu?
     SELECT is_active, wallet_columns_provisioned INTO v_cur_active, v_cur_prov
       FROM supported_currencies
      WHERE currency_code = p_currency;
@@ -57,12 +65,12 @@ BEGIN
         RAISE EXCEPTION 'Para birimi desteklenmiyor veya cüzdan hazır değil: %', p_currency;
     END IF;
 
-    -- 4) Kullanıcı aktif mi?
+    -- 5) Kullanıcı aktif mi?
     IF NOT EXISTS (SELECT 1 FROM users WHERE id = p_user_id AND is_active) THEN
         RAISE EXCEPTION 'Kullanıcı bulunamadı veya aktif değil: %', p_user_id;
     END IF;
 
-    -- 5) INSERT (idempotent yarış güvenli)
+    -- 6) INSERT (idempotent yarış güvenli)
     INSERT INTO wallets (wallet_type, user_id, wallet_number, currency)
     VALUES (
         p_wallet_type,
@@ -87,8 +95,6 @@ BEGIN
     RETURN v_id;
 END;
 $$ LANGUAGE plpgsql;
-
--- 303_finance_tax_triggers.sql'e ekle (veya yeni bir dosya: 304_wallet_triggers.sql)
 
 -- WORKER cüzdanı için workers kaydı zorunlu
 CREATE OR REPLACE FUNCTION fn_trg_validate_wallet_owner() RETURNS TRIGGER AS $$
