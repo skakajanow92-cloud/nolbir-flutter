@@ -10,7 +10,7 @@ class AppConfig {
 
   // Debug modda aynı makinede çalışırken en stabil yol: localhost.
   // Fiziksel cihaz/release modda makinenin yerel ağ IP'si kullanılır.
-  static const String _localIp = "192.168.1.102";
+  static const String _localIp = "192.168.1.106";
 
   static String get mainApiUrl =>
       kDebugMode ? "http://$_localIp:3000" : "http://$_localIp:3000";

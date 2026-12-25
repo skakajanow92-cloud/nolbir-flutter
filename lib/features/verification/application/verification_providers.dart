@@ -20,7 +20,8 @@ class VerificationStatusNotifier extends _$VerificationStatusNotifier {
   VerificationRepository get _repo => ref.read(verificationRepositoryProvider);
 
   // A2: telefon doğrulama
-  Future<void> sendPhoneCode() => _repo.sendPhoneCode();
+  Future<void> sendPhoneCode({required String phoneNo}) =>
+      _repo.sendPhoneCode(phoneNo: phoneNo);
 
   Future<void> confirmPhoneCode({required String code}) async {
     final status = await _repo.confirmPhoneCode(code: code);
@@ -34,7 +35,9 @@ class VerificationStatusNotifier extends _$VerificationStatusNotifier {
   }
 
   // B2: uluslararası belge
-  Future<void> submitInternationalDocument(DocumentUploadPayload payload) async {
+  Future<void> submitInternationalDocument(
+    DocumentUploadPayload payload,
+  ) async {
     final status = await _repo.submitInternationalDocument(payload);
     state = AsyncData(status);
   }

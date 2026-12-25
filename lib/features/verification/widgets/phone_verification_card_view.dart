@@ -21,6 +21,7 @@ class _PhoneVerificationCardViewState
   static const accent = Color(0xFF1F7A8C);
 
   final _codeController = TextEditingController();
+  final _phoneController = TextEditingController();
   bool _codeSent = false;
   bool _isSubmitting = false;
   String? _error;
@@ -28,16 +29,30 @@ class _PhoneVerificationCardViewState
   @override
   void dispose() {
     _codeController.dispose();
+    _phoneController.dispose();
     super.dispose();
   }
 
   Future<void> _sendCode() async {
+    final phone = _phoneController.text.trim();
+    if (phone.isEmpty) {
+      setState(() => _error = "Telefon numarası zorunlu");
+      return;
+    }
+    if (phone.length < 7 || phone.length > 20) {
+      setState(() => _error = "Telefon 7-20 karakter olmalı");
+      return;
+    }
     setState(() {
       _isSubmitting = true;
       _error = null;
     });
     try {
-      await ref.read(verificationStatusProvider.notifier).sendPhoneCode();
+      await ref
+          .read(verificationStatusProvider.notifier)
+          .sendPhoneCode(
+            phoneNo: phone, // 👈 provider'a geçir
+          );
       if (!mounted) return;
       setState(() => _codeSent = true);
     } catch (e) {
@@ -54,14 +69,14 @@ class _PhoneVerificationCardViewState
       _error = null;
     });
     try {
-      await ref.read(verificationStatusProvider.notifier).confirmPhoneCode(
-            code: _codeController.text.trim(),
-          );
+      await ref
+          .read(verificationStatusProvider.notifier)
+          .confirmPhoneCode(code: _codeController.text.trim());
       if (!mounted) return;
       Navigator.of(context).pop();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Telefon doğrulandı (A2)")),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Telefon doğrulandı (A2)")));
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = e.toString());
@@ -96,6 +111,19 @@ class _PhoneVerificationCardViewState
           ),
           const SizedBox(height: 20),
           if (!_codeSent) ...[
+            TextField(
+              controller: _phoneController,
+              enabled: !_isSubmitting,
+              keyboardType: TextInputType.phone,
+              style: const TextStyle(color: Colors.white),
+              decoration: const InputDecoration(
+                labelText: "Telefon Numarası *",
+                labelStyle: TextStyle(color: Colors.white54),
+                hintText: "+993 12 345678",
+                hintStyle: TextStyle(color: Colors.white24),
+              ),
+            ),
+            const SizedBox(height: 12),
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: accent),
               onPressed: _isSubmitting ? null : _sendCode,

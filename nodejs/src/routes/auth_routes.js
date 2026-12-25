@@ -151,7 +151,7 @@ async function authRoutes(fastify) {
     // ============================================================
     // PROFİL
     // ============================================================
-    fastify.get('/api/v1/auth/me', { preHandler:  authPreHandler(auth) }, async (req, reply) => {
+    fastify.get('/api/v1/auth/me', { preHandler: authPreHandler(auth) }, async (req, reply) => {
         try {
             const out = await auth.me({ userId: req.userId });
             return sendResponse(reply, { statusCode: 200, message: 'OK', data: out });
@@ -210,9 +210,23 @@ async function authRoutes(fastify) {
     // ============================================================
     // DOĞRULAMA — A2 (telefon)
     // ============================================================
-    fastify.post('/api/v1/auth/phone/request', { preHandler: auth.authenticate }, async (req, reply) => {
+    fastify.post('/api/v1/auth/phone/request', {
+        preHandler: auth.authenticate,
+        schema: {
+            body: {
+                type: 'object',
+                required: ['phone_no'],
+                properties: {
+                    phone_no: { type: 'string', minLength: 7, maxLength: 20 },
+                },
+            },
+        },
+    }, async (req, reply) => {
         try {
-            const out = await ver.requestPhoneVerification({ userId: req.userId });
+            const out = await ver.requestPhoneVerification({
+                userId: req.userId,
+                phoneNo: req.body.phone_no,   // 👈 body'den al
+            });
             return sendResponse(reply, { statusCode: 200, message: 'SMS kodu gönderildi.', data: out });
         } catch (err) { return errReply(reply, err); }
     });

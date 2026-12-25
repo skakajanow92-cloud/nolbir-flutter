@@ -28,7 +28,10 @@ class AuthResult {
 
 /// Kimlik doğrulama veri kaynağı sözleşmesi.
 abstract class AuthRepository {
-  Future<AuthResult> login({required String identifier, required String password});
+  Future<AuthResult> login({
+    required String identifier,
+    required String password,
+  });
 
   /// Kayıt adım 1: email'e 6 haneli doğrulama kodu gönderir.
   /// Dönüş: { sent: true, email: "...", code?: "123456" (dev) }
@@ -68,7 +71,9 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<Map<String, dynamic>> requestRegistrationCode({required String email}) async {
+  Future<Map<String, dynamic>> requestRegistrationCode({
+    required String email,
+  }) async {
     await Future.delayed(const Duration(milliseconds: 300));
     return {"sent": true, "email": email, "code": "123456"};
   }
@@ -124,7 +129,9 @@ class DioAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<Map<String, dynamic>> requestRegistrationCode({required String email}) async {
+  Future<Map<String, dynamic>> requestRegistrationCode({
+    required String email,
+  }) async {
     final response = await _client.post<Map<String, dynamic>>(
       "$_base/register/request-code",
       data: {"email": email},

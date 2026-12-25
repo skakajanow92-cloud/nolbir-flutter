@@ -13,21 +13,41 @@ function verificationService(fastify) {
     // ============================================================
     // A2: TELEFON DOĞRULAMA
     // ============================================================
-    async function requestPhoneVerification({ userId }) {
-        const { rows } = await pg().query(`SELECT id, phone_no FROM nolbir_flutter.users WHERE id = $1`, [userId]);
-        if (!rows[0] || !rows[0].phone_no) {
-            throw Object.assign(new Error('Kullanıcının kayıtlı telefonu yok.'), { statusCode: 400, code: 'NO_PHONE' });
+    async function requestPhoneVerification({ userId, phoneNo }) {
+        if (!phoneNo || String(phoneNo).trim() === '') {
+            throw Object.assign(new Error('Telefon numarası zorunlu.'), { statusCode: 400, code: 'PHONE_REQUIRED' });
         }
-        const user = rows[0];
+        const normalized = String(phoneNo).trim();
+        if (normalized.length < 7 || normalized.length > 20) {
+            throw Object.assign(new Error('Telefon 7-20 karakter olmalı.'), { statusCode: 400, code: 'INVALID_PHONE' });
+        }
+
+        // Bu telefon başka bir kullanıcıda kayıtlı mı?
+        const { rows: clash } = await pg().query(
+            `SELECT 1 FROM nolbir_flutter.users WHERE phone_no = $1 AND id <> $2 LIMIT 1`,
+            [normalized, userId]
+        );
+        if (clash[0]) {
+            throw Object.assign(new Error('Bu telefon başka bir hesapta kullanılıyor.'), {
+                statusCode: 409, code: 'PHONE_TAKEN',
+            });
+        }
+
+        // Kullanıcı var mı?
+        const { rows: u } = await pg().query(
+            `SELECT id FROM nolbir_flutter.users WHERE id = $1`, [userId]
+        );
+        if (!u[0]) throw Object.assign(new Error('Kullanıcı bulunamadı.'), { statusCode: 404 });
+
         const code = String(Math.floor(100000 + Math.random() * 900000));
         const codeHash = hashToken(code);
 
         await pg().query(
             `INSERT INTO nolbir_flutter.phone_verifications (user_id, phone_no, code_hash)
-             VALUES ($1, $2, $3)`, [user.id, user.phone_no, codeHash]
+         VALUES ($1, $2, $3)`, [userId, normalized, codeHash]
         );
-        fastify.log.info({ userId: user.id, phone_no: user.phone_no, code }, '📱 SMS doğrulama kodu');
-        const out = { sent: true };
+        fastify.log.info({ userId, phone_no: normalized, code }, '📱 SMS doğrulama kodu');
+        const out = { sent: true, phone_no: normalized };
         if (process.env.NODE_ENV !== 'production') out.code = code;
         return out;
     }
@@ -36,7 +56,7 @@ function verificationService(fastify) {
         const isProduction = process.env.NODE_ENV === 'production';
         fastify.log.info({ userId, code, nodeEnv: process.env.NODE_ENV }, '🔍 verifyPhone çağrıldı');
 
-        // Development: sadece "boş değil" kontrolü (kod karşılaştırması yok)
+        // Development: sadece "boş değil" kontrolü
         if (!isProduction) {
             if (code === undefined || code === null || String(code).trim() === '') {
                 throw Object.assign(new Error('Kod alanı boş olamaz.'), { statusCode: 400, code: 'CODE_REQUIRED' });
@@ -45,41 +65,66 @@ function verificationService(fastify) {
             try {
                 await client.query('BEGIN');
                 const { rows: u } = await client.query(
-                    `SELECT id, phone_no FROM nolbir_flutter.users WHERE id = $1 FOR UPDATE`, [userId]
+                    `SELECT id FROM nolbir_flutter.users WHERE id = $1 FOR UPDATE`, [userId]
                 );
                 if (!u[0]) throw Object.assign(new Error('Kullanıcı bulunamadı.'), { statusCode: 404 });
-                if (!u[0].phone_no) {
-                    throw Object.assign(new Error('Kullanıcının kayıtlı telefonu yok.'), { statusCode: 400, code: 'NO_PHONE' });
+
+                // Son bekleyen phone_verification kaydını al
+                const { rows: pv } = await client.query(
+                    `SELECT id, phone_no FROM nolbir_flutter.phone_verifications
+                  WHERE user_id = $1 AND verified_at IS NULL
+                  ORDER BY created_at DESC LIMIT 1 FOR UPDATE`,
+                    [userId]
+                );
+                if (!pv[0]) {
+                    throw Object.assign(new Error('Önce telefon numarası gönderin (requestPhoneVerification).'),
+                        { statusCode: 400, code: 'NO_PENDING_PHONE' });
                 }
+                const phoneNo = pv[0].phone_no;
+
+                // A1 kontrolü
                 const { rows: a1 } = await client.query(
                     `SELECT 1 FROM nolbir_flutter.user_verification_levels
-                      WHERE user_id = $1 AND verification_level = 0 AND level_status = 0`, [userId]
+                  WHERE user_id = $1 AND verification_level = 0 AND level_status = 0`, [userId]
                 );
                 if (!a1[0]) {
                     throw Object.assign(new Error('A2 için önce A1 (email) doğrulaması tamamlanmalı.'),
                         { statusCode: 409, code: 'A1_REQUIRED' });
                 }
+
+                // Zaten A2 var mı?
                 const { rows: a2 } = await client.query(
                     `SELECT 1 FROM nolbir_flutter.user_verification_levels
-                      WHERE user_id = $1 AND verification_level = 1 AND level_status = 0`, [userId]
+                  WHERE user_id = $1 AND verification_level = 1 AND level_status = 0`, [userId]
                 );
                 if (a2[0]) {
                     await client.query('COMMIT');
-                    return { user_id: userId, phone_no: u[0].phone_no, verified: true, already_verified: true, mode: 'development' };
+                    return { user_id: userId, phone_no: phoneNo, verified: true, already_verified: true, mode: 'development' };
                 }
+
+                // A2 seviyesini ekle
                 await client.query(
                     `INSERT INTO nolbir_flutter.user_verification_levels
-                        (user_id, verification_level, level_status, verified_at)
-                     VALUES ($1, 1, 0, CURRENT_TIMESTAMP)
-                     ON CONFLICT (user_id, verification_level) WHERE level_status = 0 DO NOTHING`, [userId]
+                    (user_id, verification_level, level_status, verified_at)
+                 VALUES ($1, 1, 0, CURRENT_TIMESTAMP)
+                 ON CONFLICT (user_id, verification_level) WHERE level_status = 0 DO NOTHING`, [userId]
                 );
+
+                // phone_verifications.verified_at güncelle
                 await client.query(
-                    `INSERT INTO nolbir_flutter.phone_verifications (user_id, phone_no, code_hash, verified_at)
-                     VALUES ($1, $2, $3, CURRENT_TIMESTAMP)`,
-                    [userId, u[0].phone_no, hashToken(`dev-${code}-${Date.now()}`)]
+                    `UPDATE nolbir_flutter.phone_verifications
+                    SET verified_at = CURRENT_TIMESTAMP, attempts = attempts + 1, last_attempt_at = CURRENT_TIMESTAMP
+                  WHERE id = $1`, [pv[0].id]
                 );
+
+                // users.phone_no güncelle
+                await client.query(
+                    `UPDATE nolbir_flutter.users SET phone_no = $1 WHERE id = $2`,
+                    [phoneNo, userId]
+                );
+
                 await client.query('COMMIT');
-                return { user_id: userId, phone_no: u[0].phone_no, verified: true, mode: 'development' };
+                return { user_id: userId, phone_no: phoneNo, verified: true, mode: 'development' };
             } catch (err) {
                 await client.query('ROLLBACK').catch(() => { });
                 throw err;
@@ -169,6 +214,30 @@ function verificationService(fastify) {
         const approvalType = targetLevel === 2 ? 11 : 12;       // 11=B1, 12=B2
         const requestedLevel = targetLevel;                      // 2=B1, 3=B2
 
+        const birthDate = fields.birth_date || null;   // YYYY-MM-DD
+        const nationalityCountryCode = fields.nationality_country_code != null
+            ? Number(fields.nationality_country_code)
+            : null;
+
+        // B1 için birth_date zorunlu (18+ yaş kontrolü ve belge karşılaştırması için)
+        if (targetLevel === 2 && !birthDate) {
+            throw Object.assign(new Error('B1 için doğum tarihi (birth_date) zorunlu.'),
+                { statusCode: 400, code: 'BIRTH_DATE_REQUIRED' });
+        }
+        // YYYY-MM-DD format kontrolü
+        if (birthDate && !/^\d{4}-\d{2}-\d{2}$/.test(String(birthDate))) {
+            throw Object.assign(new Error('birth_date YYYY-MM-DD formatında olmalı.'),
+                { statusCode: 400, code: 'INVALID_BIRTH_DATE' });
+        }
+        // 18+ yaş kontrolü (DB constraint de var ama erken hata dönelim)
+        if (birthDate) {
+            const age = new Date().getFullYear() - new Date(birthDate).getFullYear();
+            if (age < 18) {
+                throw Object.assign(new Error('18 yaşından küçük kullanıcılar doğrulanamaz.'),
+                    { statusCode: 400, code: 'UNDERAGE' });
+            }
+        }
+
         const mediaAssetId = await uploadDocument({ userId, file: files.id_document });
 
         const client = await pg().connect();
@@ -229,7 +298,7 @@ function verificationService(fastify) {
             }
 
             // 1) Belgeyi yükle + media_assets kaydı aç (transaction dışı — MinIO)
-           // const mediaAssetId = await uploadDocument({ userId, file: files.id_document });
+            // const mediaAssetId = await uploadDocument({ userId, file: files.id_document });
 
             // 2) user_country_documents — PENDING
             const { rows: ucd } = await client.query(
@@ -261,6 +330,19 @@ function verificationService(fastify) {
                     }),
                 ]
             );
+
+            if (birthDate) {
+                await client.query(
+                    `UPDATE nolbir_flutter.users SET birth_date = $1 WHERE id = $2`,
+                    [birthDate, userId]
+                );
+            }
+            if (nationalityCountryCode !== null) {
+                await client.query(
+                    `UPDATE nolbir_flutter.users SET nationality_country_code = $1 WHERE id = $2`,
+                    [nationalityCountryCode, userId]
+                );
+            }
 
             await client.query('COMMIT');
             return {

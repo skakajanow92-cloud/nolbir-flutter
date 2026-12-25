@@ -31,6 +31,7 @@ class _LoginRegisterCardViewState extends ConsumerState<LoginRegisterCardView> {
   final _identifierController = TextEditingController();
   final _loginPasswordController = TextEditingController();
   final _emailController = TextEditingController();
+  final _userNameController = TextEditingController();
   final _codeController = TextEditingController();
   final _passwordController = TextEditingController();
   final _passwordConfirmController = TextEditingController();
@@ -40,6 +41,7 @@ class _LoginRegisterCardViewState extends ConsumerState<LoginRegisterCardView> {
     _identifierController.dispose();
     _loginPasswordController.dispose();
     _emailController.dispose();
+    _userNameController.dispose();
     _codeController.dispose();
     _passwordController.dispose();
     _passwordConfirmController.dispose();
@@ -64,7 +66,9 @@ class _LoginRegisterCardViewState extends ConsumerState<LoginRegisterCardView> {
       _errorMessage = null;
     });
     try {
-      await ref.read(isUserProvider.notifier).requestRegistrationCode(email: email);
+      await ref
+          .read(isUserProvider.notifier)
+          .requestRegistrationCode(email: email);
       if (!mounted) return;
       setState(() => _codeSent = true);
     } catch (e) {
@@ -94,6 +98,7 @@ class _LoginRegisterCardViewState extends ConsumerState<LoginRegisterCardView> {
       if (_isRegisterMode) {
         await notifier.register(
           email: _emailController.text.trim(),
+          userName: _userNameController.text.trim(),
           code: _codeController.text.trim(),
           password: _passwordController.text,
         );
@@ -294,6 +299,13 @@ class _LoginRegisterCardViewState extends ConsumerState<LoginRegisterCardView> {
           maxLength: 6,
           validator: (v) =>
               (v == null || v.trim().length != 6) ? "6 haneli kod girin" : null,
+        ),
+        const SizedBox(height: 14),
+        _field(
+          controller: _userNameController,
+          label: "Kullanici Adini Gir",
+          icon: Icons.person,
+          maxLength: 20,
         ),
         const SizedBox(height: 14),
         _field(

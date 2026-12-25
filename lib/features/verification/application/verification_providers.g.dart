@@ -94,7 +94,7 @@ final class VerificationStatusNotifierProvider
 }
 
 String _$verificationStatusNotifierHash() =>
-    r'0b57c484e6f8e1646c13c2e47ab092993c63abe0';
+    r'4c40e3ce28a53ddc5e28a534b1e31cf23a67a315';
 
 /// Kullanıcının doğrulama durumunun TEK gerçek kaynağı.
 

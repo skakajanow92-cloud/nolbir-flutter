@@ -1,6 +1,7 @@
 import '../../../core/cart/card_view_registry.dart';
 import '../../../core/cart/profile_module_order.dart';
 import '../../../models/feed_card/feed_card.dart';
+import '../../moderation/widgets/moderation_panel_card_view.dart';
 import 'profile_header_card_view.dart';
 import 'user_post_card_view.dart';
 import 'wallet_profile_card_view.dart';
@@ -28,6 +29,10 @@ import 'vehicle_profile_card_view.dart';
 import 'hosting_profile_card_view.dart';
 
 void registerProfileCardViews() {
+  CardViewRegistry.register<ModerationPanelCard>(
+    (context, card, isActive) =>
+        ModerationPanelCardView(card: card as ModerationPanelCard),
+  );
   CardViewRegistry.register<ProfileHeaderCard>(
     (context, card, isActive) =>
         ProfileHeaderCardView(card: card as ProfileHeaderCard),

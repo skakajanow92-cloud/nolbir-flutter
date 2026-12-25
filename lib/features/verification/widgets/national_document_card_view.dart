@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/media/media_pick_result.dart';
 import '../../../core/media/media_providers.dart';
+import '../../../core/network/enum_providers.dart';
 import '../../../data/repositories/verification_repository.dart';
 import '../../../models/form_card/verification_level.dart';
 import '../application/verification_providers.dart';
@@ -25,17 +26,16 @@ class NationalDocumentCardView extends ConsumerStatefulWidget {
 class _NationalDocumentCardViewState
     extends ConsumerState<NationalDocumentCardView> {
   static const accent = Color(0xFF1F7A8C);
-  static const _docTypes = <(int, String)>[
-    (0, "Pasaport"),
-    (2, "İkamet İzni"),
-  ];
+  static const _docTypes = <(int, String)>[(0, "Pasaport"), (2, "İkamet İzni")];
 
   MediaPickResult? _document;
   int _documentType = 0;
-  int _countryCode = 0;
+  final int _countryCode = 0;
   final _documentNumberController = TextEditingController();
   DateTime? _validFrom;
   DateTime? _validUntil;
+  DateTime? _birthDate;
+  int? _nationalityCountryCode;
   bool _isSubmitting = false;
   String? _error;
 
@@ -72,6 +72,23 @@ class _NationalDocumentCardViewState
     });
   }
 
+  Future<void> _pickBirthDate() async {
+    final now = DateTime.now();
+    // En az 18 yaşında olmalı — firstDate 18 yıl öncesi, lastDate bugün
+    final lastDate = DateTime(now.year - 18, now.month, now.day);
+    final firstDate = DateTime(now.year - 100, now.month, now.day);
+    final initial = _birthDate ?? lastDate;
+
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: firstDate,
+      lastDate: lastDate,
+    );
+    if (picked == null) return;
+    setState(() => _birthDate = picked);
+  }
+
   Future<void> _submit() async {
     if (_document == null) {
       setState(() => _error = "Belge fotoğrafı zorunlu");
@@ -79,6 +96,14 @@ class _NationalDocumentCardViewState
     }
     if (_documentNumberController.text.trim().isEmpty) {
       setState(() => _error = "Belge numarası zorunlu");
+      return;
+    }
+    if (_birthDate == null) {
+      setState(() => _error = "Doğum tarihi zorunlu");
+      return;
+    }
+    if (_nationalityCountryCode == null) {
+      setState(() => _error = "Uyruk/ülke seçimi zorunlu");
       return;
     }
     setState(() {
@@ -97,6 +122,8 @@ class _NationalDocumentCardViewState
         documentNumber: _documentNumberController.text.trim(),
         validFrom: _validFrom,
         validUntil: _validUntil,
+        birthDate: _birthDate,
+        nationalityCountryCode: _nationalityCountryCode,
       );
       await ref
           .read(verificationStatusProvider.notifier)
@@ -105,7 +132,9 @@ class _NationalDocumentCardViewState
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text("Belge gönderildi — admin incelemesi bekleniyor (B1)"),
+          content: Text(
+            "Belge gönderildi — moderator incelemesi bekleniyor (B1)",
+          ),
         ),
       );
     } catch (e) {
@@ -142,7 +171,7 @@ class _NationalDocumentCardViewState
           return const PendingNotice(
             title: "Yerli Evrak İnceleniyor (B1)",
             message:
-                "Belgen admin tarafından inceleniyor. Onaylanınca bu seviyenin "
+                "Belgen moderator tarafından inceleniyor. Onaylanınca bu seviyenin "
                 "izinleri otomatik açılacak.",
           );
         }
@@ -165,7 +194,7 @@ class _NationalDocumentCardViewState
               ),
               const SizedBox(height: 8),
               const Text(
-                "Pasaport veya ikamet izni belgenizi yükleyin. Belge admin "
+                "Pasaport veya ikamet izni belgenizi yükleyin. Belge moderator "
                 "incelemesinden geçirilecek.",
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.white54, fontSize: 12),
@@ -205,6 +234,12 @@ class _NationalDocumentCardViewState
                     .toList(),
               ),
               const SizedBox(height: 14),
+              _DateField(
+                label: "Doğum Tarihi *",
+                date: _birthDate,
+                onTap: _pickBirthDate,
+              ),
+              const SizedBox(height: 14),
               TextField(
                 controller: _documentNumberController,
                 style: const TextStyle(color: Colors.white),
@@ -232,6 +267,13 @@ class _NationalDocumentCardViewState
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: 14),
+              _CountryDropdown(
+                label: "Uyruk / Ülke *",
+                selectedCode: _nationalityCountryCode,
+                onChanged: (code) =>
+                    setState(() => _nationalityCountryCode = code),
               ),
               const SizedBox(height: 14),
               _DocumentTile(
@@ -263,6 +305,61 @@ class _NationalDocumentCardViewState
               ),
             ],
           ),
+        );
+      },
+    );
+  }
+}
+
+class _CountryDropdown extends ConsumerWidget {
+  final String label;
+  final int? selectedCode;
+  final ValueChanged<int?> onChanged;
+
+  const _CountryDropdown({
+    required this.label,
+    required this.selectedCode,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final enumsAsync = ref.watch(enumsProvider('country_code'));
+
+    return enumsAsync.when(
+      loading: () => const LinearProgressIndicator(color: Color(0xFF1F7A8C)),
+      error: (e, _) => Text(
+        "Ülke listesi alınamadı: $e",
+        style: const TextStyle(color: Colors.redAccent, fontSize: 12),
+      ),
+      data: (enums) {
+        final countryMap = enums['country_code'] ?? const <int, String>{};
+        final entries = countryMap.entries.toList()
+          ..sort((a, b) => a.value.compareTo(b.value));
+
+        return DropdownButtonFormField<int>(
+          initialValue: selectedCode,
+          dropdownColor: const Color(0xFF121B1C),
+          style: const TextStyle(color: Colors.white),
+          decoration: InputDecoration(
+            labelText: label,
+            labelStyle: const TextStyle(color: Colors.white54),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: Colors.white24),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: Color(0xFF1F7A8C)),
+            ),
+          ),
+          items: entries
+              .map(
+                (e) =>
+                    DropdownMenuItem<int>(value: e.key, child: Text(e.value)),
+              )
+              .toList(),
+          onChanged: onChanged,
         );
       },
     );

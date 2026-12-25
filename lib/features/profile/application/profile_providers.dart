@@ -64,9 +64,26 @@ class ProfileFeed extends _$ProfileFeed {
       birthDate: (me['birth_date'] as String?) ?? '',
       followerCount: 0,
       roles: me['roles'] is Map
-      ? UserRoles.fromJson(Map<String, dynamic>.from(me['roles'] as Map))
-      : const UserRoles(),
+          ? UserRoles.fromJson(Map<String, dynamic>.from(me['roles'] as Map))
+          : const UserRoles(),
     );
+
+    // Kullanıcının rollerini al
+    final roles = headerCard.roles;
+
+    // Moderatör paneli kartı — sadece yetkili kullanıcılara
+    final moderationCard =
+        (roles.flags.isModerator ||
+            roles.flags.isPlatformAdmin ||
+            roles.flags.canVerifyUsers)
+        ? ModerationPanelCard(
+            id: "moderation_panel",
+            canContentModerate: roles.flags.isContentModerator,
+            canFinancialModerate: roles.flags.isFinancialModerator,
+            isPlatformAdmin: roles.flags.isPlatformAdmin,
+            // pendingCount: ilk yüklemede bilinmiyor — view provider'dan alır
+          )
+        : null;
 
     // --- Gerçek cüzdanlar (backend /me -> user.wallets) ---
     final walletsRaw = (me['wallets'] as List?) ?? const [];
@@ -111,6 +128,7 @@ class ProfileFeed extends _$ProfileFeed {
     const verificationCard = VerificationProfileCard(id: "verification_center");
 
     final result = ProfileModuleOrder.sort([
+      if (moderationCard != null) moderationCard,
       headerCard,
       walletCard,
       ...nonHeaderCards,

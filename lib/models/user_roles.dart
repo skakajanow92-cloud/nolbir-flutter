@@ -68,35 +68,48 @@ class Shareholding {
   final int institutionId;
   final String institutionName;
   final double sharePercentage;
+  final int? partnerType; // 0=EQUITY_PARTNER, 1=MANAGING_PARTNER
+  final bool boardMember;
 
   const Shareholding({
     required this.institutionId,
     required this.institutionName,
     required this.sharePercentage,
+    this.partnerType,
+    this.boardMember = false,
   });
 
   factory Shareholding.fromJson(Map<String, dynamic> j) => Shareholding(
     institutionId: (j['institution_id'] as num?)?.toInt() ?? 0,
     institutionName: (j['institution_name'] as String?) ?? '',
     sharePercentage: (j['share_percentage'] as num?)?.toDouble() ?? 0,
+    partnerType: (j['partner_type'] as num?)?.toInt(),
+    boardMember: j['board_member'] == true,
   );
 }
 
 class Employment {
   final int institutionId;
   final String institutionName;
-  final String? positionKey;
+  final int?
+  positionType; // 0=SALARIED_EMPLOYEE, 1=COMMISSION_WORKER, 2=EQUITY_PARTNER, 3=MANAGING_PARTNER
+  final String? jobTitle;
+  final int? workMode; // 0=ONSITE, 1=REMOTE, 2=HYBRID
 
   const Employment({
     required this.institutionId,
     required this.institutionName,
-    this.positionKey,
+    this.positionType,
+    this.jobTitle,
+    this.workMode,
   });
 
   factory Employment.fromJson(Map<String, dynamic> j) => Employment(
     institutionId: (j['institution_id'] as num?)?.toInt() ?? 0,
     institutionName: (j['institution_name'] as String?) ?? '',
-    positionKey: j['position_key'] as String?,
+    positionType: (j['position_type'] as num?)?.toInt(),
+    jobTitle: j['job_title'] as String?,
+    workMode: (j['work_mode'] as num?)?.toInt(),
   );
 }
 
@@ -106,9 +119,10 @@ class RoleFlags {
   final bool isShareholder;
   final bool isEmployee;
   final bool isPlatformAdmin;
-  final bool isModerator; // genel (içerik veya finansal)
-  final bool isContentModerator; // 👈 yeni
-  final bool isFinancialModerator; // 👈 yeni
+  final bool isModerator;
+  final bool isContentModerator;
+  final bool isFinancialModerator; 
+  final bool canVerifyUsers;
 
   const RoleFlags({
     this.isWorker = false,
@@ -119,6 +133,7 @@ class RoleFlags {
     this.isModerator = false,
     this.isContentModerator = false,
     this.isFinancialModerator = false,
+    this.canVerifyUsers = false
   });
 
   factory RoleFlags.fromJson(Map<String, dynamic> j) => RoleFlags(
@@ -130,6 +145,7 @@ class RoleFlags {
     isModerator: j['is_moderator'] == true,
     isContentModerator: j['is_content_moderator'] == true,
     isFinancialModerator: j['is_financial_moderator'] == true,
+    canVerifyUsers: j['can_verify_users'] == true
   );
 }
 

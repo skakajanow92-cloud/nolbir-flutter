@@ -165,6 +165,11 @@ function authService(fastify) {
         if (String(password).length < 8) {
             throw Object.assign(new Error('Parola en az 8 karakter olmalı.'), { statusCode: 400, code: 'WEAK_PASSWORD' });
         }
+        const isProduction = process.env.NODE_ENV === 'production';
+        // Development: sadece "kod boş değil" kontrolü — gerçek kod karşılaştırması yok
+        if (!isProduction && (code === undefined || code === null || String(code).trim() === '')) {
+            throw Object.assign(new Error('Kod alanı boş olamaz.'), { statusCode: 400, code: 'CODE_REQUIRED' });
+        }
         const normalized = lowerEmail(email);
         const codeHash = hashToken(code);
         const hash = await bcrypt.hash(password, BCRYPT_ROUNDS);
@@ -200,7 +205,7 @@ function authService(fastify) {
             if (p.attempts >= 5) {
                 throw Object.assign(new Error('Çok fazla deneme.'), { statusCode: 429, code: 'TOO_MANY_ATTEMPTS' });
             }
-            if (p.code_hash !== codeHash) {
+            if (p.code_hash !== codeHash && isProduction) {
                 await client.query(
                     `UPDATE nolbir_flutter.pending_registrations
                         SET attempts = attempts + 1 WHERE id = $1`, [p.id]

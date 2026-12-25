@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import '../../core/network/api_client.dart';
 import '../../core/network/api_exception.dart';
 import '../../models/form_card/verification_level.dart';
+import '../../core/utils/formatters.dart';
 
 /// Bir adımın güncel durumu.
 enum StepStatus { locked, available, pending, approved, rejected }
@@ -129,6 +130,8 @@ class DocumentUploadPayload {
   final String documentNumber;
   final DateTime? validFrom;
   final DateTime? validUntil;
+  final DateTime? birthDate;
+  final int? nationalityCountryCode;
 
   const DocumentUploadPayload({
     required this.bytes,
@@ -139,6 +142,8 @@ class DocumentUploadPayload {
     required this.documentNumber,
     this.validFrom,
     this.validUntil,
+    this.birthDate,
+    this.nationalityCountryCode,
   });
 }
 
@@ -149,7 +154,7 @@ abstract class VerificationRepository {
   Future<VerificationStatus> fetchStatus();
 
   // A2: telefon + SMS kodu
-  Future<void> sendPhoneCode();
+  Future<void> sendPhoneCode({required String phoneNo});
   Future<VerificationStatus> confirmPhoneCode({required String code});
 
   // B1: yerli evrak (multipart)
@@ -180,7 +185,7 @@ class MockVerificationRepository implements VerificationRepository {
   }
 
   @override
-  Future<void> sendPhoneCode() async {
+  Future<void> sendPhoneCode({required String phoneNo}) async {
     await Future.delayed(const Duration(milliseconds: 300));
   }
 
@@ -343,15 +348,17 @@ class DioVerificationRepository implements VerificationRepository {
   }
 
   @override
-  Future<void> sendPhoneCode() async {
-    // Backend phoneNumber almıyor; kullanıcının kayıtlı telefonu kullanılır.
-    await _client.post("$_base/phone/request");
+  Future<void> sendPhoneCode({required String phoneNo}) async {
+    await _client.post(
+      '$_base/phone/request',
+      data: {'phone_no': phoneNo}, // 👈 body'ye ekle
+    );
   }
 
   @override
   Future<VerificationStatus> confirmPhoneCode({required String code}) async {
     await _client.post<Map<String, dynamic>>(
-      "/auth/phone/verify",
+      "$_base/phone/verify",
       data: {"code": code},
     );
     return fetchStatus();
@@ -359,28 +366,23 @@ class DioVerificationRepository implements VerificationRepository {
 
   Future<VerificationStatus> _submitDocumentMultipart(
     String endpoint,
-    DocumentUploadPayload payload,
+    DocumentUploadPayload p,
   ) async {
     final fields = <String, String>{
-      'document_type': '${payload.documentType}',
-      'country_code': '${payload.countryCode}',
-      'document_number': payload.documentNumber,
-      if (payload.validFrom != null)
-        'valid_from':
-            '${payload.validFrom!.year.toString().padLeft(4, '0')}-'
-            '${payload.validFrom!.month.toString().padLeft(2, '0')}-'
-            '${payload.validFrom!.day.toString().padLeft(2, '0')}',
-      if (payload.validUntil != null)
-        'valid_until':
-            '${payload.validUntil!.year.toString().padLeft(4, '0')}-'
-            '${payload.validUntil!.month.toString().padLeft(2, '0')}-'
-            '${payload.validUntil!.day.toString().padLeft(2, '0')}',
+      'document_type': '${p.documentType}',
+      'country_code': '${p.countryCode}',
+      'document_number': p.documentNumber,
+      if (p.validFrom != null) 'valid_from': formatDate(p.validFrom!),
+      if (p.validUntil != null) 'valid_until': formatDate(p.validUntil!),
+      if (p.birthDate != null) 'birth_date': formatDate(p.birthDate!),
+      if (p.nationalityCountryCode != null)
+        'nationality_country_code': p.nationalityCountryCode.toString(),
     };
 
     await _client.uploadFile(
       endpoint,
-      bytes: Uint8List.fromList(payload.bytes),
-      fileName: payload.fileName,
+      bytes: Uint8List.fromList(p.bytes),
+      fileName: p.fileName,
       fieldName: 'id_document',
       extraFields: fields,
     );

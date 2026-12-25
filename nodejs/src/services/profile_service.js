@@ -52,10 +52,9 @@ function profileService(fastify) {
         const worker = workerRows[0] || null;
 
         // 2) Şirket ortağı mı? (aktif hissesi olan ortaklıklar)
-        //    NOT: institution_shareholders tablo adı/kolonları şemaya göre
-        //    doğrulanmalı — aşağıdaki örnekte makul varsayım.
         const { rows: shareholderRows } = await pg().query(
-            `SELECT s.institution_id, s.share_percentage, i.name AS institution_name
+            `SELECT s.institution_id, s.share_percentage, s.partner_type,
+                s.board_member, i.institution_name
            FROM nolbir_flutter.institution_shareholders s
            JOIN nolbir_flutter.institutions i ON i.id = s.institution_id
           WHERE s.user_id = $1 AND s.is_active = true AND s.share_percentage > 0
@@ -63,42 +62,45 @@ function profileService(fastify) {
             [userId]
         );
 
-        // 3) Kurum çalışanı mı? (worker_institution_positions veya benzeri)
-        //    Pozisyon + kurum + rol bilgisi.
+        // 3) Kurum çalışanı mı? (worker_institution_positions)
         const { rows: employeeRows } = await pg().query(
-            `SELECT p.institution_id, i.name AS institution_name,
-                p.position_key, p.is_active
+            `SELECT p.institution_id, i.institution_name,
+                p.position_type, p.job_title, p.work_mode
            FROM nolbir_flutter.worker_institution_positions p
            JOIN nolbir_flutter.institutions i ON i.id = p.institution_id
           WHERE p.user_id = $1 AND p.is_active = true`,
             [userId]
         );
+    
 
-        // 4) Platform yöneticisi mi? — license_type=0 (sistem lisansı)
-        //    olan kurumun çalışanı/ortağı ise. institutions tablosunda
-        //    license_type doğrudan var mı yoksa institution_licenses
-        //    üzerinden mi geliyor, şemaya göre doğrulanmalı.
-        const { rows: platformAdminRows } = await pg().query(
-            `SELECT 1
-           FROM nolbir_flutter.institution_employees e
-           JOIN nolbir_flutter.institution_licenses l
-             ON l.institution_id = e.institution_id
-          WHERE e.user_id = $1
-            AND e.is_active = true
-            AND l.license_type = 0        -- PLATFORM lisansı (sistem)
-            AND l.is_active = true
-          LIMIT 1`,
+        // 4) İçerik/finansal moderatör — SQL fonksiyonlarından
+        const { rows: modRows } = await pg().query(
+            `SELECT
+            nolbir_flutter.fn_is_content_moderator($1)   AS is_content_moderator,
+            nolbir_flutter.fn_is_financial_moderator($1) AS is_financial_moderator,
+            nolbir_flutter.fn_is_moderator($1)           AS is_moderator,
+            nolbir_flutter.fn_is_platform_admin($1)      AS is_platform_admin`,
             [userId]
         );
-        const isPlatformAdmin = platformAdminRows.length > 0;
+        const mod = modRows[0] || {};
 
-        // 5) Moderatör mü? — ayrı bir tablo/rol varsa (ör. user_roles,
-        //    moderation_team) buradan okunur. Şemada görmedim; varsa ekle.
-        //    Şimdilik false.
-        const isModerator = false;
+        // Platform doğrulama yetkisi (3204 = VERIFICATION_LEVEL_GRANT)
+        const { rows: verPerm } = await pg().query(
+            `SELECT EXISTS (
+        SELECT 1 FROM unnest(
+            ARRAY(
+                SELECT i.id FROM nolbir_flutter.institutions i
+                JOIN nolbir_flutter.institution_licenses l ON l.institution_id = i.id
+                WHERE l.license_type IN (0,1,2) AND l.license_status = 0 AND i.is_active
+            )
+        ) AS inst_id
+        WHERE fn_user_has_permission($1, inst_id, 3204::smallint)
+    ) AS has`,
+            [userId]
+        );
+        const canVerifyUsers = verPerm[0]?.has === true;
 
         return {
-            // Worker bilgisi — cüzdan tipi 2 için gerekli
             worker: worker ? {
                 id: worker.id,
                 worker_name: worker.worker_name,
@@ -106,54 +108,38 @@ function profileService(fastify) {
                 rating: worker.rating != null ? Number(worker.rating) : null,
             } : null,
 
-            // Ortaklık bilgisi
             shareholdings: shareholderRows.map((r) => ({
                 institution_id: r.institution_id,
                 institution_name: r.institution_name,
                 share_percentage: Number(r.share_percentage),
+                partner_type: r.partner_type,
+                board_member: r.board_member,
             })),
 
-            // Çalışan bilgisi
             employments: employeeRows.map((r) => ({
                 institution_id: r.institution_id,
                 institution_name: r.institution_name,
-                position_key: r.position_key,
+                position_type: r.position_type,
+                job_title: r.job_title,
+                work_mode: r.work_mode,
             })),
-
-            // Yüksek seviye bayraklar — frontend'in hızlı kontrolü için
-            /*flags: {
-                is_worker: worker != null,
-                is_verified_worker: worker?.is_verified === true,
-                is_shareholder: shareholderRows.length > 0,
-                is_employee: employeeRows.length > 0,
-                is_platform_admin: isPlatformAdmin,
-                is_moderator: isModerator,
-            },*/
 
             flags: {
                 is_worker: worker != null,
                 is_verified_worker: worker?.is_verified === true,
                 is_shareholder: shareholderRows.length > 0,
                 is_employee: employeeRows.length > 0,
-                is_platform_admin: await pg().query(
-                    `SELECT fn_is_platform_admin($1) AS v`, [userId]
-                ).then(r => r.rows[0].v === true),
-                is_moderator: await pg().query(
-                    `SELECT fn_is_moderator($1) AS v`, [userId]
-                ).then(r => r.rows[0].v === true),
-                is_content_moderator: await pg().query(
-                    `SELECT fn_is_content_moderator($1) AS v`, [userId]
-                ).then(r => r.rows[0].v === true),
-                is_financial_moderator: await pg().query(
-                    `SELECT fn_is_financial_moderator($1) AS v`, [userId]
-                ).then(r => r.rows[0].v === true),
+                is_platform_admin: mod.is_platform_admin === true,
+                is_moderator: mod.is_moderator === true,
+                is_content_moderator: mod.is_content_moderator === true,
+                is_financial_moderator: mod.is_financial_moderator === true,
+                can_verify_users: canVerifyUsers,  
             },
 
-            // Cüzdan açma yetkileri — frontend'in wallet_type seçimi için
             wallet_capabilities: {
-                can_open_user_wallet: true,        // herkes
-                can_open_worker_wallet: worker != null,  // worker kaydı varsa
-                can_open_institution_wallet: false,      // kurum cüzdanı ayrı akış (institution_routes)
+                can_open_user_wallet: true,
+                can_open_worker_wallet: worker != null,
+                can_open_institution_wallet: false,
             },
         };
     }
