@@ -116,13 +116,25 @@ fastify.after(() => {
     // A. DEV & SYSTEM ROUTES
     // server.js — fastify.after(() => { ... }) içinde:
 
+    // server.js — fastify.after(() => { ... }) içinde:
+
     // A. DEV & SYSTEM ROUTES
     fastify.register(require('./src/routes/system_routes'), { prefix: '/api/v1/system' });
     fastify.register(require('./src/routes/auth_routes'));
-    fastify.register(require('./src/routes/media_routes'));
+    
+    fastify.register(require('./src/routes/media_upload_routes'));
+    fastify.register(require('./src/routes/media_dm_routes'));
+    fastify.register(require('./src/routes/media_second_hand_routes'));
+    fastify.register(require('./src/routes/media_gallery_routes'));
+    fastify.register(require('./src/routes/media_social_routes'));
+    fastify.register(require('./src/routes/media_search_routes'));
+    fastify.register(require('./src/routes/media_moderation_routes'));
+    fastify.register(require('./src/routes/media_friendship_routes'));
+    fastify.register(require('./src/routes/media_channel_routes'));
+    fastify.register(require('./src/routes/media_asset_routes')); 
+
     fastify.register(require('./src/routes/graph_routes'));
 
-    // B. INSTITUTION — konu bazlı rota dosyaları (institution_routes.js'ten bölündü)
     fastify.register(require('./src/routes/formation_routes'));
     fastify.register(require('./src/routes/institution_profile_routes'));
     fastify.register(require('./src/routes/partnership_routes'));
@@ -132,8 +144,7 @@ fastify.after(() => {
     fastify.register(require('./src/routes/approval_routes'));
     fastify.register(require('./src/routes/user_profile_routes'));
 
-    // C. MEVCUT DİĞER ROUTE'LAR (değişmez)
-    fastify.register(require('./src/routes/branch_routes'));          // şube CRUD (mevcut)
+    fastify.register(require('./src/routes/branch_routes'));
     fastify.register(require('./src/routes/department_routes'));
     fastify.register(require('./src/routes/position_routes'));
     fastify.register(require('./src/routes/permission_routes'));
@@ -142,10 +153,8 @@ fastify.after(() => {
     fastify.register(require('./src/routes/payroll_routes'));
     fastify.register(require('./src/routes/stock_routes'));
     fastify.register(require('./src/routes/production_routes'));
-    fastify.register(require('./src/routes/lifecycle_routes'));      // red/finalize/mutabakat (mevcut)
+    fastify.register(require('./src/routes/lifecycle_routes'));
     fastify.register(require('./src/routes/enum_routes'));
-
-    // institution_routes.js artık register edilmiyor — silinir
 
     if (process.env.NODE_ENV === 'development') {
         fastify.get('/api/dev/reset', async (request, reply) => {

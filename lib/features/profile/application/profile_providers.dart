@@ -131,7 +131,8 @@ class ProfileFeed extends _$ProfileFeed {
     );
 
     final result = ProfileModuleOrder.sort([
-      if (moderationCard != null) moderationCard,
+      ?moderationCard,
+      //if (moderationCard != null) moderationCard,
       headerCard,
       walletCard,
       ...nonHeaderCards,

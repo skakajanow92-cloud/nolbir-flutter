@@ -157,8 +157,11 @@ class DioAuthRepository implements AuthRepository {
         "email": email,
         "code": code,
         "password": password,
+        // ignore: use_null_aware_elements
         if (userName != null) "user_name": userName,
+        // ignore: use_null_aware_elements
         if (fullName != null) "full_name": fullName,
+        // ignore: use_null_aware_elements
         if (phoneNo != null) "phone_no": phoneNo,
         if (birthDate != null) "birth_date": birthDate,
         if (gender != null) "gender": gender,

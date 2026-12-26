@@ -6,7 +6,6 @@ import '../../../core/network/enum_providers.dart';
 import '../../../models/feed_card/feed_card.dart';
 import '../../../models/wallet.dart';
 import '../../../core/utils/formatters.dart';
-import '../../verification/widgets/verification_profile_card_view.dart';
 import '../application/profile_providers.dart';
 
 /// Cüzdan Profili — ikinci profil modülü.
