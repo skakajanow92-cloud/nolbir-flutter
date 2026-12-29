@@ -2,6 +2,8 @@ function assetService(fastify) {
     const pg = () => fastify.pg;
     const files = () => fastify.files;
 
+    const { hlsUrlFor } = require('./helper');
+
     // DM thread'de kullanıcı bu asset'i görebilir mi?
     async function isUserAllowedPrivate(requesterUserId, assetId) {
         const { rows } = await pg().query(
@@ -42,16 +44,19 @@ function assetService(fastify) {
         } else if (isPrivate) {
             // Private: sahibi veya DM thread katılımcısı görebilir
             const allowed = owner === requesterUserId
-                || (await isUserAllowedPrivate(requesterUserId, r.id)); 
+                || (await isUserAllowedPrivate(requesterUserId, r.id));
             if (!allowed) {
                 throw Object.assign(new Error('Bu medyaya erişim yetkiniz yok.'), { statusCode: 403 });
             }
             url = await files().asset.getUrl(r.id, { requesterUserId, canRead: () => true });
         }
 
+        const hlsUrl = hlsUrlFor(r);
+
         return {
             asset_id: r.id,
-            url: url.url,
+            url: hlsUrl ?? url.url,
+            is_hls: !!hlsUrl,
             public: url.public,
             expires_in: url.expiresIn,
             ready: Number(r.scan_result) === 1 && Number(r.media_status) === 1,

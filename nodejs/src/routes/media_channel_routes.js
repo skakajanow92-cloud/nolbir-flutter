@@ -305,6 +305,31 @@ async function mediaChannelRoutes(fastify) {
             });
         }
     });
+
+    // GET /api/v1/media/playlists/:playlistId/items — playlist videoları
+    fastify.get('/api/v1/media/playlists/:playlistId/items', async (req, reply) => {
+        try {
+            let requesterUserId = null;
+            if (req.headers.authorization) {
+                try {
+                    const payload = await req.jwtVerify();
+                    requesterUserId = payload.sub;
+                } catch { /* yoksay */ }
+            }
+            const out = await svc.listPlaylistItems({
+                playlistId: req.params.playlistId,
+                requesterUserId,
+                limit: req.query.limit,
+                cursor: req.query.cursor,
+            });
+            return sendResponse(reply, { statusCode: 200, message: 'OK', data: out });
+        } catch (err) {
+            return sendResponse(reply, {
+                statusCode: err.statusCode || 500, message: err.message,
+                error: err.code ? { code: err.code } : undefined,
+            });
+        }
+    });
 }
 
 module.exports = mediaChannelRoutes;

@@ -11,6 +11,7 @@ ffmpeg subprocess ile çağrılır; ana event loop bloklanmaz.
 import asyncio
 import json
 import logging
+import math
 import os
 import re
 import shutil
@@ -28,6 +29,11 @@ FFMPEG = os.getenv("FFMPEG_BIN", "ffmpeg")
 FFPROBE = os.getenv("FFPROBE_BIN", "ffprobe")
 HLS_SEGMENT_SECONDS = int(os.getenv("HLS_SEGMENT_SECONDS", "6"))
 TRANSCODE_TIMEOUT = int(os.getenv("TRANSCODE_TIMEOUT", "600"))  # 10 dk
+
+# Ses standartlaştırma (EBU R128 / loudnorm)
+LOUDNESS_I = float(os.getenv("LOUDNESS_I", "-14"))      # hedef LUFS
+LOUDNESS_TP = float(os.getenv("LOUDNESS_TP", "-1.5"))   # tepe sınırı (dBTP)
+LOUDNESS_LRA = float(os.getenv("LOUDNESS_LRA", "11"))   # dinamik aralık
 
 # media_assets.transcoding_status kodları
 TC_PENDING = 0
@@ -120,11 +126,14 @@ class MediaTranscodeWorker:
                 # 3) ffprobe ile süre
                 duration = await self._probe_duration(input_path)
 
+                # 3b) Ses seviyesini ölç (ses yoksa veya sessizse None)
+                audio_filter = await self._build_loudnorm_filter(input_path)
+
                 # 4) HLS'e çevir (ffmpeg subprocess)
                 hls_dir = tmpdir / "hls"
                 hls_dir.mkdir()
                 master_playlist = hls_dir / "master.m3u8"
-                await self._run_ffmpeg_hls(input_path, master_playlist, hls_dir)
+                await self._run_ffmpeg_hls(input_path, master_playlist, hls_dir, audio_filter)
 
                 # 5) Thumbnail üret (manuel thumbnail varsa atla)
                 thumbnail_path = tmpdir / "thumbnail.jpg"
@@ -185,7 +194,50 @@ class MediaTranscodeWorker:
         except ValueError:
             return 0.0
 
-    async def _run_ffmpeg_hls(self, input_path: Path, master_path: Path, out_dir: Path) -> None:
+    async def _build_loudnorm_filter(self, input_path: Path) -> str | None:
+        """
+        1. geçiş: sesi ölçer, 2. geçişte kullanılacak loudnorm filtresini döner.
+        Ses akışı yoksa veya tamamen sessizse None döner (filtre uygulanmaz).
+        """
+        target = f"loudnorm=I={LOUDNESS_I}:TP={LOUDNESS_TP}:LRA={LOUDNESS_LRA}"
+        proc = await asyncio.create_subprocess_exec(
+            FFMPEG, "-hide_banner", "-nostats", "-i", str(input_path),
+            "-map", "0:a:0?", "-vn", "-sn", "-dn",
+            "-af", f"{target}:print_format=json",
+            "-f", "null", "-",
+            stdout=asyncio.subprocess.DEVNULL,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        try:
+            _, stderr = await asyncio.wait_for(proc.communicate(), timeout=TRANSCODE_TIMEOUT)
+        except asyncio.TimeoutError:
+            proc.kill()
+            await proc.wait()
+            raise RuntimeError("ses ölçümü zaman aşımı")
+
+        match = re.search(r'\{[^{}]*"input_i"[^{}]*\}', stderr.decode(errors="replace"))
+        if not match:
+            log.info("Ses ölçülemedi (ses akışı olmayabilir): %s", input_path)
+            return None
+
+        m = json.loads(match.group(0))
+        keys = ("input_i", "input_tp", "input_lra", "input_thresh", "target_offset")
+        if not all(math.isfinite(float(m[k])) for k in keys):
+            log.info("Ses sessiz, standartlaştırma atlandı: %s", input_path)
+            return None
+
+        log.info("Ses ölçümü: %s LUFS → hedef %s LUFS", m["input_i"], LOUDNESS_I)
+        return (
+            f"{target}"
+            f":measured_I={m['input_i']}:measured_TP={m['input_tp']}"
+            f":measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}"
+            f":offset={m['target_offset']}:linear=true"
+        )
+
+    async def _run_ffmpeg_hls(
+        self, input_path: Path, master_path: Path, out_dir: Path,
+        audio_filter: str | None = None,
+    ) -> None:
         """
         HLS segmentasyonu:
         - 720p (max) ve 480p (max) iki varyant
@@ -198,6 +250,8 @@ class MediaTranscodeWorker:
             FFMPEG, "-y", "-i", str(input_path),
             "-c:v", "libx264", "-preset", "fast", "-crf", "23",
             "-c:a", "aac", "-b:a", "128k",
+            # loudnorm içeride 192 kHz'e çıkar; -ar 48000 ile geri indirilir
+            *(["-af", audio_filter, "-ar", "48000"] if audio_filter else []),
             "-vf", "scale='min(1280,iw)':-2",  # 720p max
             "-hls_time", str(HLS_SEGMENT_SECONDS),
             "-hls_list_size", "0",
@@ -249,7 +303,8 @@ class MediaTranscodeWorker:
         import io
         await asyncio.to_thread(
             minio.put_object, bucket, key, io.BytesIO(data), len(data),
-            content_type="application/octet-stream",
+            content_type={".m3u8": "application/vnd.apple.mpegurl", ".ts": "video/mp2t",
+                ".jpg": "image/jpeg"}.get(Path(key).suffix, "application/octet-stream"),
         )
 
     async def _update(

@@ -7,6 +7,7 @@ import '../../../core/media/video_player_dialog.dart';
 import '../../../models/feed_card/feed_card.dart';
 import '../../../models/channel.dart';
 import '../../../core/utils/formatters.dart';
+import '../../../models/product_card/youtube_feed_card.dart';
 import '../application/profile_providers.dart';
 import '../application/social_providers.dart';
 
@@ -447,6 +448,29 @@ class _ChannelDetailSheetState extends ConsumerState<ChannelDetailSheet> {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
+                    icon: const Icon(Icons.playlist_play, size: 14),
+                    label: const Text("Oynatma Listesi"),
+                    onPressed: () => _openPlaylistsDialog(context),
+                  ),
+                  const SizedBox(width: 6),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: ChannelsProfileCardView.moduleAccent,
+                      side: BorderSide(
+                        color: ChannelsProfileCardView.moduleAccent.withValues(
+                          alpha: 0.5,
+                        ),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
+                      minimumSize: const Size(0, 30),
+                      textStyle: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                     icon: const Icon(Icons.upload_file_outlined, size: 14),
                     label: const Text("Video Yükle"),
                     onPressed: () => _openUploadDialog(context),
@@ -481,6 +505,13 @@ class _ChannelDetailSheetState extends ConsumerState<ChannelDetailSheet> {
     return showDialog<void>(
       context: context,
       builder: (ctx) => _UploadVideoDialog(channel: widget.channel),
+    );
+  }
+
+  Future<void> _openPlaylistsDialog(BuildContext context) {
+    return showDialog<void>(
+      context: context,
+      builder: (ctx) => _PlaylistsDialog(channel: widget.channel),
     );
   }
 }
@@ -906,6 +937,795 @@ class _UploadVideoDialogState extends ConsumerState<_UploadVideoDialog> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+// ============================================================
+// OYNATMA LİSTELERİ DİALOGU (seviye 1)
+// ============================================================
+class _PlaylistsDialog extends ConsumerStatefulWidget {
+  final Channel channel;
+  const _PlaylistsDialog({required this.channel});
+
+  @override
+  ConsumerState<_PlaylistsDialog> createState() => _PlaylistsDialogState();
+}
+
+class _PlaylistsDialogState extends ConsumerState<_PlaylistsDialog> {
+  List<Map<String, dynamic>> _playlists = [];
+  bool _loading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final repo = ref.read(socialRepositoryProvider);
+      final items = await repo.listChannelPlaylists(widget.channel.id);
+      if (!mounted) return;
+      setState(() {
+        _playlists = items;
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.toString();
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _openCreateDialog() async {
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => _CreatePlaylistDialog(channel: widget.channel),
+    );
+    if (mounted) _load();
+  }
+
+  Future<void> _openPlaylistDetail(Map<String, dynamic> playlist) async {
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) =>
+          _PlaylistDetailDialog(channel: widget.channel, playlist: playlist),
+    );
+    if (mounted) _load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: const Color(0xFF151C1E),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxHeight: 560, maxWidth: 460),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 12, 8),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.playlist_play,
+                    color: ChannelsProfileCardView.moduleAccent,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      "Oynatma Listeleri — ${widget.channel.name}",
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close, color: Colors.white54),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: ChannelsProfileCardView.moduleAccent,
+                    side: BorderSide(
+                      color: ChannelsProfileCardView.moduleAccent.withValues(
+                        alpha: 0.5,
+                      ),
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                  ),
+                  icon: const Icon(Icons.add, size: 18),
+                  label: const Text("Yeni Oynatma Listesi Oluştur"),
+                  onPressed: _openCreateDialog,
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            const Divider(color: Colors.white12, height: 1),
+            Expanded(
+              child: _loading
+                  ? const Center(child: CircularProgressIndicator())
+                  : _error != null
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(
+                          'Listeler alınamadı: $_error',
+                          style: const TextStyle(
+                            color: Colors.redAccent,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                    )
+                  : _playlists.isEmpty
+                  ? const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Text(
+                          'Henüz oynatma listesi yok.',
+                          style: TextStyle(color: Colors.white54, fontSize: 13),
+                        ),
+                      ),
+                    )
+                  : ListView.separated(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      itemCount: _playlists.length,
+                      separatorBuilder: (_, _) =>
+                          const Divider(color: Colors.white12, height: 1),
+                      itemBuilder: (_, i) {
+                        final p = _playlists[i];
+                        final name = p['playlist_name'] as String? ?? '';
+                        final itemCount =
+                            (p['item_count'] as num?)?.toInt() ?? 0;
+                        return ListTile(
+                          leading: const Icon(
+                            Icons.playlist_play,
+                            color: Colors.white54,
+                            size: 20,
+                          ),
+                          title: Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          subtitle: Text(
+                            '$itemCount video',
+                            style: const TextStyle(
+                              color: Colors.white54,
+                              fontSize: 11,
+                            ),
+                          ),
+                          trailing: const Icon(
+                            Icons.chevron_right,
+                            color: Colors.white38,
+                            size: 18,
+                          ),
+                          onTap: () => _openPlaylistDetail(p),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CreatePlaylistDialog extends ConsumerStatefulWidget {
+  final Channel channel;
+  const _CreatePlaylistDialog({required this.channel});
+
+  @override
+  ConsumerState<_CreatePlaylistDialog> createState() =>
+      _CreatePlaylistDialogState();
+}
+
+class _CreatePlaylistDialogState extends ConsumerState<_CreatePlaylistDialog> {
+  final _nameController = TextEditingController();
+  final _descController = TextEditingController();
+  bool _submitting = false;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _descController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final name = _nameController.text.trim();
+    if (name.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Oynatma listesi adı zorunlu')),
+      );
+      return;
+    }
+    setState(() => _submitting = true);
+    try {
+      final repo = ref.read(socialRepositoryProvider);
+      await repo.createPlaylist(
+        channelId: widget.channel.id,
+        playlistName: name,
+        description: _descController.text.trim().isEmpty
+            ? null
+            : _descController.text.trim(),
+      );
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Oynatma listesi oluşturuldu')),
+      );
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Oluşturulamadı: $e')));
+      }
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: const Color(0xFF151C1E),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.add,
+                    color: ChannelsProfileCardView.moduleAccent,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Text(
+                      "Yeni Oynatma Listesi",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close, color: Colors.white54),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _nameController,
+                style: const TextStyle(color: Colors.white),
+                decoration: const InputDecoration(
+                  labelText: "Liste adı",
+                  labelStyle: TextStyle(color: Colors.white54),
+                ),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: _descController,
+                style: const TextStyle(color: Colors.white),
+                maxLines: 2,
+                decoration: const InputDecoration(
+                  labelText: "Açıklama (opsiyonel)",
+                  labelStyle: TextStyle(color: Colors.white54),
+                ),
+              ),
+              const SizedBox(height: 16),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: ChannelsProfileCardView.moduleAccent,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+                onPressed: _submitting ? null : _submit,
+                child: _submitting
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Text("Oluştur"),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ============================================================
+// OYNATMA LİSTESİ DETAY DİALOGU (seviye 2)
+// ============================================================
+class _PlaylistDetailDialog extends ConsumerStatefulWidget {
+  final Channel channel;
+  final Map<String, dynamic> playlist;
+
+  const _PlaylistDetailDialog({required this.channel, required this.playlist});
+
+  @override
+  ConsumerState<_PlaylistDetailDialog> createState() =>
+      _PlaylistDetailDialogState();
+}
+
+class _PlaylistDetailDialogState extends ConsumerState<_PlaylistDetailDialog> {
+  final List<LongVideoItem> _videos = [];
+  bool _loading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final repo = ref.read(socialRepositoryProvider);
+      final out = await repo.listPlaylistItems(
+        widget.playlist['playlist_id'] as String,
+      );
+      final items = (out['items'] as List?) ?? const [];
+      final videos = items
+          .whereType<Map>()
+          .map((m) => LongVideoItem.fromJson(Map<String, dynamic>.from(m)))
+          .toList();
+      if (!mounted) return;
+      setState(() {
+        _videos
+          ..clear()
+          ..addAll(videos);
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.toString();
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _openAddVideoDialog() async {
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => _AddVideoToPlaylistDialog(
+        channel: widget.channel,
+        playlistId: widget.playlist['playlist_id'] as String,
+      ),
+    );
+    if (mounted) _load();
+  }
+
+  void _openVideo(LongVideoItem video) {
+    if (video.videoUrl.isEmpty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Video henüz işlenmedi')));
+      return;
+    }
+    showDialog<void>(
+      context: context,
+      builder: (_) =>
+          VideoPlayerDialog(videoUrl: video.videoUrl, title: video.title),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final name = widget.playlist['playlist_name'] as String? ?? '';
+    return Dialog(
+      backgroundColor: const Color(0xFF151C1E),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxHeight: 580, maxWidth: 480),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 12, 8),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.playlist_play,
+                    color: ChannelsProfileCardView.moduleAccent,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close, color: Colors.white54),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: ChannelsProfileCardView.moduleAccent,
+                    side: BorderSide(
+                      color: ChannelsProfileCardView.moduleAccent.withValues(
+                        alpha: 0.5,
+                      ),
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                  ),
+                  icon: const Icon(Icons.add, size: 18),
+                  label: const Text("Video Ekle"),
+                  onPressed: _openAddVideoDialog,
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            const Divider(color: Colors.white12, height: 1),
+            Expanded(
+              child: _loading
+                  ? const Center(child: CircularProgressIndicator())
+                  : _error != null
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(
+                          'Videolar alınamadı: $_error',
+                          style: const TextStyle(
+                            color: Colors.redAccent,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                    )
+                  : _videos.isEmpty
+                  ? const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Text(
+                          'Bu listede henüz video yok.',
+                          style: TextStyle(color: Colors.white54, fontSize: 13),
+                        ),
+                      ),
+                    )
+                  : ListView.separated(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      itemCount: _videos.length,
+                      separatorBuilder: (_, _) =>
+                          const Divider(color: Colors.white12, height: 1),
+                      itemBuilder: (_, i) {
+                        final v = _videos[i];
+                        return ListTile(
+                          leading: v.thumbnailUrl.isNotEmpty
+                              ? ClipRRect(
+                                  borderRadius: BorderRadius.circular(6),
+                                  child: Image.network(
+                                    v.thumbnailUrl,
+                                    width: 72,
+                                    height: 40,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, _, _) => Container(
+                                      width: 72,
+                                      height: 40,
+                                      color: Colors.white10,
+                                      child: const Icon(
+                                        Icons.play_circle_outline,
+                                        color: Colors.white24,
+                                        size: 18,
+                                      ),
+                                    ),
+                                  ),
+                                )
+                              : Container(
+                                  width: 72,
+                                  height: 40,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white10,
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: const Icon(
+                                    Icons.play_circle_outline,
+                                    color: Colors.white24,
+                                    size: 18,
+                                  ),
+                                ),
+                          title: Text(
+                            v.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          subtitle: Text(
+                            '${formatCompactCount(v.viewCount)} görüntülenme',
+                            style: const TextStyle(
+                              color: Colors.white54,
+                              fontSize: 11,
+                            ),
+                          ),
+                          onTap: () => _openVideo(v),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ============================================================
+// PLAYLİST'E VİDEO EKLEME DİALOGU
+// ============================================================
+class _AddVideoToPlaylistDialog extends ConsumerStatefulWidget {
+  final Channel channel;
+  final String playlistId;
+
+  const _AddVideoToPlaylistDialog({
+    required this.channel,
+    required this.playlistId,
+  });
+
+  @override
+  ConsumerState<_AddVideoToPlaylistDialog> createState() =>
+      _AddVideoToPlaylistDialogState();
+}
+
+class _AddVideoToPlaylistDialogState
+    extends ConsumerState<_AddVideoToPlaylistDialog> {
+  final List<ChannelVideo> _videos = [];
+  bool _loading = true;
+  String? _error;
+  String? _addingVideoId;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final repo = ref.read(socialRepositoryProvider);
+      final out = await repo.listChannelVideos(widget.channel.id, limit: 50);
+      final items = (out['items'] as List?) ?? const [];
+      final videos = items
+          .whereType<Map>()
+          .map((m) => ChannelVideo.fromJson(Map<String, dynamic>.from(m)))
+          .toList();
+      if (!mounted) return;
+      setState(() {
+        _videos
+          ..clear()
+          ..addAll(videos);
+        _loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.toString();
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _add(ChannelVideo video) async {
+    setState(() => _addingVideoId = video.id);
+    try {
+      final repo = ref.read(socialRepositoryProvider);
+      await repo.addPlaylistItem(
+        playlistId: widget.playlistId,
+        videoId: video.id,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Video listeye eklendi')));
+      Navigator.of(context).pop();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Eklenemedi: $e')));
+      }
+    } finally {
+      if (mounted) setState(() => _addingVideoId = null);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: const Color(0xFF151C1E),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxHeight: 520, maxWidth: 460),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 12, 8),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.add,
+                    color: ChannelsProfileCardView.moduleAccent,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Text(
+                      "Listeye Video Ekle",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close, color: Colors.white54),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(color: Colors.white12, height: 1),
+            Expanded(
+              child: _loading
+                  ? const Center(child: CircularProgressIndicator())
+                  : _error != null
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(
+                          'Videolar alınamadı: $_error',
+                          style: const TextStyle(
+                            color: Colors.redAccent,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ),
+                    )
+                  : _videos.isEmpty
+                  ? const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Text(
+                          'Kanalda video yok.',
+                          style: TextStyle(color: Colors.white54, fontSize: 13),
+                        ),
+                      ),
+                    )
+                  : ListView.separated(
+                      padding: const EdgeInsets.symmetric(vertical: 4),
+                      itemCount: _videos.length,
+                      separatorBuilder: (_, _) =>
+                          const Divider(color: Colors.white12, height: 1),
+                      itemBuilder: (_, i) {
+                        final v = _videos[i];
+                        final adding = _addingVideoId == v.id;
+                        return ListTile(
+                          leading:
+                              v.thumbnailUrl != null &&
+                                  v.thumbnailUrl!.isNotEmpty
+                              ? ClipRRect(
+                                  borderRadius: BorderRadius.circular(6),
+                                  child: Image.network(
+                                    v.thumbnailUrl!,
+                                    width: 72,
+                                    height: 40,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, _, _) => Container(
+                                      width: 72,
+                                      height: 40,
+                                      color: Colors.white10,
+                                      child: const Icon(
+                                        Icons.play_circle_outline,
+                                        color: Colors.white24,
+                                        size: 18,
+                                      ),
+                                    ),
+                                  ),
+                                )
+                              : Container(
+                                  width: 72,
+                                  height: 40,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white10,
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: const Icon(
+                                    Icons.play_circle_outline,
+                                    color: Colors.white24,
+                                    size: 18,
+                                  ),
+                                ),
+                          title: Text(
+                            v.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          trailing: adding
+                              ? const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.add_circle_outline,
+                                  color: Colors.white54,
+                                  size: 20,
+                                ),
+                          onTap: adding ? null : () => _add(v),
+                        );
+                      },
+                    ),
+            ),
+          ],
         ),
       ),
     );

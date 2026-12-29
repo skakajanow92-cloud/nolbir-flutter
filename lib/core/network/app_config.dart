@@ -17,6 +17,10 @@ class AppConfig {
 
   static String get mainApiUrl => "http://$_localIp:3000";
 
+  /// '/api/v1/...' gibi göreli yolları tamamlar, tam adreslere dokunmaz.
+  static String resolveUrl(String url) =>
+      Uri.parse(mainApiUrl).resolve(url).toString();
+
   // İleride ikinci bir servis (ör. medya/CDN, AI, ödeme) eklendiğinde
   // buraya yeni bir getter eklemek yeterli — ApiClient tarafı değişmez.
   // static String get mediaApiUrl => ...

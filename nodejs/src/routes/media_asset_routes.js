@@ -29,6 +29,36 @@ async function mediaAssetRoutes(fastify) {
             });
         }
     });
+
+    fastify.get('/api/v1/media/:assetId/hls/:fileName', {
+        // Her segment ayrı istek olduğu için global 300/dk sınırı yetmez
+        config: { rateLimit: { max: 3000, timeWindow: '1 minute' } },
+    }, async (req, reply) => {
+        const { assetId, fileName } = req.params;
+        const notFound = () => sendResponse(reply, { statusCode: 404, message: 'Bulunamadı.' });
+
+        if (!/^[0-9a-f-]{36}$/i.test(assetId) || !/^(index\.m3u8|segment_\d+\.ts)$/.test(fileName)) {
+            return notFound();
+        }
+        const { rows } = await fastify.pg.query(
+            `SELECT 1 FROM nolbir_flutter.media_assets
+             WHERE id = $1 AND minio_bucket = 2 AND media_status = 1 AND transcoding_status = 2`,
+            [assetId]
+        );
+        if (!rows[0]) return notFound();
+
+        try {
+            const stream = await fastify.files.asset.getHlsStream(assetId, fileName);
+            reply.header('Content-Type', fileName.endsWith('.m3u8')
+                ? 'application/vnd.apple.mpegurl' : 'video/mp2t');
+            reply.header('Cache-Control', 'public, max-age=300');
+            reply.header('Cross-Origin-Resource-Policy', 'cross-origin');
+            return reply.send(stream);
+        } catch (err) {
+            if (err.code === 'NoSuchKey') return notFound();
+            throw err;
+        }
+    });
 }
 
 module.exports = mediaAssetRoutes;

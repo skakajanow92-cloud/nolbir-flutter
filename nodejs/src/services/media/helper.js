@@ -90,10 +90,19 @@ function decodeCursor(cursor) {
     }
 }
 
+/// Public ve transcode'u bitmiş video için HLS adresi, değilse null.
+/// Public ve transcode'u bitmiş video için göreli HLS yolu, değilse null.
+function hlsUrlFor(r) {
+    if (Number(r.minio_bucket) !== 2 || Number(r.media_status) !== 1
+        || Number(r.transcoding_status) !== 2) return null;
+    return `/api/v1/media/${r.id}/hls/index.m3u8`;
+}
+
 /// Medya asset'lerinin bucket/minio bilgisini Postgres'ten toplu oku.
 /// `files` fastify.files, `pg` fastify.pg.
 async function fetchAssetUrls(pg, files, assetIds, { requesterUserId, allowPrivate }) {
     if (!assetIds || assetIds.length === 0) return {};
+
     const { rows } = await pg.query(
         `SELECT id, owner_user_id, category, minio_bucket, minio_object_key,
                 scan_result, media_status, transcoding_status, thumbnail_object_key
@@ -124,9 +133,12 @@ async function fetchAssetUrls(pg, files, assetIds, { requesterUserId, allowPriva
             // fastify.log.warn — çağıran loglar
         }
 
+        const hlsUrl = hlsUrlFor(r);
+
         result[r.id] = {
             asset_id: r.id,
-            url,
+            url: hlsUrl ?? url,
+            is_hls: !!hlsUrl,
             bucket,
             ready: Number(r.scan_result) === 1 && Number(r.media_status) === 1,
             transcoding_status: Number(r.transcoding_status),
@@ -145,5 +157,5 @@ module.exports = {
     CAT, PURPOSE, ALLOWED_MIME, LIMITS,
     MAX_FEED_LIMIT, DEFAULT_FEED_LIMIT,
     assertUserActive, encodeCursor, decodeCursor,
-    fetchAssetUrls
+    fetchAssetUrls, hlsUrlFor
 };

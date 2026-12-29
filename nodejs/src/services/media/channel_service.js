@@ -463,6 +463,80 @@ function channelService(fastify, upload) {
         };
     }
 
+    // Playlist'teki videoları listele
+    async function listPlaylistItems({ playlistId, requesterUserId, limit, cursor }) {
+        const lim = Math.min(50, Math.max(1, Number(limit) || 50));
+        const decoded = decodeCursor(cursor);
+
+        // Playlist erişim kontrolü (kanal sahibi veya public playlist)
+        const { rows: chk } = await pg().query(
+            `SELECT p.channel_id, p.playlist_visibility, c.owner_user_id
+             FROM nolbir_flutter.channel_playlists p
+             JOIN nolbir_flutter.channels c ON c.id = p.channel_id
+             WHERE p.id = $1 AND p.is_active = true`,
+            [playlistId]
+        );
+        if (!chk[0]) throw Object.assign(new Error('Oynatma listesi bulunamadı.'), { statusCode: 404 });
+        const isOwner = Number(chk[0].owner_user_id) === requesterUserId;
+        if (Number(chk[0].playlist_visibility) === 2 && !isOwner) {
+            throw Object.assign(new Error('Bu oynatma listesi özel.'), { statusCode: 403 });
+        }
+
+        const conds = ['pi.playlist_id = $1', 'v.video_status = 1'];
+        const params = [playlistId];
+        let i = 2;
+        if (decoded) {
+            conds.push(`pi.added_at < $${i++}`);
+            params.push(decoded.createdAt);
+        }
+        params.push(lim + 1);
+
+        const { rows } = await pg().query(
+            `SELECT pi.id AS playlist_item_id, pi.sort_order, pi.added_at,
+                    v.id AS video_id, v.media_asset_id, v.title, v.description,
+                    v.duration_seconds, v.view_count, v.like_count, v.comment_count,
+                    v.published_at
+             FROM nolbir_flutter.channel_playlist_items pi
+             JOIN nolbir_flutter.channel_videos v ON v.id = pi.video_id
+             WHERE ${conds.join(' AND ')}
+             ORDER BY pi.sort_order ASC, pi.added_at DESC
+             LIMIT $${i}`,
+            params
+        );
+
+        const hasMore = rows.length > lim;
+        const page = hasMore ? rows.slice(0, lim) : rows;
+        const assetIds = page.map((v) => v.media_asset_id).filter(Boolean);
+        const assetMap = await fetchAssetUrls(pg(), files(), assetIds, { requesterUserId });
+
+        let nextCursor = null;
+        if (hasMore && page.length > 0) {
+            const last = page[page.length - 1];
+            nextCursor = encodeCursor(last.added_at, last.playlist_item_id);
+        }
+
+        return {
+            items: page.map((v) => ({
+                playlist_item_id: Number(v.playlist_item_id),
+                sort_order: Number(v.sort_order),
+                added_at: v.added_at,
+                video_id: v.video_id,
+                title: v.title,
+                description: v.description,
+                duration_seconds: v.duration_seconds ? Number(v.duration_seconds) : null,
+                view_count: Number(v.view_count),
+                like_count: Number(v.like_count),
+                comment_count: Number(v.comment_count),
+                published_at: v.published_at,
+                media: assetMap[v.media_asset_id] || { asset_id: v.media_asset_id, url: null, ready: false },
+                thumbnail_url: assetMap[v.media_asset_id]?.thumbnail_url ?? null,
+            })),
+            count: page.length,
+            next_cursor: nextCursor,
+            has_more: hasMore,
+        };
+    }
+
     // Video akışı — login: abone kanallar öncelikli (published_at DESC),
     // login değil: popüler videolar (view_count DESC)
     async function listVideoFeed({ requesterUserId, limit, cursor }) {
@@ -576,7 +650,7 @@ function channelService(fastify, upload) {
         uploadChannelVideo, listChannelVideos, getChannelVideo,
         subscribeChannel, unsubscribeChannel, listMySubscriptions,
         createPlaylist, addPlaylistItem, listChannelPlaylists,
-        listVideoFeed
+        listVideoFeed, listPlaylistItems
     };
 }
 

@@ -77,6 +77,22 @@ class ApiClient {
     return instance;
   }
 
+  /// Cevaptaki göreli medya yollarını tam adrese çevirir.
+  dynamic _resolveMediaUrls(dynamic v) {
+    if (v is String) {
+      return v.startsWith('/api/v1/media/')
+          ? Uri.parse(baseUrl).resolve(v).toString()
+          : v;
+    }
+    if (v is List) return v.map(_resolveMediaUrls).toList();
+    if (v is Map) {
+      return v.map<String, dynamic>(
+        (k, val) => MapEntry(k as String, _resolveMediaUrls(val)),
+      );
+    }
+    return v;
+  }
+
   void _setupInterceptors() {
     dio.interceptors.add(
       InterceptorsWrapper(
@@ -106,7 +122,7 @@ class ApiClient {
           if (body is Map<String, dynamic> &&
               body.containsKey('success') &&
               body.containsKey('data')) {
-            response.data = body['data'];
+            response.data = _resolveMediaUrls(body['data']);
           }
           handler.next(response);
         },

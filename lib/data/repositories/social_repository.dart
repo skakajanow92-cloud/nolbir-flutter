@@ -293,4 +293,60 @@ class SocialRepository {
     );
     return Map<String, dynamic>.from(response.data!);
   }
+
+  // ============================================================
+  // CHANNEL PLAYLISTS
+  // ============================================================
+  Future<Map<String, dynamic>> createPlaylist({
+    required String channelId,
+    required String playlistName,
+    String? description,
+    int visibility = 0,
+  }) async {
+    final response = await _client.post<Map<String, dynamic>>(
+      '$_base/channels/$channelId/playlists',
+      data: {
+        'playlist_name': playlistName,
+        if (description != null) 'description': description,
+        'visibility': visibility,
+      },
+    );
+    return Map<String, dynamic>.from(response.data!);
+  }
+
+  Future<List<Map<String, dynamic>>> listChannelPlaylists(
+    String channelId,
+  ) async {
+    final response = await _client.get<Map<String, dynamic>>(
+      '$_base/channels/$channelId/playlists',
+    );
+    return ((response.data!['items'] as List?) ?? const [])
+        .whereType<Map>()
+        .map((m) => Map<String, dynamic>.from(m))
+        .toList();
+  }
+
+  Future<void> addPlaylistItem({
+    required String playlistId,
+    required String videoId,
+    int sortOrder = 0,
+  }) async {
+    await _client.post(
+      '$_base/playlists/$playlistId/items',
+      data: {'video_id': videoId, 'sort_order': sortOrder},
+    );
+  }
+
+  Future<Map<String, dynamic>> listPlaylistItems(
+    String playlistId, {
+    int limit = 50,
+    String? cursor,
+  }) async {
+    final response = await _client.get<Map<String, dynamic>>(
+      '$_base/playlists/$playlistId/items',
+      // ignore: use_null_aware_elements
+      query: {'limit': limit, if (cursor != null) 'cursor': cursor},
+    );
+    return Map<String, dynamic>.from(response.data!);
+  }
 }

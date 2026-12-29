@@ -46,7 +46,6 @@ class MediaCleanupScheduler:
     async def _loop(self):
         # Başlangıçta 30 sn bekle (DB bağlantısı otursun)
         try:
-            await asyncio.wait_for(self._stopping.wait(), timeout=30)
             return
         except asyncio.TimeoutError:
             pass
@@ -87,6 +86,10 @@ class MediaCleanupScheduler:
                 minio = await self.conn.minio
                 for r in rows:
                     try:
+                        objs = await asyncio.to_thread(lambda: list(minio.list_objects(
+                            "media-hls", prefix=f"{r['o_media_asset_id']}/", recursive=True)))
+                        for o in objs:
+                            await asyncio.to_thread(minio.remove_object, "media-hls", o.object_name)
                         bucket = BUCKET_CODE_TO_NAME.get(int(r["o_bucket_code"]))
                         if bucket:
                             await asyncio.to_thread(

@@ -70,6 +70,7 @@ class MediaWorkerRegistry:
                 # kendi argümanlarıyla oluşturuyor. Python tarafı kuyruğu
                 # YENİDEN DEKLARE ETMEMELİ (x-dead-letter-exchange vs. uyuşmazlığı
                 # → PRECONDITION_FAILED). passive=True ile sadece "var mı" kontrolü yap.
+                await self.channel.set_qos(prefetch_count=prefetch)
                 queue = await self.channel.declare_queue(queue_name, passive=True)
                 await queue.consume(self._wrap(handler, queue_name), no_ack=False)
                 log.info("Media kuyruğu dinleniyor: %s (prefetch=%d)", queue_name, prefetch)
