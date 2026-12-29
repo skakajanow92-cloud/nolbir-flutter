@@ -174,7 +174,7 @@ INSERT INTO sync_routing_rules (table_name, target_systems, notes) VALUES
     ('social_story_views', ARRAY[0], 'Story görüntüleme okuma kopyası'),
     ('user_gallery_photos', ARRAY[0], 'Galeri fotoğrafları okuma kopyası'),
     ('second_hand_listing_media', ARRAY[0], 'İkinci el ilan medya bağlantı okuma kopyası'),
-    ('user_follows', ARRAY[0], 'Takip ilişkisi okuma kopyası (feed için)'),
+    ('user_follows', ARRAY[0,1], 'Takip ilişkisi okuma kopyası (feed için) +  graf ilişkisi'),
     ('social_post_likes', ARRAY[0], 'Post beğeni okuma kopyası'),
     ('social_post_comments', ARRAY[0], 'Post yorum okuma kopyası'),
     ('social_post_views', ARRAY[0], 'Post görüntüleme okuma kopyası'),

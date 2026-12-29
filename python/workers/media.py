@@ -52,7 +52,7 @@ class MediaWorkerRegistry:
 
         # Kuyruk → handler eşlemesi
         self._handlers: dict[str, tuple[Callable, int]] = {
-            "work.media_scan": (self.scan.handle, 4),
+            "work.media_scan": (self.scan.handle, 1),
             "work.media_transcode": (self.transcode.handle, 2),
             "work.media_promote": (self.promote.handle, 4),
             "work.ai_analysis": (self.ai_analysis.handle, 1),

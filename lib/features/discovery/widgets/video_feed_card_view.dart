@@ -1,11 +1,13 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
-import '../../../models/product_card/product_card.dart';
+import '../../../models/product_card/video_feed_card.dart';
+import '../../auth/application/auth_providers.dart';
+import '../application/media_feed_providers.dart';
 import 'nav_arrow_buttons.dart';
 
-class VideoFeedCardView extends StatefulWidget {
+class VideoFeedCardView extends ConsumerStatefulWidget {
   final VideoFeedCard card;
   final bool isActive;
 
@@ -16,22 +18,17 @@ class VideoFeedCardView extends StatefulWidget {
   });
 
   @override
-  State<VideoFeedCardView> createState() => _VideoFeedCardViewState();
+  ConsumerState<VideoFeedCardView> createState() => _VideoFeedCardViewState();
 }
 
-class _VideoFeedCardViewState extends State<VideoFeedCardView> {
+class _VideoFeedCardViewState extends ConsumerState<VideoFeedCardView> {
   late final PageController _innerController;
-  late List<FeedVideoItem> _videos;
   int _innerIndex = 0;
-  int _generatedCount = 0;
 
   @override
   void initState() {
     super.initState();
     _innerController = PageController();
-    _videos = List.of(widget.card.seedVideos);
-    _generatedCount = _videos.length;
-    _ensureFilled();
   }
 
   @override
@@ -40,87 +37,87 @@ class _VideoFeedCardViewState extends State<VideoFeedCardView> {
     super.dispose();
   }
 
-  /// "Sonsuz" akış illüzyonu — sosyal akış kartındaki aynı desen.
-  void _ensureFilled() {
-    if (_videos.length - _innerIndex < 3) {
-      _videos.addAll(_generateMoreVideos(widget.card.id, _generatedCount, 5));
-      _generatedCount += 5;
-    }
-  }
-
   void _onInnerPageChanged(int index) {
-    setState(() {
-      _innerIndex = index;
-      _ensureFilled();
-    });
+    setState(() => _innerIndex = index);
   }
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        PageView.builder(
-          controller: _innerController,
-          scrollDirection: Axis.vertical,
-          itemCount: _videos.length,
-          onPageChanged: _onInnerPageChanged,
-          itemBuilder: (context, i) => _FeedVideoPage(
-            item: _videos[i],
-            // Dış kart isActive DEĞİLSE (başka tab'a geçildiyse) iç
-            // video da kesinlikle duraklamalı — sadece iç index eşleşmesi
-            // yetmez.
-            isActive: widget.isActive && i == _innerIndex,
-          ),
+    final reelsAsync = ref.watch(reelFeedProvider);
+
+    return reelsAsync.when(
+      loading: () => const Center(child: CircularProgressIndicator()),
+      error: (e, _) => Center(
+        child: Text(
+          "Reels yüklenemedi: $e",
+          style: const TextStyle(color: Colors.redAccent, fontSize: 12),
         ),
-        const NavArrowOverlay(),
-      ],
+      ),
+      data: (videos) {
+        if (videos.isEmpty) {
+          return const Center(
+            child: Text(
+              "Henüz reel yok",
+              style: TextStyle(color: Colors.white54),
+            ),
+          );
+        }
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            PageView.builder(
+              controller: _innerController,
+              scrollDirection: Axis.vertical,
+              itemCount: videos.length,
+              onPageChanged: _onInnerPageChanged,
+              itemBuilder: (context, i) => _FeedVideoPage(
+                item: videos[i],
+                isActive: widget.isActive && i == _innerIndex,
+                onToggleLike: () => _toggleLike(videos[i]),
+              ),
+            ),
+            const NavArrowOverlay(),
+          ],
+        );
+      },
     );
+  }
+
+  Future<void> _toggleLike(FeedVideoItem item) async {
+    if (!ref.read(isUserProvider)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Beğenmek için giriş yapın.")),
+      );
+      return;
+    }
+    final repo = ref.read(mediaFeedRepositoryProvider);
+    try {
+      if (item.likedByMe) {
+        await repo.unlikePost(item.id);
+      } else {
+        await repo.likePost(item.id);
+      }
+      ref.invalidate(reelFeedProvider);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text("Beğeni başarısız: $e")));
+      }
+    }
   }
 }
 
-List<FeedVideoItem> _generateMoreVideos(
-  String cardId,
-  int startIndex,
-  int count,
-) {
-  final rnd = Random(cardId.hashCode + startIndex);
-  const usernames = [
-    "kaan.y",
-    "selin_",
-    "mertcan",
-    "deniz.k",
-    "ayseozcan",
-    "burak_d",
-  ];
-  const descriptions = [
-    "Bugün bunu deniyorum 👀",
-    "Kahkaha garantili 😂",
-    "Bunu kaçırma!",
-    "Mutfaktan bir deneme",
-    "Günün en iyi anı",
-  ];
-  return List.generate(count, (i) {
-    final n = startIndex + i;
-    return FeedVideoItem(
-      id: "vid_${cardId}_$n",
-      videoUrl: "",
-      username: usernames[rnd.nextInt(usernames.length)],
-      description: descriptions[rnd.nextInt(descriptions.length)],
-      likeCount: 50 + rnd.nextInt(8000),
-      commentCount: rnd.nextInt(500),
-    );
-  });
-}
-
-/// `VideoCardView`'daki oynatma mantığının aynısı (media_kit Player,
-/// isActive'e göre play/pause) — burada iç PageView'a gömülü tek bir
-/// sayfa olarak kullanılıyor.
 class _FeedVideoPage extends StatefulWidget {
   final FeedVideoItem item;
   final bool isActive;
+  final VoidCallback onToggleLike;
 
-  const _FeedVideoPage({required this.item, required this.isActive});
+  const _FeedVideoPage({
+    required this.item,
+    required this.isActive,
+    required this.onToggleLike,
+  });
 
   @override
   State<_FeedVideoPage> createState() => _FeedVideoPageState();
@@ -218,9 +215,14 @@ class _FeedVideoPageState extends State<_FeedVideoPage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _ActionIcon(
-                  icon: Icons.favorite,
-                  label: "${widget.item.likeCount}",
+                GestureDetector(
+                  onTap: widget.onToggleLike,
+                  child: _ActionIcon(
+                    icon: widget.item.likedByMe
+                        ? Icons.favorite
+                        : Icons.favorite_border,
+                    label: "${widget.item.likeCount}",
+                  ),
                 ),
                 const SizedBox(height: 18),
                 _ActionIcon(

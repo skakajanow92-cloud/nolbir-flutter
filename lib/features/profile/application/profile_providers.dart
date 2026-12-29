@@ -2,10 +2,13 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:nolbir/core/network/api_exception.dart';
+import 'package:nolbir/models/engagement.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../core/cart/profile_module_order.dart';
 import '../../../core/network/api_auth_context.dart';
 import '../../../data/repositories/profile_repository.dart';
+import '../../../models/channel.dart';
+import '../../../models/dating.dart';
 import '../../../models/feed_card/feed_card.dart';
 import '../../../models/user_roles.dart';
 import '../../../models/wallet.dart';
@@ -27,6 +30,21 @@ class ProfileFeed extends _$ProfileFeed {
     if (!isUser) return [];
     final repo = ref.watch(profileRepositoryProvider);
     Map<String, dynamic> me;
+
+    SexualOrientation parseSexualOrientation(String? s) => switch (s) {
+      'HETEROSEXUAL' => SexualOrientation.heterosexual,
+      'HOMOSEXUAL' => SexualOrientation.homosexual,
+      'BISEXUAL' => SexualOrientation.bisexual,
+      'OTHER' => SexualOrientation.other,
+      _ => SexualOrientation.preferNotToSay,
+    };
+    RelationshipGoal parseRelationshipGoal(String? s) => switch (s) {
+      'LONG_TERM' => RelationshipGoal.longTerm,
+      'FRIENDSHIP' => RelationshipGoal.friendship,
+      'DATING' => RelationshipGoal.dating,
+      'MARRIAGE' => RelationshipGoal.marriage,
+      _ => RelationshipGoal.longTerm,
+    };
 
     try {
       me = await repo.fetchMe();
@@ -70,6 +88,90 @@ class ProfileFeed extends _$ProfileFeed {
           : const UserRoles(),
     );
 
+    // Engagement kartı — /me cevabındaki engagement alanından
+    final engagementRaw = me['engagement'];
+    final engagementCard = EngagementProfileCard(
+      id: "engagement1",
+      summary: engagementRaw is Map
+          ? EngagementSummary.fromJson(
+              Map<String, dynamic>.from(
+                (engagementRaw['summary'] as Map?) ?? {},
+              ),
+            )
+          : const EngagementSummary(),
+      referrals: engagementRaw is Map
+          ? ((engagementRaw['referrals'] as List?) ?? const [])
+                .whereType<Map>()
+                .map(
+                  (m) => ReferralMention.fromJson(Map<String, dynamic>.from(m)),
+                )
+                .toList()
+          : const [],
+      topDiscussions: engagementRaw is Map
+          ? ((engagementRaw['top_discussions'] as List?) ?? const [])
+                .whereType<Map>()
+                .map(
+                  (m) => PostDiscussion.fromJson(Map<String, dynamic>.from(m)),
+                )
+                .toList()
+          : const [],
+      suggestedFollows: engagementRaw is Map
+          ? ((engagementRaw['suggested_follows'] as List?) ?? const [])
+                .whereType<Map>()
+                .map(
+                  (m) => SuggestedFollow.fromJson(Map<String, dynamic>.from(m)),
+                )
+                .toList()
+          : const [],
+    );
+
+    // /me cevabından:
+    final profileData = me['profile'] is Map
+        ? Map<String, dynamic>.from(me['profile'] as Map)
+        : <String, dynamic>{};
+    final galleryData = me['gallery'] is Map
+        ? Map<String, dynamic>.from(me['gallery'] as Map)
+        : <String, dynamic>{};
+    final engagementData = me['engagement'] is Map
+        ? Map<String, dynamic>.from(me['engagement'] as Map)
+        : <String, dynamic>{};
+    final summaryData = engagementData['summary'] is Map
+        ? Map<String, dynamic>.from(engagementData['summary'] as Map)
+        : <String, dynamic>{};
+
+    final primaryUrl = galleryData['primary_url'] as String? ?? '';
+
+    final datingCard = DatingProfileCard(
+      id: "dating1",
+      tagline: profileData['tagline'] as String? ?? '',
+      photoUrls: primaryUrl.isNotEmpty ? [primaryUrl] : const [],
+      sexualOrientation: parseSexualOrientation(
+        profileData['sexual_orientation'],
+      ),
+      relationshipGoal: parseRelationshipGoal(profileData['relationship_goal']),
+      interests: (profileData['interests'] as List? ?? const [])
+          .whereType<Map>()
+          .map(
+            (m) => InterestTag(
+              id: m['id'] as String? ?? '',
+              category: InterestCategory(m['category'] as String? ?? ''),
+              label: m['label'] as String? ?? '',
+            ),
+          )
+          .toList(),
+      friendCount: (summaryData['friend_count'] as num?)?.toInt() ?? 0,
+    );
+
+    final channelsRaw = (me['channels'] as List?) ?? const [];
+    final channels = channelsRaw
+        .whereType<Map>()
+        .map((m) => Channel.fromJson(Map<String, dynamic>.from(m)))
+        .toList();
+    final channelsCard = ChannelsProfileCard(
+      id: "channels1",
+      channels: channels,
+    );
+
     // Kullanıcının rollerini al
     final roles = headerCard.roles;
 
@@ -105,7 +207,14 @@ class ProfileFeed extends _$ProfileFeed {
     //    eklenene kadar mock'tan gelsin, header'ı hariç tut.
     final mockCards = await repo.fetchProfileFeed("current_user");
     final nonHeaderCards = mockCards
-        .where((c) => c is! ProfileHeaderCard && c is! WalletProfileCard)
+        .where(
+          (c) =>
+              c is! ProfileHeaderCard &&
+              c is! WalletProfileCard &&
+              c is! EngagementProfileCard &&
+              c is! DatingProfileCard &&
+              c is! ChannelsProfileCard,
+        )
         .toList();
 
     // 3) Sepet kartları
@@ -132,15 +241,17 @@ class ProfileFeed extends _$ProfileFeed {
 
     final result = ProfileModuleOrder.sort([
       ?moderationCard,
-      //if (moderationCard != null) moderationCard,
       headerCard,
       walletCard,
+      engagementCard,
+      datingCard,
+      channelsCard,
       ...nonHeaderCards,
       ...cartCards,
       verificationCard,
       formationCard,
       partnershipCard,
-      employmentCard
+      employmentCard,
     ]);
     return result;
   }

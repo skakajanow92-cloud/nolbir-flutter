@@ -16,12 +16,12 @@ class ChannelsProfileCard extends FeedCard implements Collectible {
   int get totalSubscribers =>
       channels.fold(0, (sum, c) => sum + c.subscriberCount);
 
-  int get totalViews => channels.fold(0, (sum, c) => sum + c.totalViews);
+  //int get totalViews => channels.fold(0, (sum, c) => sum + c.totalViews);
 
   int get totalVideos => channels.fold(0, (sum, c) => sum + c.videoCount);
 
-  int get totalUnreviewedComments =>
-      channels.fold(0, (sum, c) => sum + c.unreviewedCommentCount);
+  //int get totalUnreviewedComments =>
+      //channels.fold(0, (sum, c) => sum + c.unreviewedCommentCount);
 
   @override
   (String, String) toCollectionPreview() => ("Kanallar Profili", "");

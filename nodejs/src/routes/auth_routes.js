@@ -165,6 +165,13 @@ async function authRoutes(fastify) {
         } catch (err) { return errReply(reply, err); }
     });
 
+    fastify.patch('/api/v1/auth/profile/extra', { preHandler: auth.authenticate }, async (req, reply) => {
+        try {
+            const out = await prof.updateProfileExtra({ userId: req.userId, fields: req.body || {} });
+            return sendResponse(reply, { statusCode: 200, message: 'Profil bilgileri güncellendi.', data: out });
+        } catch (err) { return errReply(reply, err); }
+    });
+
     // ============================================================
     // OTURUMLAR
     // ============================================================

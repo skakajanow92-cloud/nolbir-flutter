@@ -8,6 +8,8 @@
 // Postgres tek doğruluk kaynağı; Mongo sadece extra.profile (hızlı okuma kopyası).
 // wallets.balance Mongo'da exclude — bakiye HER ZAMAN PG'den okunur.
 
+const graphService = require('./graph_service');
+
 function profileService(fastify) {
     const pg = () => fastify.pg;
     const enums = () => fastify.enums;
@@ -157,6 +159,114 @@ function profileService(fastify) {
     }
 
     // ============================================================
+    // ETKİLEŞİM ÖZETİ — sosyal istatistikler + takip önerileri
+    // ============================================================
+    // `buildProfileResponse` içinde çağrılır. Referans mekanizması henüz
+    // yok — `referrals: []` ve `total_referrals: 0` döner. Takip önerileri
+    // `graph_service`'ten (Neo4j) gelir — `suggestFollows`.
+    async function buildEngagementSummary(userId) {
+
+        // 1) Takipçi/takip sayıları (user_follows)
+        const { rows: followRows } = await pg().query(
+            `SELECT
+            (SELECT COUNT(*) FROM nolbir_flutter.user_follows
+              WHERE following_id = $1 AND follow_status = 0) AS followers_count,
+            (SELECT COUNT(*) FROM nolbir_flutter.user_follows
+              WHERE follower_id = $1 AND follow_status = 0) AS following_count`,
+            [userId]
+        );
+        const f = followRows[0] || { followers_count: 0, following_count: 0 };
+
+        // 1b) Arkadaş sayısı (friendships, status=0)
+        const { rows: friendRows } = await pg().query(
+            `SELECT COUNT(*)::int AS friend_count
+       FROM nolbir_flutter.friendships
+      WHERE (user_a_id = $1 OR user_b_id = $1) AND status = 0`,
+            [userId]
+        );
+        const fr = friendRows[0] || { friend_count: 0 };
+
+        // 2) Gönderi/izlenim/yorum toplamları (social_posts)
+        const { rows: postRows } = await pg().query(
+            `SELECT
+            COUNT(*)::int AS total_posts,
+            COALESCE(SUM(view_count), 0)::int AS total_impressions,
+            COALESCE(SUM(comment_count), 0)::int AS total_comments
+         FROM nolbir_flutter.social_posts
+         WHERE author_user_id = $1 AND deleted_at IS NULL`,
+            [userId]
+        );
+        const p = postRows[0] || { total_posts: 0, total_impressions: 0, total_comments: 0 };
+
+        // 3) Toplam tartışma (reply) — social_post_comments parent_comment_id IS NOT NULL
+        const { rows: replyRows } = await pg().query(
+            `SELECT COUNT(*)::int AS total_replies
+         FROM nolbir_flutter.social_post_comments c
+         JOIN nolbir_flutter.social_posts p ON p.id = c.post_id
+         WHERE p.author_user_id = $1
+           AND c.parent_comment_id IS NOT NULL
+           AND c.comment_status = 0`,
+            [userId]
+        );
+        const r = replyRows[0] || { total_replies: 0 };
+
+        // 4) En çok tartışılan 5 gönderi
+        const { rows: topRows } = await pg().query(
+            `SELECT p.id, p.caption, p.comment_count, p.view_count,
+                (SELECT COUNT(*) FROM nolbir_flutter.social_post_comments c
+                 WHERE c.post_id = p.id AND c.parent_comment_id IS NOT NULL
+                   AND c.comment_status = 0) AS reply_count
+         FROM nolbir_flutter.social_posts p
+         WHERE p.author_user_id = $1 AND p.deleted_at IS NULL
+           AND p.comment_count > 0
+         ORDER BY p.comment_count DESC
+         LIMIT 5`,
+            [userId]
+        );
+
+        // 5) Takip önerileri — graph_service (Neo4j) suggestFollows
+        let suggestedFollows = [];
+        try {
+            // buildEngagementSummary içinde:
+            const graphSvc = graphService(fastify);
+            const followsResult = await graphSvc.suggestFollows({
+                requesterUserId: userId,
+                limit: 10,
+            });
+            suggestedFollows = (followsResult.items || []).map((it) => ({
+                user_id: Number(it.userId ?? it.user_id ?? 0),
+                user_name: it.userName ?? it.user_name ?? '',
+                source_count: Number(it.sourceCount ?? it.source_count ?? 0),
+            }));
+        } catch (e) {
+            fastify.log.warn({ err: e.message, userId }, 'suggestFollows başarısız, boş dönülüyor');
+            suggestedFollows = [];
+        }
+
+        return {
+            summary: {
+                follower_count: Number(f.followers_count),
+                following_count: Number(f.following_count),
+                friend_count: Number(fr.friend_count),
+                total_posts: Number(p.total_posts),
+                total_impressions: Number(p.total_impressions),
+                total_comments: Number(p.total_comments),
+                total_replies: Number(r.total_replies),
+                total_referrals: 0,
+            },
+            top_discussions: topRows.map((row) => ({
+                id: row.id,
+                post_caption: row.caption || '',
+                comment_count: Number(row.comment_count),
+                reply_count: Number(row.reply_count),
+                impression_count: Number(row.view_count),
+            })),
+            referrals: [],   // referral mekanizması henüz yok
+            suggested_follows: suggestedFollows,
+        };
+    }
+
+    // ============================================================
     // KAPSAMLI PROFİL CEVABI — TEK FONKSİYON
     // ============================================================
     //
@@ -208,6 +318,64 @@ function profileService(fastify) {
               ORDER BY currency, wallet_type`,
             [userId]
         );
+
+        // 3b) Galeri primary foto (profil kartı arkaplanı için)
+        const { rows: galleryRows } = await pg().query(
+            `SELECT g.id, g.media_asset_id, g.slot_no
+                FROM nolbir_flutter.user_gallery_photos g
+                WHERE g.user_id = $1 AND g.slot_status = 0 AND g.is_primary = true
+                LIMIT 1`,
+            [userId]
+        );
+        let gallery = null;
+        if (galleryRows[0]) {
+            const g = galleryRows[0];
+            let primaryUrl = null;
+            try {
+                const u = await fastify.files.asset.getUrl(g.media_asset_id, { requesterUserId: userId });
+                primaryUrl = u.url;
+            } catch (e) {
+                fastify.log.warn({ err: e.message, assetId: g.media_asset_id }, 'gallery primary URL alınamadı');
+            }
+            gallery = {
+                primary_gallery_photo_id: g.id,
+                primary_media_asset_id: g.media_asset_id,
+                primary_url: primaryUrl,
+                slot_no: Number(g.slot_no),
+            };
+        }
+
+        // 3c) Kullanıcının kanalları (özet — videolar lazy)
+        const { rows: channelRows } = await pg().query(
+            `SELECT c.id, c.channel_name, c.channel_handle, c.description,
+                    c.avatar_media_id, c.subscriber_count, c.video_count,
+                    c.is_public, c.created_at
+               FROM nolbir_flutter.channels c
+              WHERE c.owner_user_id = $1 AND c.is_active = true
+              ORDER BY c.created_at DESC`,
+            [userId]
+        );
+        const channels = [];
+        for (const c of channelRows) {
+            let avatarUrl = null;
+            if (c.avatar_media_id) {
+                try {
+                    const u = await fastify.files.asset.getUrl(c.avatar_media_id, { requesterUserId: userId });
+                    avatarUrl = u.url;
+                } catch (e) { /* yoksay */ }
+            }
+            channels.push({
+                channel_id: c.id,
+                channel_name: c.channel_name,
+                channel_handle: c.channel_handle,
+                description: c.description,
+                avatar_url: avatarUrl,
+                subscriber_count: Number(c.subscriber_count),
+                video_count: Number(c.video_count),
+                is_public: c.is_public,
+                created_at: c.created_at,
+            });
+        }
 
         // 4) Doğrulama durumu (opsiyonel — opts.includeVerification !== false)
         let verification = null;
@@ -271,6 +439,8 @@ function profileService(fastify) {
 
         const roles = await buildUserRoles(userId);
 
+        const engagement = await buildEngagementSummary(userId);
+
         // 5) Aktif modüller — şimdilik 12_user.json'daki 5 modül (hepsi açık).
         //    İleride system_feature_flags ile filtrelenebilir.
         const active_modules = [
@@ -294,17 +464,25 @@ function profileService(fastify) {
                 ? null : Number(u.nationality_country_code),
             nationality_country: label('country_code', u.nationality_country_code),
             created_at: u.created_at,
-
             // Mongo extra.profile (varsa) — avatar, bio, preferences, serbest extra
             profile: mongo ? {
                 avatar_url: mongo.profile?.avatarUrl ?? mongo.avatarUrl ?? null,
                 bio: mongo.profile?.bio ?? mongo.bio ?? null,
+                tagline: mongo.profile?.tagline ?? null,
+                sexual_orientation: label('sexual_orientation', mongo.profile?.sexual_orientation),
+                relationship_goal: label('relationship_goal', mongo.profile?.relationship_goal),
+                interests: Array.isArray(mongo.profile?.interests)
+                    ? mongo.profile.interests.map((t) => ({
+                        id: t.id ?? null,
+                        category: label('interest_category', t.category),
+                        label: t.label ?? '',
+                    }))
+                    : [],
                 preferences: mongo.profile?.preferences ?? mongo.preferences ?? {},
                 extra: mongo.profile ?? null,
                 synced_at: mongo.syncedAt ?? null,
                 sync_seq: mongo.syncSeq ?? null,
             } : null,
-
             wallets: w.map((x) => ({
                 id: x.id,
                 wallet_number: x.wallet_number,
@@ -315,10 +493,12 @@ function profileService(fastify) {
                 wallet_status: label('wallet_status', x.wallet_status),
                 created_at: x.created_at,
             })),
-
+            gallery,
+            channels,
             verification,
             active_modules,
             roles,
+            engagement
         };
 
         return { user };
@@ -462,11 +642,108 @@ function profileService(fastify) {
         };
     }
 
+    // ============================================================
+    // PROFİL EXTRA GÜNCELLEME — sadece Mongo extra.profile
+    // ============================================================
+    // PG'ye DOKUNMAZ. bio, tagline, sexual_orientation, relationship_goal,
+    // interests → user_profiles.profile (Mongo extra). Kategorik alanlar
+    // (sexual_orientation, relationship_goal, interests[].category) smallint
+    // enum code olarak saklanır; API'den label alınır → toValue ile code'a çevrilir.
+    async function updateProfileExtra({ userId, fields }) {
+        const allowed = {
+            bio: 'string:500',
+            tagline: 'string:200',
+            sexual_orientation: 'enum:sexual_orientation',
+            relationship_goal: 'enum:relationship_goal',
+            interests: 'interests',
+        };
+
+        const updates = {};
+        for (const [k, v] of Object.entries(fields || {})) {
+            if (!allowed[k]) {
+                throw Object.assign(new Error(`Bu alan değiştirilemez: ${k}`),
+                    { statusCode: 400, code: 'FIELD_NOT_ALLOWED', details: { field: k } });
+            }
+            if (v === undefined) continue;
+
+            if (allowed[k].startsWith('enum:')) {
+                if (v === null || v === '') {
+                    updates[k] = null;
+                } else {
+                    const enumName = allowed[k].slice(5);
+                    updates[k] = enums().toValue(enumName, v);   // label -> smallint
+                }
+            } else if (allowed[k] === 'interests') {
+                if (v === null) {
+                    updates[k] = [];
+                } else if (!Array.isArray(v)) {
+                    throw Object.assign(new Error('interests bir dizi olmalı.'),
+                        { statusCode: 400, code: 'INVALID_FIELD', details: { field: k } });
+                } else if (v.length > 50) {
+                    throw Object.assign(new Error('En fazla 50 ilgi alanı eklenebilir.'),
+                        { statusCode: 400, code: 'TOO_MANY_INTERESTS' });
+                } else {
+                    updates[k] = v.map((t, idx) => {
+                        if (!t || typeof t !== 'object') {
+                            throw Object.assign(new Error(`interests[${idx}] geçersiz.`),
+                                { statusCode: 400, code: 'INVALID_FIELD', details: { field: k, index: idx } });
+                        }
+                        const catCode = enums().toValue('interest_category', t.category);
+                        return {
+                            id: t.id != null ? String(t.id).slice(0, 50) : `int_${idx}_${Date.now()}`,
+                            category: catCode,
+                            label: String(t.label ?? '').slice(0, 100),
+                        };
+                    });
+                }
+            } else if (allowed[k].startsWith('string:')) {
+                const max = Number(allowed[k].split(':')[1]);
+                if (v === null || v === '') {
+                    updates[k] = null;
+                } else {
+                    const s = String(v);
+                    if (s.length > max) {
+                        throw Object.assign(new Error(`${k} en fazla ${max} karakter olabilir.`),
+                            { statusCode: 400, code: 'FIELD_TOO_LONG', details: { field: k } });
+                    }
+                    updates[k] = s;
+                }
+            }
+        }
+
+        if (Object.keys(updates).length === 0) {
+            throw Object.assign(new Error('Değiştirilecek alan yok.'), { statusCode: 400 });
+        }
+
+        // Kullanıcı aktif mi?
+        const { rows: u } = await pg().query(
+            `SELECT id, is_active FROM nolbir_flutter.users WHERE id = $1 LIMIT 1`,
+            [userId]
+        );
+        if (!u[0]) throw Object.assign(new Error('Kullanıcı bulunamadı.'), { statusCode: 404 });
+        if (!u[0].is_active) throw Object.assign(new Error('Hesap aktif değil.'), { statusCode: 403 });
+
+        // Read-modify-write: writeExtra $set: { profile } shallow — tüm object'i göndermek gerek
+        const mongo = await readMongoProfile(userId);
+        const currentProfile = (mongo && typeof mongo.profile === 'object' && mongo.profile) ? mongo.profile : {};
+        const merged = { ...currentProfile, ...updates };
+
+        const out = await fastify.docs.writeExtra('user_profiles', [userId], { profile: merged });
+        if (!out || out.matched === 0) {
+            // Doküman henüz sync edilmemiş olabilir (yeni kullanıcı) — uyar, sessiz geçme
+            throw Object.assign(new Error('Profil kaydı bulunamadı (Mongo sync gecikmesi olabilir, tekrar deneyin).'),
+                { statusCode: 409, code: 'PROFILE_NOT_SYNCED' });
+        }
+
+        return buildProfileResponse(userId);
+    }
+
     return {
         buildProfileResponse,
         updateProfile,
         readMongoProfile,
-        getPublicUserProfile
+        getPublicUserProfile,
+        updateProfileExtra
     };
 }
 

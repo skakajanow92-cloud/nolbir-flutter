@@ -103,8 +103,8 @@ class InstitutionRepository {
     final response = await _client.get<Map<String, dynamic>>(
       '$_base/applications/mine',
       query: {
-        if (limit != null) 'limit': limit,
-        if (cursor != null) 'cursor': cursor,
+        'limit': ?limit,
+        'cursor': ?cursor,
       },
     );
     final items = (response.data!['items'] as List?) ?? const [];
@@ -138,7 +138,7 @@ class InstitutionRepository {
       '$_base/$institutionId/partner-applications',
       data: {
         'application_kind': applicationKind,
-        if (positionType != null) 'position_type': positionType,
+        'position_type': ?positionType,
         'currency_code': currencyCode,
         'company_value': companyValue,
         'contributions': contributions,
@@ -168,11 +168,9 @@ class InstitutionRepository {
       '$_base/$institutionId/employment-applications',
       data: {
         'position_type': positionType,
-        if (proposedMonthlySalary != null)
-          'proposed_monthly_salary': proposedMonthlySalary,
-        if (proposedCommissionRate != null)
-          'proposed_commission_rate': proposedCommissionRate,
-        if (currencyCode != null) 'currency_code': currencyCode,
+        'proposed_monthly_salary': ?proposedMonthlySalary,
+        'proposed_commission_rate': ?proposedCommissionRate,
+        'currency_code': ?currencyCode,
         if (coverNote != null && coverNote.trim().isNotEmpty)
           'cover_note': coverNote.trim(),
       },
@@ -195,7 +193,7 @@ class InstitutionRepository {
       '$_base/search',
       query: {
         'q': q,
-        if (countryCode != null) 'country_code': countryCode,
+        'country_code': ?countryCode,
         'limit': limit,
       },
     );

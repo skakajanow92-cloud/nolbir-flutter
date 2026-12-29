@@ -27,7 +27,7 @@ function galleryService(fastify, upload) {
     }
 
     async function addGalleryPhoto({ userId, file, caption }) {
-        await assertUserActive(userId);
+        await assertUserActive(pg(), userId);
         if (!file) throw Object.assign(new Error('Fotoğraf zorunlu.'), { statusCode: 400 });
 
         const mimeMap = { 'image/jpeg': 0, 'image/png': 1, 'image/webp': 2 };
@@ -60,7 +60,7 @@ function galleryService(fastify, upload) {
             }
 
             // 2) Media yükle (quarantine → Python worker'lar scan/promote yapar)
-            const assetId = await uploadAndPromote({
+            const assetId = await upload.uploadAndPromote({
                 ownerUserId: userId, category: CAT.DATING_GALLERY,
                 purpose: PURPOSE.DATING_GALLERY_PHOTO,
                 fileName: file.fileName, buffer: file.buffer,
@@ -108,7 +108,7 @@ function galleryService(fastify, upload) {
 
     // Belirli slot'taki fotoğrafı sil (slot'u boşalt)
     async function removeGalleryPhoto({ userId, galleryPhotoId }) {
-        await assertUserActive(userId);
+        await assertUserActive(pg(), userId);
 
         const client = await pg().connect();
         try {
@@ -171,7 +171,7 @@ function galleryService(fastify, upload) {
 
     // Slot'taki fotoğrafı değiştir (mevcut slot'a yeni media yükle, eskiyi sil)
     async function replaceGalleryPhoto({ userId, galleryPhotoId, file, caption }) {
-        await assertUserActive(userId);
+        await assertUserActive(pg(), userId);
         if (!file) throw Object.assign(new Error('Yeni fotoğraf zorunlu.'), { statusCode: 400 });
 
         const mimeMap = { 'image/jpeg': 0, 'image/png': 1, 'image/webp': 2 };
@@ -200,7 +200,7 @@ function galleryService(fastify, upload) {
             const wasPrimary = rows[0].is_primary;
 
             // 1) Yeni media yükle
-            const newAssetId = await uploadAndPromote({
+            const newAssetId = await upload.uploadAndPromote({
                 ownerUserId: userId, category: CAT.DATING_GALLERY,
                 purpose: PURPOSE.DATING_GALLERY_PHOTO,
                 fileName: file.fileName, buffer: file.buffer,
@@ -246,7 +246,7 @@ function galleryService(fastify, upload) {
 
     // Sıralamayı değiştir (drag & drop)
     async function reorderGalleryPhotos({ userId, orderedIds }) {
-        await assertUserActive(userId);
+        await assertUserActive(pg(), userId);
         if (!Array.isArray(orderedIds) || orderedIds.length === 0) {
             throw Object.assign(new Error('Sıralama için en az bir id.'), { statusCode: 400 });
         }
@@ -286,7 +286,7 @@ function galleryService(fastify, upload) {
 
     // Ana fotoğrafı değiştir
     async function setPrimaryGalleryPhoto({ userId, galleryPhotoId }) {
-        await assertUserActive(userId);
+        await assertUserActive(pg(), userId);
 
         const client = await pg().connect();
         try {

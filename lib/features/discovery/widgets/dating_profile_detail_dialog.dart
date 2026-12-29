@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../models/product_card/product_card.dart';
-import 'ecommerce_shared_widgets.dart' show AttributeBadge;
+import '../../../models/product_card/dating_swipe_card.dart';
 
 class DatingProfileDetailDialog extends StatelessWidget {
   final DatingProfile profile;
@@ -26,25 +25,53 @@ class DatingProfileDetailDialog extends StatelessWidget {
             controller: scrollController,
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: AspectRatio(
-                  aspectRatio: 1.1,
-                  child: Container(
-                    color: Colors.white.withValues(alpha: 0.05),
-                    child: profile.photoUrl.isEmpty
-                        ? const Icon(
-                            Icons.person_outline,
-                            color: Colors.white24,
-                            size: 64,
-                          )
-                        : Image.network(profile.photoUrl, fit: BoxFit.cover),
+              if (profile.photos.isNotEmpty)
+                SizedBox(
+                  height: 320,
+                  child: PageView.builder(
+                    itemCount: profile.photos.length,
+                    itemBuilder: (_, i) {
+                      final p = profile.photos[i];
+                      final url = p.url ?? '';
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: url.isEmpty
+                              ? Container(
+                                  color: Colors.white.withValues(alpha: 0.05),
+                                  child: const Icon(
+                                    Icons.person_outline,
+                                    color: Colors.white24,
+                                    size: 64,
+                                  ),
+                                )
+                              : Image.network(url, fit: BoxFit.cover),
+                        ),
+                      );
+                    },
+                  ),
+                )
+              else
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: AspectRatio(
+                    aspectRatio: 1.1,
+                    child: Container(
+                      color: Colors.white.withValues(alpha: 0.05),
+                      child: const Icon(
+                        Icons.person_outline,
+                        color: Colors.white24,
+                        size: 64,
+                      ),
+                    ),
                   ),
                 ),
-              ),
               const SizedBox(height: 16),
               Text(
-                "${profile.fullName}, ${profile.age}",
+                profile.fullName.isNotEmpty
+                    ? profile.fullName
+                    : '@${profile.userName}',
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 20,
@@ -52,58 +79,10 @@ class DatingProfileDetailDialog extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 4),
-              Row(
-                children: [
-                  const Icon(
-                    Icons.location_on_outlined,
-                    color: Colors.white54,
-                    size: 16,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    profile.hometown,
-                    style: const TextStyle(color: Colors.white54, fontSize: 13),
-                  ),
-                  if (profile.distanceKm != null) ...[
-                    const SizedBox(width: 8),
-                    Text(
-                      "· ${profile.distanceKm!.toStringAsFixed(0)} km uzakta",
-                      style: const TextStyle(
-                        color: Colors.white38,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-              const SizedBox(height: 14),
               Text(
-                profile.bio,
-                style: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 14,
-                  height: 1.4,
-                ),
+                '@${profile.userName} · ${profile.galleryCount} foto',
+                style: const TextStyle(color: Colors.white54, fontSize: 13),
               ),
-              if (profile.hobbies.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                const Text(
-                  "İlgi Alanları",
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: profile.hobbies
-                      .map((h) => AttributeBadge(text: h, accentColor: accent))
-                      .toList(),
-                ),
-              ],
             ],
           ),
         );

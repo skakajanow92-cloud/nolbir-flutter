@@ -66,6 +66,22 @@ Widget buildEngagementDetail(BuildContext context, EngagementProfileCard card) {
             ),
         ],
       ),
+      DetailSection(
+        title: 'Takip Önerileri (${card.suggestedFollows.length})',
+        children: [
+          if (card.suggestedFollows.isEmpty)
+            const DetailEmpty('Henüz öneri yok'),
+          for (final f in card.suggestedFollows)
+            DetailItem(
+              accent: accent,
+              icon: Icons.person_add_outlined,
+              title: '@${f.userName}',
+              subtitle: f.sourceCount == 1
+                  ? '1 ortak kaynak takip ediyor'
+                  : '${f.sourceCount} ortak kaynak takip ediyor',
+            ),
+        ],
+      ),
     ],
   );
 }

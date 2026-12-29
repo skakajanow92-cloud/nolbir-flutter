@@ -20,7 +20,7 @@ log = logging.getLogger("nolbir.media.scan")
 
 CLAMAV_HOST = os.getenv("CLAMAV_HOST", "localhost")
 CLAMAV_PORT = int(os.getenv("CLAMAV_PORT", "3310"))
-CLAMAV_CHUNK = 4096
+CLAMAV_CHUNK = int(os.getenv("CLAMAV_CHUNK", str(256 * 1024)))
 
 # media_assets.scan_result kodları
 SCAN_PENDING = 0
@@ -39,8 +39,6 @@ class MediaScanWorker:
         return {"processed": self._processed, "failed": self._failed}
 
     async def handle(self, body: dict, headers: dict) -> None:
-        # body = sync_outbox.payload (doğrudan media_assets satırı)
-        # headers = RabbitMQ message headers (outboxId, aggregateType, ...)
         payload = body
         asset_id = payload.get("id")
         bucket_code = payload.get("minio_bucket")
@@ -56,7 +54,6 @@ class MediaScanWorker:
         if not object_key:
             raise ValueError(f"media_scan: minio_object_key eksik (asset_id={asset_id})")
 
-        # Bucket kodu → registry adı
         bucket_name = {
             0: "media-quarantine",
             1: "media-private",
@@ -70,19 +67,12 @@ class MediaScanWorker:
         log.info("Tarama başlıyor: asset=%s bucket=%s key=%s", asset_id, bucket_name, object_key)
 
         try:
-            # 1) MinIO'dan indir
             data = await self.conn.minio_get_object(bucket_name, object_key)
-
-            # 2) ClamAV'a gönder (INSTREAM protokolü)
             infected = await self._clamav_scan(data)
-
-            # 3) Sonucu yaz
             scan_result = SCAN_INFECTED if infected else SCAN_CLEAN
             await self._update_scan_result(asset_id, scan_result)
-
             self._processed += 1
 
-            # 4) Temizse promote kuyruğuna at (kuyruk yoksa Postgres trigger'ı devreye girer)
             if scan_result == SCAN_CLEAN:
                 await self._enqueue_promote(asset_id, bucket_code, object_key)
 
@@ -97,24 +87,25 @@ class MediaScanWorker:
             raise
 
     async def _clamav_scan(self, data: bytes) -> bool:
-        """
-        ClamAV INSTREAM protokolü:
-        - 'zINSTREAM\\0' gönder
-        - Her chunk: 4-byte big-endian length + data
-        - Son: 0-length chunk
-        - Yanıt: 'stream: OK' veya 'stream: <VIRUS> FOUND'
-        """
         return await asyncio.to_thread(self._clamav_scan_sync, data)
 
     def _clamav_scan_sync(self, data: bytes) -> bool:
+        size_mb = len(data) / (1024 * 1024)
+        total_timeout = max(300, 180 + int(size_mb * 5))
+
         with socket.create_connection((CLAMAV_HOST, CLAMAV_PORT), timeout=30) as sock:
-            # INSTREAM
+            sock.settimeout(30)
             sock.sendall(b"zINSTREAM\0")
             for i in range(0, len(data), CLAMAV_CHUNK):
                 chunk = data[i : i + CLAMAV_CHUNK]
-                sock.sendall(len(chunk).to_bytes(4, "big") + chunk)
+                frame = len(chunk).to_bytes(4, "big") + chunk
+                sent = 0
+                while sent < len(frame):
+                    n = sock.send(frame[sent:])
+                    sent += n
             sock.sendall((0).to_bytes(4, "big"))
-            # Cevap oku (stream: OK veya stream: ... FOUND)
+
+            sock.settimeout(total_timeout)
             resp = b""
             while True:
                 buf = sock.recv(1024)
@@ -125,18 +116,23 @@ class MediaScanWorker:
                     break
         text = resp.decode("utf-8", errors="replace").strip()
         log.debug("ClamAV yanıtı: %s", text)
-        return "FOUND" in text
+
+        if "FOUND" in text:
+            return True
+        if "OK" in text:
+            return False
+        if "Limits.Exceeded" in text or "Heuristics" in text:
+            raise RuntimeError(f"ClamAV limit aşımı: {text[:200]}")
+        raise RuntimeError(f"ClamAV beklenmeyen yanıt: {text[:200]}")
 
     async def _update_scan_result(self, asset_id: str, scan_result: int) -> None:
-        """Postgres'i güncelle. Bu UPDATE, trg_sync_emit tarafından yakalanır → sync_outbox."""
         pool = await self.conn.pg
-        # media_status: 0=UPLOADING, 1=ACTIVE, 2=QUARANTINED
-        if scan_result == SCAN_CLEAN:              # 1
+        if scan_result == SCAN_CLEAN:
             new_status = 1
-        elif scan_result == SCAN_INFECTED:         # 2
+        elif scan_result == SCAN_INFECTED:
             new_status = 2
-        else:                                      # ERROR
-            new_status = None                      # dokunma (mevcut değeri koru)
+        else:
+            new_status = None
 
         async with pool.acquire() as conn:
             if new_status is None:
@@ -164,8 +160,6 @@ class MediaScanWorker:
                 )
 
     async def _enqueue_promote(self, asset_id: str, bucket_code: int, object_key: str) -> None:
-        """Promote kuyruğuna mesaj at. Worker registry içinden channel'a erişemiyoruz;
-        yeni kanal aç (kısa ömürlü)."""
         import aio_pika # type: ignore
         url = os.environ["RABBITMQ_URL"]
         try:

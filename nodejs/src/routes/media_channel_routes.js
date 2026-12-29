@@ -68,6 +68,27 @@ async function mediaChannelRoutes(fastify) {
         }
     });
 
+    // GET /api/v1/media/videos/feed — video akışı (login: abone öncelikli, değilse popüler)
+    fastify.get('/api/v1/media/videos/feed', async (req, reply) => {
+        try {
+            let requesterUserId = null;
+            if (req.headers.authorization) {
+                try {
+                    const payload = await req.jwtVerify();
+                    requesterUserId = payload.sub;
+                } catch { /* yoksay */ }
+            }
+            const out = await svc.listVideoFeed({
+                requesterUserId,
+                limit: req.query.limit,
+                cursor: req.query.cursor,
+            });
+            return sendResponse(reply, { statusCode: 200, message: 'OK', data: out });
+        } catch (err) {
+            return sendResponse(reply, { statusCode: err.statusCode || 500, message: err.message });
+        }
+    });
+
     // GET /api/v1/media/channels/:channelId
     fastify.get('/api/v1/media/channels/:channelId', async (req, reply) => {
         try {
@@ -97,12 +118,14 @@ async function mediaChannelRoutes(fastify) {
             const { files, fields } = await parseMultipart(req);
             const file = files.video?.[0];
             if (!file) return sendResponse(reply, { statusCode: 400, message: 'video alanı zorunlu.' });
+            const thumbnail = files.thumbnail?.[0] ?? null;
             const out = await svc.uploadChannelVideo({
                 ownerUserId: req.userId,
                 channelId: req.params.channelId,
                 title: fields.title,
                 description: fields.description,
                 file,
+                thumbnail
             });
             return sendResponse(reply, { statusCode: 201, message: 'Video yüklendi (işleniyor).', data: out });
         } catch (err) {

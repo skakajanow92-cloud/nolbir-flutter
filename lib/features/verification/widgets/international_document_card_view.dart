@@ -24,7 +24,7 @@ class _InternationalDocumentCardViewState
 
   MediaPickResult? _document;
   int _documentType = 0;
-  int _countryCode = 0;
+  final int _countryCode = 0;
   final _documentNumberController = TextEditingController();
   DateTime? _validFrom;
   DateTime? _validUntil;

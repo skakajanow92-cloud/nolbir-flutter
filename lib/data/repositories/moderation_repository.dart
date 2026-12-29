@@ -35,8 +35,8 @@ class ModerationRepository {
         'approval_id': approvalId,
         if (reviewerNotes != null && reviewerNotes.isNotEmpty)
           'reviewer_notes': reviewerNotes,
-        if (validUntil != null) 'valid_until': validUntil,
-        if (sessionId != null) 'session_id': sessionId,
+        'valid_until': ?validUntil,
+        'session_id': ?sessionId,
       },
     );
   }
@@ -79,9 +79,9 @@ class ModerationRepository {
       data: {
         'target_user_id': targetUserId,
         'verification_method': verificationMethod,
-        if (branchId != null) 'branch_id': branchId,
-        if (scheduledAt != null) 'scheduled_at': scheduledAt,
-        if (workerNotes != null) 'worker_notes': workerNotes,
+        'branch_id': ?branchId,
+        'scheduled_at': ?scheduledAt,
+        'worker_notes': ?workerNotes,
       },
     );
     final session = Map<String, dynamic>.from(
@@ -101,9 +101,9 @@ class ModerationRepository {
     await _client.post(
       '/api/v1/system/verification/sessions/$sessionId/complete',
       data: {
-        if (conductedAt != null) 'conducted_at': conductedAt,
-        if (recordingMediaId != null) 'recording_media_id': recordingMediaId,
-        if (workerNotes != null) 'worker_notes': workerNotes,
+        'conducted_at': ?conductedAt,
+        'recording_media_id': ?recordingMediaId,
+        'worker_notes': ?workerNotes,
       },
     );
   }
@@ -118,8 +118,8 @@ class ModerationRepository {
     final response = await _client.get<Map<String, dynamic>>(
       '/api/v1/system/verification/sessions',
       query: {
-        if (status != null) 'status': status,
-        if (targetUserId != null) 'target_user_id': targetUserId,
+        'status': ?status,
+        'target_user_id': ?targetUserId,
         'limit': limit,
       },
     );

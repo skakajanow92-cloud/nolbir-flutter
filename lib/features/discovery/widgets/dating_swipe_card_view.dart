@@ -1,65 +1,93 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
-import '../../../models/product_card/product_card.dart';
-import 'dating_filter_dialog.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../models/product_card/dating_swipe_card.dart';
+import '../../auth/application/auth_providers.dart';
+import '../../profile/application/social_providers.dart';
 import 'dating_profile_detail_dialog.dart';
 
-class DatingSwipeCardView extends StatefulWidget {
+class DatingSwipeCardView extends ConsumerStatefulWidget {
   final DatingSwipeCard card;
 
   const DatingSwipeCardView({super.key, required this.card});
 
   @override
-  State<DatingSwipeCardView> createState() => _DatingSwipeCardViewState();
+  ConsumerState<DatingSwipeCardView> createState() =>
+      _DatingSwipeCardViewState();
 }
 
-class _DatingSwipeCardViewState extends State<DatingSwipeCardView> {
+class _DatingSwipeCardViewState extends ConsumerState<DatingSwipeCardView> {
   static const accent = Color(0xFFFF5864);
   static const _base = Color(0xFF17121A);
   static const _baseEnd = Color(0xFF201525);
 
-  late List<DatingProfile> _queue;
-  late DatingFilterPreferences _filters;
-  int _generatedCount = 0;
+  final List<DatingProfile> _queue = [];
+  String? _cursor;
+  bool _hasMore = true;
+  bool _loading = false;
+  bool _initialLoading = true;
+  String? _error;
 
   @override
   void initState() {
     super.initState();
-    _queue = List.of(widget.card.seedProfiles);
-    _filters = widget.card.initialFilters;
-    _generatedCount = _queue.length;
-    _ensureQueueFilled();
+    _loadCandidates();
   }
 
-  void _ensureQueueFilled() {
-    if (_queue.length < 4) {
-      _queue.addAll(
-        _generateMoreProfiles(widget.card.id, _generatedCount, 6, _filters),
-      );
-      _generatedCount += 6;
+  Future<void> _loadCandidates() async {
+    if (_loading || !_hasMore) return;
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final repo = ref.read(socialRepositoryProvider);
+      final out = await repo.getSwipeCandidates(limit: 20, cursor: _cursor);
+      final items = (out['items'] as List?) ?? const [];
+      final profiles = items
+          .whereType<Map>()
+          .map((m) => DatingProfile.fromJson(Map<String, dynamic>.from(m)))
+          .toList();
+      if (!mounted) return;
+      setState(() {
+        _queue.addAll(profiles);
+        _cursor = out['next_cursor'] as String?;
+        _hasMore = out['has_more'] == true;
+        _loading = false;
+        _initialLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.toString();
+        _loading = false;
+        _initialLoading = false;
+      });
     }
   }
 
-  void _respond(bool liked) {
-    if (_queue.isEmpty) return;
-    setState(() {
-      _queue.removeAt(0);
-      // NOT: beğeni/geçme kaydı backend bağlanınca gönderilecek —
-      // şimdilik sadece kuyruktan düşürülüyor.
-      _ensureQueueFilled();
-    });
-  }
-
-  void _openFilters() {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => DatingFilterDialog(
-        initialFilters: _filters,
-        onApply: (f) => setState(() => _filters = f),
-      ),
-    );
+  Future<void> _respond(DatingProfile profile, bool liked) async {
+    setState(() => _queue.removeAt(0));
+    if (_queue.length < 3 && _hasMore && !_loading) {
+      _loadCandidates();
+    }
+    try {
+      final repo = ref.read(socialRepositoryProvider);
+      final out = await repo.swipeUser(
+        targetUserId: profile.id,
+        action: liked ? 0 : 1,
+      );
+      if (!mounted) return;
+      if (out['matched'] == true) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Eşleşme!')));
+      }
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Swipe kaydedilemedi: $e')));
+    }
   }
 
   void _openProfileDetail(DatingProfile profile) {
@@ -73,8 +101,13 @@ class _DatingSwipeCardViewState extends State<DatingSwipeCardView> {
 
   @override
   Widget build(BuildContext context) {
+    final isUser = ref.watch(isUserProvider);
+  if (!isUser) {
+    return const _LoginRequiredView(
+      message: "Tanışma sayfasını görmek için giriş yapın.",
+    );
+  }
     final profile = _queue.isNotEmpty ? _queue.first : null;
-
     return SizedBox.expand(
       child: Container(
         decoration: const BoxDecoration(
@@ -90,12 +123,8 @@ class _DatingSwipeCardViewState extends State<DatingSwipeCardView> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    IconButton(
-                      icon: const Icon(Icons.tune, color: Colors.white70),
-                      onPressed: _openFilters,
-                    ),
                     if (profile != null)
                       GestureDetector(
                         onTap: () => _openProfileDetail(profile),
@@ -104,23 +133,7 @@ class _DatingSwipeCardViewState extends State<DatingSwipeCardView> {
                   ],
                 ),
               ),
-              Expanded(
-                child: profile == null
-                    ? const Center(
-                        child: Text(
-                          "Gösterilecek profil kalmadı",
-                          style: TextStyle(color: Colors.white54),
-                        ),
-                      )
-                    : AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 220),
-                        child: _ProfileCard(
-                          key: ValueKey(profile.id),
-                          profile: profile,
-                          onTapAvatar: () => _openProfileDetail(profile),
-                        ),
-                      ),
-              ),
+              Expanded(child: _buildBody(profile)),
               if (profile != null)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 16),
@@ -131,21 +144,14 @@ class _DatingSwipeCardViewState extends State<DatingSwipeCardView> {
                         icon: Icons.close,
                         color: Colors.redAccent,
                         size: 54,
-                        onTap: () => _respond(false),
-                      ),
-                      const SizedBox(width: 20),
-                      _SwipeButton(
-                        icon: Icons.star,
-                        color: Colors.amberAccent,
-                        size: 42,
-                        onTap: () => _respond(false), // nötr de sonuçta dislike
+                        onTap: () => _respond(profile, false),
                       ),
                       const SizedBox(width: 20),
                       _SwipeButton(
                         icon: Icons.favorite,
                         color: accent,
                         size: 54,
-                        onTap: () => _respond(true),
+                        onTap: () => _respond(profile, true),
                       ),
                     ],
                   ),
@@ -156,65 +162,49 @@ class _DatingSwipeCardViewState extends State<DatingSwipeCardView> {
       ),
     );
   }
-}
 
-List<DatingProfile> _generateMoreProfiles(
-  String cardId,
-  int startIndex,
-  int count,
-  DatingFilterPreferences filters,
-) {
-  final rnd = Random(cardId.hashCode + startIndex);
-  const firstNames = [
-    "Deniz",
-    "Ece",
-    "Kerem",
-    "Zeynep",
-    "Arda",
-    "Nil",
-    "Baran",
-    "Elif",
-  ];
-  const lastNames = ["Yılmaz", "Kaya", "Demir", "Şahin", "Çelik", "Aydın"];
-  const hometowns = [
-    "İstanbul",
-    "İzmir",
-    "Ankara",
-    "Bursa",
-    "Antalya",
-    "Eskişehir",
-  ];
-  const hobbyPool = [
-    "Yürüyüş",
-    "Fotoğrafçılık",
-    "Yoga",
-    "Sinema",
-    "Yüzme",
-    "Kitap",
-    "Seyahat",
-    "Yemek Yapmak",
-  ];
-
-  return List.generate(count, (i) {
-    final n = startIndex + i;
-    final age =
-        filters.minAge +
-        rnd.nextInt(max(1, filters.maxAge - filters.minAge + 1));
-    final hobbies = (List.of(
-      hobbyPool,
-    )..shuffle(rnd)).take(2 + rnd.nextInt(3)).toList();
-    return DatingProfile(
-      id: "profile_${cardId}_$n",
-      firstName: firstNames[rnd.nextInt(firstNames.length)],
-      lastName: lastNames[rnd.nextInt(lastNames.length)],
-      age: age,
-      hometown: hometowns[rnd.nextInt(hometowns.length)],
-      bio:
-          "Hayatı dolu dolu yaşamayı seven, yeni insanlarla tanışmaktan keyif alan biriyim.",
-      hobbies: hobbies,
-      distanceKm: 1 + rnd.nextDouble() * filters.maxDistanceKm,
+  Widget _buildBody(DatingProfile? profile) {
+    if (_initialLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (_error != null) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(_error!, style: const TextStyle(color: Colors.white70)),
+            const SizedBox(height: 12),
+            TextButton(
+              onPressed: () {
+                setState(() {
+                  _initialLoading = true;
+                  _error = null;
+                });
+                _loadCandidates();
+              },
+              child: const Text('Tekrar dene'),
+            ),
+          ],
+        ),
+      );
+    }
+    if (profile == null) {
+      return const Center(
+        child: Text(
+          'Gösterilecek profil kalmadı',
+          style: TextStyle(color: Colors.white54),
+        ),
+      );
+    }
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 220),
+      child: _ProfileCard(
+        key: ValueKey(profile.id),
+        profile: profile,
+        onTapAvatar: () => _openProfileDetail(profile),
+      ),
     );
-  });
+  }
 }
 
 class _TopAvatar extends StatelessWidget {
@@ -223,14 +213,15 @@ class _TopAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final url = profile.primaryPhotoUrl;
     return CircleAvatar(
       radius: 20,
       backgroundColor: Colors.white.withValues(alpha: 0.08),
-      child: profile.photoUrl.isEmpty
+      child: url.isEmpty
           ? const Icon(Icons.person_outline, color: Colors.white54, size: 20)
           : ClipOval(
               child: Image.network(
-                profile.photoUrl,
+                url,
                 width: 40,
                 height: 40,
                 fit: BoxFit.cover,
@@ -251,6 +242,7 @@ class _ProfileCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final url = profile.primaryPhotoUrl;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: ClipRRect(
@@ -260,13 +252,13 @@ class _ProfileCard extends StatelessWidget {
           children: [
             Container(
               color: Colors.white.withValues(alpha: 0.05),
-              child: profile.photoUrl.isEmpty
+              child: url.isEmpty
                   ? const Icon(
                       Icons.person_outline,
                       color: Colors.white24,
                       size: 96,
                     )
-                  : Image.network(profile.photoUrl, fit: BoxFit.cover),
+                  : Image.network(url, fit: BoxFit.cover),
             ),
             DecoratedBox(
               decoration: BoxDecoration(
@@ -292,12 +284,18 @@ class _ProfileCard extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Text(
-                          "${profile.fullName}, ${profile.age}",
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 22,
-                            fontWeight: FontWeight.w700,
+                        Expanded(
+                          child: Text(
+                            profile.fullName.isNotEmpty
+                                ? profile.fullName
+                                : '@${profile.userName}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 22,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 6),
@@ -309,32 +307,12 @@ class _ProfileCard extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        const Icon(
-                          Icons.location_on_outlined,
-                          color: Colors.white70,
-                          size: 14,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          profile.hometown,
-                          style: const TextStyle(
-                            color: Colors.white70,
-                            fontSize: 13,
-                          ),
-                        ),
-                        if (profile.distanceKm != null) ...[
-                          const SizedBox(width: 6),
-                          Text(
-                            "· ${profile.distanceKm!.toStringAsFixed(0)} km",
-                            style: const TextStyle(
-                              color: Colors.white54,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ],
+                    Text(
+                      '@${profile.userName} · ${profile.galleryCount} foto',
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 13,
+                      ),
                     ),
                   ],
                 ),
@@ -372,6 +350,34 @@ class _SwipeButton extends StatelessWidget {
           border: Border.all(color: color.withValues(alpha: 0.6), width: 2),
         ),
         child: Icon(icon, color: color, size: size * 0.5),
+      ),
+    );
+  }
+}
+
+class _LoginRequiredView extends StatelessWidget {
+  final String message;
+  const _LoginRequiredView({required this.message});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.expand(
+      child: Container(
+        color: const Color(0xFF17121A),
+        alignment: Alignment.center,
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.lock_outline, color: Colors.white38, size: 48),
+            const SizedBox(height: 12),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white54, fontSize: 14),
+            ),
+          ],
+        ),
       ),
     );
   }

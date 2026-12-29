@@ -62,7 +62,7 @@ class MediaTranscodeWorker:
             row = await conn.fetchrow(
                 """
                 SELECT id, mime_type, minio_bucket, minio_object_key,
-                    media_status, transcoding_status
+                    media_status, transcoding_status, thumbnail_object_key
                 FROM nolbir_flutter.media_assets
                 WHERE id = $1
                 """,
@@ -71,7 +71,7 @@ class MediaTranscodeWorker:
         if not row:
             log.warning("Transcode: asset bulunamadı: %s", asset_id)
             return
-
+        has_manual_thumbnail = bool(row["thumbnail_object_key"])
         mime_code = row["mime_type"]
         bucket_code = row["minio_bucket"]
         object_key = row["minio_object_key"]
@@ -126,9 +126,10 @@ class MediaTranscodeWorker:
                 master_playlist = hls_dir / "master.m3u8"
                 await self._run_ffmpeg_hls(input_path, master_playlist, hls_dir)
 
-                # 5) Thumbnail üret
+                # 5) Thumbnail üret (manuel thumbnail varsa atla)
                 thumbnail_path = tmpdir / "thumbnail.jpg"
-                await self._run_ffmpeg_thumbnail(input_path, thumbnail_path)
+                if not has_manual_thumbnail:
+                    await self._run_ffmpeg_thumbnail(input_path, thumbnail_path)
 
                 # 6) media-hls'e yükle
                 segment_count = 0
@@ -138,21 +139,22 @@ class MediaTranscodeWorker:
                     if f.suffix == ".ts":
                         segment_count += 1
 
-                # 7) Thumbnail'ı media-thumbnails'e yükle
+                # 7) Thumbnail'ı media-thumbnails'e yükle (manuel varsa atla)
                 thumbnail_key = None
-                if thumbnail_path.exists():
+                if not has_manual_thumbnail and thumbnail_path.exists():
                     thumbnail_key = f"{asset_id}/{asset_id}.jpg"
                     await self._minio_put("media-thumbnails", thumbnail_key, thumbnail_path.read_bytes())
-
+               
                 # 8) DB güncelle
-                await self._update(
-                    asset_id,
+                update_kwargs = dict(
                     transcoding_status=TC_DONE,
                     segment_count=segment_count,
                     segment_duration_seconds=HLS_SEGMENT_SECONDS,
                     duration_seconds=duration,
-                    thumbnail_object_key=thumbnail_key,
                 )
+                if thumbnail_key is not None:
+                    update_kwargs["thumbnail_object_key"] = thumbnail_key
+                await self._update(asset_id, **update_kwargs)
 
                 self._processed += 1
                 log.info(

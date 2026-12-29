@@ -182,6 +182,7 @@ class ApiClient {
 
   Future<Response<T>> delete<T>(
     String endpoint, {
+    dynamic data,
     Map<String, dynamic>? query,
     Options? options,
   }) => _run(

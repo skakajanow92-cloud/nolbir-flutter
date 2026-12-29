@@ -186,6 +186,22 @@
       ],
       "lifecycle": "Yalnızca status = 0 (ACTIVE) iken vardır; ENDED olunca ilişki silinir. user_a_id < user_b_id normalize olduğu için çift yönlü MERGE (User)-[:FRIENDS_WITH]->(User) — graf'ta tek yönlü temsildir ama Cypher'da çift yönlü sorgulanır."
     },
+    "FOLLOWS": {
+      "from": "User",
+      "to": "User",
+      "table": "user_follows",
+      "key": [
+        "id"
+      ],
+      "properties": [
+        "id (followId)",
+        "follower_id",
+        "following_id",
+        "follow_status",
+        "created_at"
+      ],
+      "lifecycle": "Yalnızca follow_status = 0 (ACTIVE) iken vardır; pasife alınınca (follow_status <> 0) ilişki silinir. Tek yönlü: (follower)-[:FOLLOWS]->(following)."
+    },
     "LIKED": {
       "from": "User",
       "to": "User",
@@ -250,7 +266,8 @@
     "CREATE CONSTRAINT friendship_id_unique IF NOT EXISTS FOR ()-[r:FRIENDS_WITH]-() REQUIRE r.friendshipId IS UNIQUE",
     "CREATE CONSTRAINT liked_pair_unique IF NOT EXISTS FOR ()-[r:LIKED]-() REQUIRE (r.fromUserId, r.toUserId) IS UNIQUE",
     "CREATE CONSTRAINT channel_id_unique IF NOT EXISTS FOR (c:Channel) REQUIRE c.channelId IS UNIQUE",
-    "CREATE CONSTRAINT subscribes_to_unique IF NOT EXISTS FOR ()-[r:SUBSCRIBES_TO]-() REQUIRE r.subscriptionId IS UNIQUE"
+    "CREATE CONSTRAINT subscribes_to_unique IF NOT EXISTS FOR ()-[r:SUBSCRIBES_TO]-() REQUIRE r.subscriptionId IS UNIQUE",
+    "CREATE CONSTRAINT follows_id_unique IF NOT EXISTS FOR ()-[r:FOLLOWS]-() REQUIRE r.followId IS UNIQUE"
   ],
   "indexes": [
     "CREATE INDEX user_name_idx IF NOT EXISTS FOR (u:User) ON (u.userName)",

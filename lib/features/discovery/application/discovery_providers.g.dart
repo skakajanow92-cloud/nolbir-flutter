@@ -98,7 +98,7 @@ final class DiscoveryFeedProvider
   DiscoveryFeed create() => DiscoveryFeed();
 }
 
-String _$discoveryFeedHash() => r'0d3d2c845190f7e143eb5eb78b06eb7eb14563dd';
+String _$discoveryFeedHash() => r'7174cb68ca4cd7fdc6e805b022761f4f2a1ad331';
 
 /// Orta tab'ın state'i: kart listesi + sayfalama.
 /// `VerticalCardFeed.onReachEnd` bu notifier'ın `loadMore()` metodunu çağırır.

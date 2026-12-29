@@ -12,7 +12,7 @@ function secondHandService(fastify, upload) {
     // İKİNCİ EL İLAN
     // ============================================================
     async function createSecondHandListing({ userId, fields, files: fileList }) {
-        await assertUserActive(userId);
+        await assertUserActive(pg(), userId);
 
         const {
             title, description, category_code, country_code, price, currency,

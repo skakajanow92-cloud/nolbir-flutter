@@ -1,71 +1,69 @@
 import '../feed_card/base.dart';
 
-enum GenderPreference { male, female, everyone }
+class DatingGalleryPhoto {
+  final String mediaAssetId;
+  final int slotNo;
+  final String? caption;
+  final bool isPrimary;
+  final String? url;
+  final bool ready;
 
-extension GenderPreferenceLabel on GenderPreference {
-  String get label {
-    switch (this) {
-      case GenderPreference.male:
-        return "Erkek";
-      case GenderPreference.female:
-        return "Kadın";
-      case GenderPreference.everyone:
-        return "Herkes";
-    }
-  }
+  const DatingGalleryPhoto({
+    required this.mediaAssetId,
+    required this.slotNo,
+    this.caption,
+    this.isPrimary = false,
+    this.url,
+    this.ready = false,
+  });
+
+  factory DatingGalleryPhoto.fromJson(Map<String, dynamic> j) =>
+      DatingGalleryPhoto(
+        mediaAssetId: j['media_asset_id'] as String? ?? '',
+        slotNo: (j['slot_no'] as num?)?.toInt() ?? 0,
+        caption: j['caption'] as String?,
+        isPrimary: j['is_primary'] == true,
+        url: j['url'] as String?,
+        ready: j['ready'] == true,
+      );
 }
 
 class DatingProfile {
-  final String id;
-  final String firstName;
-  final String lastName;
-  final int age;
-  final String hometown;
-  final String bio;
-  final String photoUrl;
-  final List<String> hobbies;
-  final double? distanceKm;
+  final int id; // userId
+  final String userName;
+  final String fullName;
+  final int galleryCount;
+  final List<DatingGalleryPhoto> photos;
 
   const DatingProfile({
     required this.id,
-    required this.firstName,
-    required this.lastName,
-    required this.age,
-    required this.hometown,
-    required this.bio,
-    this.photoUrl = "",
-    this.hobbies = const [],
-    this.distanceKm,
+    required this.userName,
+    required this.fullName,
+    this.galleryCount = 0,
+    this.photos = const [],
   });
 
-  String get fullName => "$firstName $lastName";
+  factory DatingProfile.fromJson(Map<String, dynamic> j) => DatingProfile(
+    id: (j['user_id'] as num).toInt(),
+    userName: j['user_name'] as String? ?? '',
+    fullName: j['full_name'] as String? ?? '',
+    galleryCount: (j['gallery_count'] as num?)?.toInt() ?? 0,
+    photos: ((j['photos'] as List?) ?? const [])
+        .whereType<Map>()
+        .map((m) => DatingGalleryPhoto.fromJson(Map<String, dynamic>.from(m)))
+        .toList(),
+  );
+
+  DatingGalleryPhoto? get primaryPhoto {
+    for (final p in photos) {
+      if (p.isPrimary) return p;
+    }
+    return photos.isNotEmpty ? photos.first : null;
+  }
+
+  String get primaryPhotoUrl => primaryPhoto?.url ?? '';
 }
 
-class DatingFilterPreferences {
-  final int minAge;
-  final int maxAge;
-  final double maxDistanceKm;
-  final GenderPreference genderPreference;
-
-  const DatingFilterPreferences({
-    this.minAge = 18,
-    this.maxAge = 45,
-    this.maxDistanceKm = 50,
-    this.genderPreference = GenderPreference.everyone,
-  });
-}
-
-/// Orta tab için: Tinder tarzı eşleşme kartı. Yatay "kaydırma" gerçek bir
-/// drag gesture DEĞİL — beğen/geç/nötr butonları ile yapılıyor, bu yüzden
-/// dış dikey `PageView` ile hiçbir gesture çakışması yok; kart normal
-/// şekilde yukarı/aşağı kaydırılabilir kalıyor.
 class DatingSwipeCard extends FeedCard {
-  final List<DatingProfile> seedProfiles;
-  final DatingFilterPreferences initialFilters;
-
-  const DatingSwipeCard({
-    required String id,
-    required this.seedProfiles,
-    this.initialFilters = const DatingFilterPreferences(),
-  }) : super(id);
+  const DatingSwipeCard({required String id}) : super(id);
 }

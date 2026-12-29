@@ -473,7 +473,8 @@ function createFiles(options = {}) {
         if (r.rows.length === 0) throw new FilesError('Varlık bulunamadı', 404);
         ownerUserId = r.rows[0].owner_user_id;
       }
-      const key = assetKey(ownerUserId, id, fileName);
+      // minio.js → putThumbnail içinde:
+      const key = o.key || assetKey(ownerUserId, id, fileName);
       const up = await put(B.thumbnails, key, body, { contentType: o.contentType || contentTypeFor(fileName), meta: { 'asset-id': id } });
       if (o.updateRow !== false) {
         await pg.query(`UPDATE ${q('media_assets')} SET thumbnail_object_key = $2, updated_at = CURRENT_TIMESTAMP WHERE id = $1`, [id, key]);

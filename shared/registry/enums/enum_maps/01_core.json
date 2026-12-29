@@ -78,6 +78,28 @@
     "reset_token_purpose": {
       "0": "FORGOT",
       "1": "CHANGE_VERIFY"
+    },
+    "sexual_orientation": {
+      "0": "HETEROSEXUAL",
+      "1": "HOMOSEXUAL",
+      "2": "BISEXUAL",
+      "3": "OTHER",
+      "4": "PREFER_NOT_TO_SAY"
+    },
+    "relationship_goal": {
+      "0": "LONG_TERM",
+      "1": "FRIENDSHIP",
+      "2": "DATING",
+      "3": "MARRIAGE"
+    },
+    "interest_category": {
+      "0": "HOBBY",
+      "1": "SPORT",
+      "2": "ARTIST",
+      "3": "MOVIE",
+      "4": "GAME",
+      "5": "BOOK",
+      "6": "MUSIC"
     }
   },
   "columns": {

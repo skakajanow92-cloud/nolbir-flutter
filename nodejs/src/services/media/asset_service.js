@@ -42,7 +42,7 @@ function assetService(fastify) {
         } else if (isPrivate) {
             // Private: sahibi veya DM thread katılımcısı görebilir
             const allowed = owner === requesterUserId
-                || (await isUserAllowedPrivate(pg(), requesterUserId, r.id));   // 👈 helpers'tan
+                || (await isUserAllowedPrivate(requesterUserId, r.id)); 
             if (!allowed) {
                 throw Object.assign(new Error('Bu medyaya erişim yetkiniz yok.'), { statusCode: 403 });
             }

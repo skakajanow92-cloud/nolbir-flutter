@@ -22,7 +22,7 @@ class _PartnershipApplicationWizardViewState
 
   int _applicationKind = 0; // 0=yeni ortak, 1=sermaye artırımı
   int _positionType = 2; // 2=EQUITY_PARTNER, 3=MANAGING_PARTNER
-  int _currencyCode = 4; // TMT varsayılan
+  final int _currencyCode = 4; // TMT varsayılan
   final _companyValue = TextEditingController();
   final _cashAmount = TextEditingController();
   final _motivation = TextEditingController();

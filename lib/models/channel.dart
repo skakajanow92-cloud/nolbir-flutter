@@ -8,6 +8,7 @@ class ChannelVideo {
   final int commentCount;
   final int likeCount;
   final DateTime publishedDate;
+  final String videoUrl;
 
   const ChannelVideo({
     required this.id,
@@ -18,67 +19,57 @@ class ChannelVideo {
     this.commentCount = 0,
     this.likeCount = 0,
     required this.publishedDate,
+    this.videoUrl = '',
   });
+
+  factory ChannelVideo.fromJson(Map<String, dynamic> j) => ChannelVideo(
+    id: j['video_id'] as String,
+    title: j['title'] as String? ?? '',
+    thumbnailUrl: j['thumbnail_url'] as String?,
+    duration: Duration(seconds: (j['duration_seconds'] as num?)?.toInt() ?? 0),
+    viewCount: (j['view_count'] as num?)?.toInt() ?? 0,
+    commentCount: (j['comment_count'] as num?)?.toInt() ?? 0,
+    likeCount: (j['like_count'] as num?)?.toInt() ?? 0,
+    publishedDate:
+        DateTime.tryParse(j['published_at'] as String? ?? '') ?? DateTime.now(),
+    videoUrl: (j['media'] is Map ? (j['media']['url'] as String?) : null) ?? '',
+  );
 }
 
-/// Bir kanaldaki bir videoya yapılmış yorum — moderasyon/inceleme akışı
-/// için `isReviewed` alanı taşıyor.
-class ChannelComment {
-  final String id;
-  final String videoTitle;
-  final String authorUsername;
-  final String text;
-  final DateTime date;
-  final bool isReviewed;
-
-  const ChannelComment({
-    required this.id,
-    required this.videoTitle,
-    required this.authorUsername,
-    required this.text,
-    required this.date,
-    this.isReviewed = false,
-  });
-}
-
-/// Kullanıcının yönettiği tek bir kanal.
-///
-/// NOT: EngagementProfileCard'daki (7. modül) genel profil etkileşim
-/// özetinden BİLİNÇLİ olarak bağımsız — o, kullanıcının kişisel akışındaki
-/// (gönderi/yorum/referans) genel bir analiz; bu ise kullanıcının sahip
-/// olduğu, her biri kendi videolarına/yorumlarına/istatistiklerine sahip
-/// AYRI kanal varlıklarını modelliyor (bkz. WalletProfileCard'daki
-/// "birden fazla hesap" yaklaşımına benzer çoklu-varlık deseni).
+/// Kullanıcının yönettiği tek bir kanal (özet — videolar lazy yüklenir).
 class Channel {
   final String id;
   final String name;
+  final String handle;
   final String? avatarUrl;
   final String description;
-  final String category; // örn. "Teknoloji", "Yemek", "Vlog"
   final int subscriberCount;
-  final int totalViews;
+  final int videoCount;
+  final bool isPublic;
   final DateTime createdDate;
-  final List<ChannelVideo> videos;
-  final List<ChannelComment> pendingComments;
 
   const Channel({
     required this.id,
     required this.name,
+    this.handle = '',
     this.avatarUrl,
-    this.description = "",
-    this.category = "",
+    this.description = '',
     this.subscriberCount = 0,
-    this.totalViews = 0,
+    this.videoCount = 0,
+    this.isPublic = true,
     required this.createdDate,
-    this.videos = const [],
-    this.pendingComments = const [],
   });
 
-  int get videoCount => videos.length;
-
-  int get unreviewedCommentCount =>
-      pendingComments.where((c) => !c.isReviewed).length;
-
-  List<ChannelVideo> get videosByRecency => videos.toList()
-    ..sort((a, b) => b.publishedDate.compareTo(a.publishedDate));
+  factory Channel.fromJson(Map<String, dynamic> j) => Channel(
+    id: j['channel_id'] as String,
+    name: j['channel_name'] as String? ?? '',
+    handle: j['channel_handle'] as String? ?? '',
+    avatarUrl: j['avatar_url'] as String?,
+    description: j['description'] as String? ?? '',
+    subscriberCount: (j['subscriber_count'] as num?)?.toInt() ?? 0,
+    videoCount: (j['video_count'] as num?)?.toInt() ?? 0,
+    isPublic: j['is_public'] == true,
+    createdDate:
+        DateTime.tryParse(j['created_at'] as String? ?? '') ?? DateTime.now(),
+  );
 }

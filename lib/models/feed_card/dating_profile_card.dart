@@ -16,6 +16,7 @@ class DatingProfileCard extends FeedCard implements Collectible {
   final SexualOrientation sexualOrientation;
   final RelationshipGoal relationshipGoal;
   final List<InterestTag> interests;
+  final int friendCount;
 
   const DatingProfileCard({
     required String id,
@@ -24,6 +25,7 @@ class DatingProfileCard extends FeedCard implements Collectible {
     this.sexualOrientation = SexualOrientation.preferNotToSay,
     this.relationshipGoal = RelationshipGoal.longTerm,
     this.interests = const [],
+    this.friendCount = 0,
   }) : super(id);
 
   List<InterestTag> interestsOf(InterestCategory category) =>

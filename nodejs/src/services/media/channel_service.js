@@ -13,7 +13,7 @@ function channelService(fastify, upload) {
     // ============================================================
 
     async function createChannel({ ownerUserId, channelName, channelHandle, description, countryCode }) {
-        await assertUserActive(ownerUserId);
+        await assertUserActive(pg(), ownerUserId);
         const { rows } = await pg().query(
             `SELECT nolbir_flutter.fn_create_channel($1, $2, $3, $4, $5) AS channel_id`,
             [ownerUserId, channelName, channelHandle, description || null, countryCode || null]
@@ -128,8 +128,8 @@ function channelService(fastify, upload) {
     }
 
     // Kanal videosu yükle (uzun video — kategori 27)
-    async function uploadChannelVideo({ ownerUserId, channelId, title, description, file }) {
-        await assertUserActive(ownerUserId);
+    async function uploadChannelVideo({ ownerUserId, channelId, title, description, file, thumbnail }) {
+        await assertUserActive(pg(), ownerUserId);
         if (!file) throw Object.assign(new Error('Video zorunlu.'), { statusCode: 400 });
 
         // Sahiplik kontrolü
@@ -149,12 +149,19 @@ function channelService(fastify, upload) {
             throw Object.assign(new Error('Yalnızca MP4 veya WebM kabul edilir.'), { statusCode: 415 });
         }
 
+        if (thumbnail) {
+            const thumbMime = { 'image/jpeg': 0, 'image/png': 1, 'image/webp': 2 }[thumbnail.mimetype];
+            if (thumbMime === undefined) {
+                throw Object.assign(new Error('Thumbnail yalnızca JPEG/PNG/WebP olabilir.'), { statusCode: 415 });
+            }
+        }
+
         const client = await pg().connect();
         try {
             await client.query('BEGIN');
 
             // Media yükle (quarantine → Python worker scan/promote/transcode yapar)
-            const assetId = await uploadAndPromote({
+            const assetId = await upload.uploadAndPromote({
                 ownerUserId, category: CAT.CHANNEL_VIDEO,
                 purpose: PURPOSE.CHANNEL_VIDEO_CONTENT,
                 fileName: file.fileName, buffer: file.buffer,
@@ -173,11 +180,34 @@ function channelService(fastify, upload) {
             );
 
             await client.query('COMMIT');
+
+            // Opsiyonel manuel thumbnail — video yüklendikten sonra, ayrı bağlantıyla
+            let thumbnailUploaded = false;
+            if (thumbnail) {
+                const thumbMime = { 'image/jpeg': 0, 'image/png': 1, 'image/webp': 2 }[thumbnail.mimetype];
+                if (thumbMime === undefined) {
+                    throw Object.assign(new Error('Thumbnail yalnızca JPEG/PNG/WebP olabilir.'), { statusCode: 415 });
+                }
+                try {
+                    const ext = (thumbnail.fileName.split('.').pop() || 'jpg').toLowerCase();
+                    const up = await files().asset.putThumbnail(
+                        assetId,
+                        `${assetId}.${ext}`,
+                        thumbnail.buffer,
+                        { contentType: thumbnail.mimetype, key: `${assetId}/${assetId}.${ext}` },
+                    );
+                    thumbnailUploaded = true;
+                } catch (e) {
+                    fastify.log.warn({ err: e.message, assetId }, 'manuel thumbnail yüklenemedi, otomatik üretilecek');
+                }
+            }
+
             return {
                 video_id: rows[0].id,
                 media_asset_id: assetId,
                 channel_id: channelId,
                 published_at: rows[0].published_at,
+                thumbnail_uploaded: thumbnailUploaded,
             };
         } catch (err) {
             await client.query('ROLLBACK').catch(() => { });
@@ -225,7 +255,7 @@ function channelService(fastify, upload) {
         const hasMore = rows.length > lim;
         const page = hasMore ? rows.slice(0, lim) : rows;
         const assetIds = page.map((v) => v.media_asset_id);
-        const assetMap = await fetchAssetUrls(assetIds, { requesterUserId });
+        const assetMap = await fetchAssetUrls(pg(), files(), assetIds, { requesterUserId });
 
         let nextCursor = null;
         if (hasMore && page.length > 0) {
@@ -244,6 +274,7 @@ function channelService(fastify, upload) {
                 comment_count: Number(v.comment_count),
                 published_at: v.published_at,
                 media: assetMap[v.media_asset_id] || { asset_id: v.media_asset_id, url: null, ready: false },
+                thumbnail_url: assetMap[v.media_asset_id]?.thumbnail_url ?? null,
             })),
             count: page.length,
             next_cursor: nextCursor,
@@ -274,7 +305,7 @@ function channelService(fastify, upload) {
         pg().query(`SELECT nolbir_flutter.fn_increment_channel_video_view($1)`, [videoId])
             .catch((e) => fastify.log.warn({ err: e.message }, 'view artırılamadı'));
 
-        const assetMap = await fetchAssetUrls([v.media_asset_id], { requesterUserId });
+        const assetMap = await fetchAssetUrls(pg(), files(), [v.media_asset_id], { requesterUserId });
 
         return {
             video_id: v.id,
@@ -292,12 +323,13 @@ function channelService(fastify, upload) {
             video_status: Number(v.video_status),
             published_at: v.published_at,
             media: assetMap[v.media_asset_id] || { asset_id: v.media_asset_id, url: null, ready: false },
+            thumbnail_url: assetMap[v.media_asset_id]?.thumbnail_url ?? null,
         };
     }
 
     // Abone ol
     async function subscribeChannel({ requesterUserId, channelId }) {
-        await assertUserActive(requesterUserId);
+        await assertUserActive(pg(), requesterUserId);
         const { rows } = await pg().query(
             `SELECT nolbir_flutter.fn_subscribe_channel($1, $2) AS subscribed`,
             [requesterUserId, channelId]
@@ -431,11 +463,120 @@ function channelService(fastify, upload) {
         };
     }
 
+    // Video akışı — login: abone kanallar öncelikli (published_at DESC),
+    // login değil: popüler videolar (view_count DESC)
+    async function listVideoFeed({ requesterUserId, limit, cursor }) {
+        const lim = Math.min(50, Math.max(1, Number(limit) || 20));
+        const decoded = decodeCursor(cursor);
+
+        let rows;
+        let nextCursor = null;
+
+        if (requesterUserId) {
+            // Login: abone kanallar öncelikli, sonra yeni videolar
+            const params = [requesterUserId];
+            let i = 2;
+            let cursorClause = '';
+            if (decoded) {
+                cursorClause = ` AND v.published_at < $${i++}`;
+                params.push(decoded.createdAt);
+            }
+            params.push(lim + 1);
+            const { rows: r } = await pg().query(
+                `SELECT v.id, v.channel_id, v.media_asset_id, v.title, v.description,
+                        v.duration_seconds, v.thumbnail_object_key,
+                        v.view_count, v.like_count, v.comment_count, v.published_at,
+                        c.channel_name, c.channel_handle, c.avatar_media_id, c.subscriber_count,
+                        EXISTS (
+                            SELECT 1 FROM nolbir_flutter.channel_subscriptions s
+                            WHERE s.channel_id = v.channel_id AND s.subscriber_user_id = $1
+                        ) AS is_subscribed
+                 FROM nolbir_flutter.channel_videos v
+                 JOIN nolbir_flutter.channels c ON c.id = v.channel_id
+                 WHERE v.video_status = 1 AND c.is_active = true
+                   ${cursorClause}
+                 ORDER BY is_subscribed DESC, v.published_at DESC, v.id DESC
+                 LIMIT $${i}`,
+                params
+            );
+            rows = r;
+        } else {
+            // Login değil: popüler videolar
+            const params = [];
+            let i = 1;
+            let cursorClause = '';
+            if (decoded) {
+                cursorClause = ` AND (v.view_count, v.id) < ($${i}::int, $${i + 1}::uuid)`;
+                params.push(Number(decoded.createdAt), decoded.id);
+                i += 2;
+            }
+            params.push(lim + 1);
+            const { rows: r } = await pg().query(
+                `SELECT v.id, v.channel_id, v.media_asset_id, v.title, v.description,
+                        v.duration_seconds, v.thumbnail_object_key,
+                        v.view_count, v.like_count, v.comment_count, v.published_at,
+                        c.channel_name, c.channel_handle, c.avatar_media_id, c.subscriber_count,
+                        false AS is_subscribed
+                 FROM nolbir_flutter.channel_videos v
+                 JOIN nolbir_flutter.channels c ON c.id = v.channel_id
+                 WHERE v.video_status = 1 AND c.is_active = true
+                   ${cursorClause}
+                 ORDER BY v.view_count DESC, v.id DESC
+                 LIMIT $${i}`,
+                params
+            );
+            rows = r;
+        }
+
+        const hasMore = rows.length > lim;
+        const page = hasMore ? rows.slice(0, lim) : rows;
+        const assetIds = page.map((v) => v.media_asset_id).filter(Boolean);
+        const avatarIds = [...new Set(page.map((v) => v.avatar_media_id).filter(Boolean))];
+        const assetMap = await fetchAssetUrls(pg(), files(), assetIds, { requesterUserId });
+        const avatarMap = await fetchAssetUrls(pg(), files(), avatarIds, { requesterUserId });
+
+        if (hasMore && page.length > 0) {
+            const last = page[page.length - 1];
+            if (requesterUserId) {
+                nextCursor = encodeCursor(last.published_at, last.id);
+            } else {
+                nextCursor = encodeCursor(last.view_count, last.id);
+            }
+        }
+
+        return {
+            items: page.map((v) => ({
+                video_id: v.id,
+                channel: {
+                    channel_id: v.channel_id,
+                    channel_name: v.channel_name,
+                    channel_handle: v.channel_handle,
+                    avatar_url: avatarMap[v.avatar_media_id]?.url ?? null,
+                    subscriber_count: Number(v.subscriber_count),
+                },
+                title: v.title,
+                description: v.description,
+                duration_seconds: v.duration_seconds ? Number(v.duration_seconds) : null,
+                view_count: Number(v.view_count),
+                like_count: Number(v.like_count),
+                comment_count: Number(v.comment_count),
+                published_at: v.published_at,
+                is_subscribed: v.is_subscribed === true,
+                media: assetMap[v.media_asset_id] || { asset_id: v.media_asset_id, url: null, ready: false },
+                thumbnail_url: assetMap[v.media_asset_id]?.thumbnail_url ?? null,
+            })),
+            count: page.length,
+            next_cursor: nextCursor,
+            has_more: hasMore,
+        };
+    }
+
     return {
         createChannel, getChannel, listChannels,
         uploadChannelVideo, listChannelVideos, getChannelVideo,
         subscribeChannel, unsubscribeChannel, listMySubscriptions,
         createPlaylist, addPlaylistItem, listChannelPlaylists,
+        listVideoFeed
     };
 }
 

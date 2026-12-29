@@ -53,7 +53,7 @@ function uploadService(fastify) {
     // REEL (dikey video)
     // ============================================================
     async function createReel({ userId, caption, visibility, file }) {
-        await assertUserActive(userId);
+        await assertUserActive(pg(), userId);
         if (!file) throw Object.assign(new Error('Video zorunlu.'), { statusCode: 400 });
         const mimeCode = file.mimetype === 'video/mp4' ? 3 : (file.mimetype === 'video/webm' ? 7 : null);
         if (mimeCode === null || !ALLOWED_MIME[CAT.SOCIAL_REEL].has(mimeCode)) {
@@ -104,7 +104,7 @@ function uploadService(fastify) {
     // FOTOĞRAF POST (feed)
     // ============================================================
     async function createPhotoPost({ userId, caption, visibility, files: fileList }) {
-        await assertUserActive(userId);
+        await assertUserActive(pg(), userId);
         if (!fileList || fileList.length === 0) {
             throw Object.assign(new Error('En az 1 fotoğraf zorunlu.'), { statusCode: 400 });
         }
@@ -159,7 +159,7 @@ function uploadService(fastify) {
     // STORY (24 saat)
     // ============================================================
     async function createStory({ userId, caption, file }) {
-        await assertUserActive(userId);
+        await assertUserActive(pg(), userId);
         if (!file) throw Object.assign(new Error('Medya zorunlu.'), { statusCode: 400 });
 
         const mimeMap = { 'image/jpeg': 0, 'image/png': 1, 'image/webp': 2, 'image/gif': 5, 'video/mp4': 3, 'video/webm': 7 };
@@ -218,7 +218,7 @@ function uploadService(fastify) {
     // PROFİL FOTOĞRAFI
     // ============================================================
     async function setProfilePhoto({ userId, file }) {
-        await assertUserActive(userId);
+        await assertUserActive(pg(), userId);
         if (!file) throw Object.assign(new Error('Fotoğraf zorunlu.'), { statusCode: 400 });
         const mimeMap = { 'image/jpeg': 0, 'image/png': 1, 'image/webp': 2 };
         const mimeCode = mimeMap[file.mimetype];

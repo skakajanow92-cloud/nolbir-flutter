@@ -334,6 +334,19 @@ async function mediaSocialRoutes(fastify) {
             return sendResponse(reply, { statusCode: err.statusCode || 500, message: err.message });
         }
     });
+
+    // GET /api/v1/media/users/discover — public profil keşfi
+    fastify.get('/api/v1/media/users/discover', { preHandler: [auth.authenticate] }, async (req, reply) => {
+        try {
+            const out = await svc.listDiscoverUsers({
+                requesterUserId: req.userId,
+                limit: req.query.limit,
+            });
+            return sendResponse(reply, { statusCode: 200, message: 'OK', data: out });
+        } catch (err) {
+            return sendResponse(reply, { statusCode: err.statusCode || 500, message: err.message });
+        }
+    });
 }
 
 module.exports = mediaSocialRoutes;

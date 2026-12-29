@@ -121,7 +121,7 @@ fastify.after(() => {
     // A. DEV & SYSTEM ROUTES
     fastify.register(require('./src/routes/system_routes'), { prefix: '/api/v1/system' });
     fastify.register(require('./src/routes/auth_routes'));
-    
+
     fastify.register(require('./src/routes/media_upload_routes'));
     fastify.register(require('./src/routes/media_dm_routes'));
     fastify.register(require('./src/routes/media_second_hand_routes'));
@@ -131,7 +131,7 @@ fastify.after(() => {
     fastify.register(require('./src/routes/media_moderation_routes'));
     fastify.register(require('./src/routes/media_friendship_routes'));
     fastify.register(require('./src/routes/media_channel_routes'));
-    fastify.register(require('./src/routes/media_asset_routes')); 
+    fastify.register(require('./src/routes/media_asset_routes'));
 
     fastify.register(require('./src/routes/graph_routes'));
 
@@ -173,6 +173,7 @@ fastify.setErrorHandler((error, request, reply) => {
         err: error.message,
         code: error.code,
         stack: error.stack,
+        url: request.url,
     }, '🔴 Hata yakalandı');
     if (error.validation) {
         return sendResponse(reply, { statusCode: 400, message: 'Hatali veri girişi.', error: error.validation });

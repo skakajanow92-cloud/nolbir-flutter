@@ -15,7 +15,22 @@ function friendshipService(fastify) {
 
     // Swipe keşif feed'i — A'nın göreceği kişiler
     async function listSwipeCandidates({ requesterUserId, limit, cursor }) {
-        await assertUserActive(requesterUserId);
+        await assertUserActive(pg(), requesterUserId);
+        // A2 (telefon) doğrulama kontrolü — swipe/arkadaşlık için gerekli
+        const { rows: a2 } = await pg().query(
+            `SELECT EXISTS (
+                SELECT 1 FROM nolbir_flutter.user_verification_levels
+                WHERE user_id = $1 AND verification_level = 1 AND level_status = 0
+                AND (valid_until IS NULL OR valid_until > CURRENT_TIMESTAMP)
+            ) AS has_a2`,
+            [requesterUserId]
+        );
+        if (!a2[0]?.has_a2) {
+            throw Object.assign(
+                new Error('Bu sayfa sadece telefon doğrulaması (A2) yapmış kullanıcılar içindir.'),
+                { statusCode: 403, code: 'A2_REQUIRED' }
+            );
+        }
         const lim = Math.min(50, Math.max(1, Number(limit) || 20));
 
         // A'nın daha önce swipe ettiği kişileri hariç tut
@@ -38,10 +53,6 @@ function friendshipService(fastify) {
                    WHERE b.user_id = u.id AND b.ban_status = 0
                      AND (b.ban_type = 1 OR b.expires_at > CURRENT_TIMESTAMP)
                )
-               AND EXISTS (
-                   SELECT 1 FROM nolbir_flutter.user_gallery_photos g
-                   WHERE g.user_id = u.id AND g.slot_status = 0
-               )
              ORDER BY u.created_at DESC
              LIMIT $2`,
             [requesterUserId, lim + 1]
@@ -57,11 +68,11 @@ function friendshipService(fastify) {
             const { rows: mediaRows } = await pg().query(
                 `SELECT g.user_id, g.media_asset_id
                  FROM nolbir_flutter.user_gallery_photos g
-                 WHERE g.id = ANY($1::bigint[])`,
+                 WHERE g.id = ANY($1::uuid[])`,
                 [galleryIds]
             );
             const assetIds = mediaRows.map((m) => m.media_asset_id);
-            const assetMap = await fetchAssetUrls(assetIds, { requesterUserId: null });
+            const assetMap = await fetchAssetUrls(pg(), files(), assetIds, { requesterUserId: null });
             for (const m of mediaRows) {
                 galleryAssets[m.user_id] = assetMap[m.media_asset_id] || null;
             }
@@ -87,7 +98,7 @@ function friendshipService(fastify) {
             });
         }
         const allAssetIds = allGalleryRows.map((r) => r.media_asset_id);
-        const assetMap = await fetchAssetUrls(allAssetIds, { requesterUserId: null });
+        const assetMap = await fetchAssetUrls(pg(), files(), allAssetIds, { requesterUserId: null });
 
         let nextCursor = null;
         if (hasMore && page.length > 0) {
@@ -114,7 +125,22 @@ function friendshipService(fastify) {
 
     // Swipe et
     async function swipeUser({ requesterUserId, targetUserId, action }) {
-        await assertUserActive(requesterUserId);
+        await assertUserActive(pg(), requesterUserId);
+        // A2 (telefon) doğrulama kontrolü — swipe/arkadaşlık için gerekli
+        const { rows: a2 } = await pg().query(
+            `SELECT EXISTS (
+                SELECT 1 FROM nolbir_flutter.user_verification_levels
+                WHERE user_id = $1 AND verification_level = 1 AND level_status = 0
+                AND (valid_until IS NULL OR valid_until > CURRENT_TIMESTAMP)
+            ) AS has_a2`,
+            [requesterUserId]
+        );
+        if (!a2[0]?.has_a2) {
+            throw Object.assign(
+                new Error('Bu sayfa sadece telefon doğrulaması (A2) yapmış kullanıcılar içindir.'),
+                { statusCode: 403, code: 'A2_REQUIRED' }
+            );
+        }
         const client = await pg().connect();
         try {
             await client.query('BEGIN');

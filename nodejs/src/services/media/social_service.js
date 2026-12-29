@@ -44,6 +44,7 @@ function socialService(fastify) {
 
         // Post ID'lerine ait medya asset ID'lerini al (social_post_media)
         const postIds = page.map((p) => p.id);
+
         const { rows: mediaRows } = await pg().query(
             `SELECT post_id, media_asset_id, media_role, sort_order
              FROM nolbir_flutter.social_post_media
@@ -51,6 +52,15 @@ function socialService(fastify) {
              ORDER BY post_id, sort_order`,
             [postIds]
         );
+
+        // Kullanıcı adları
+        const { rows: authorRows } = await pg().query(
+            `SELECT id, user_name, full_name FROM nolbir_flutter.users WHERE id = ANY($1::int[])`,
+            [page.map((p) => Number(p.authorUserId))]
+        );
+        const authorMap = {};
+        for (const a of authorRows) authorMap[a.id] = a;
+
         const mediaByPost = {};
         for (const m of mediaRows) {
             if (!mediaByPost[m.post_id]) mediaByPost[m.post_id] = [];
@@ -59,7 +69,7 @@ function socialService(fastify) {
 
         // Asset URL'lerini toplu çek
         const allAssetIds = Object.values(mediaByPost).flat().map((m) => m.media_asset_id);
-        const assetMap = await fetchAssetUrls(allAssetIds, { requesterUserId });
+        const assetMap = await fetchAssetUrls(pg(), files(), allAssetIds, { requesterUserId });
 
         // Kullanıcının bu postlardaki like durumları (toplu)
         let likedPostIds = new Set();
@@ -78,6 +88,8 @@ function socialService(fastify) {
         const items = page.map((p) => ({
             post_id: p.id,
             author_user_id: Number(p.authorUserId),
+            author_username: authorMap[Number(p.authorUserId)]?.user_name ?? '',
+            author_full_name: authorMap[Number(p.authorUserId)]?.full_name ?? '',
             caption: p.caption || null,
             visibility: Number(p.visibility),
             view_count: Number(p.viewCount || 0),
@@ -143,6 +155,15 @@ function socialService(fastify) {
              ORDER BY post_id, sort_order`,
             [postIds]
         );
+
+        // Kullanıcı adları — feed'de @username için
+        const { rows: authorRows } = await pg().query(
+            `SELECT id, user_name, full_name FROM nolbir_flutter.users WHERE id = ANY($1::int[])`,
+            [page.map((p) => Number(p.authorUserId))]
+        );
+        const authorMap = {};
+        for (const a of authorRows) authorMap[a.id] = a;
+
         const mediaByPost = {};
         for (const m of mediaRows) {
             if (!mediaByPost[m.post_id]) mediaByPost[m.post_id] = [];
@@ -150,9 +171,9 @@ function socialService(fastify) {
         }
 
         const allAssetIds = Object.values(mediaByPost).flat().map((m) => m.media_asset_id);
-        const assetMap = await fetchAssetUrls(allAssetIds, { requesterUserId });
+        const assetMap = await fetchAssetUrls(pg(), files(), allAssetIds, { requesterUserId });
         let likedPostIds = new Set();
-        // Post sayaçları (Postgres'ten — Mongo sync gecikmeli olabilir)
+
         const { rows: counts } = await pg().query(
             `SELECT id, like_count, comment_count, view_count
              FROM nolbir_flutter.social_posts
@@ -181,6 +202,8 @@ function socialService(fastify) {
                 role: m.media_role,
                 ...(assetMap[m.media_asset_id] || { url: null, ready: false }),
             })),
+            author_username: authorMap[Number(p.authorUserId)]?.user_name ?? '',
+            author_full_name: authorMap[Number(p.authorUserId)]?.full_name ?? '',
         }));
 
         let nextCursor = null;
@@ -228,12 +251,20 @@ function socialService(fastify) {
             return { stories: [], grouped_by_user: [], count: 0 };
         }
 
+        const { rows: authorRows } = await pg().query(
+            `SELECT id, user_name, full_name FROM nolbir_flutter.users WHERE id = ANY($1::int[])`,
+            [authorIds]
+        );
+        const authorMap = {};
+        for (const a of authorRows) authorMap[a.id] = a;
+
         const assetIds = rows.map((s) => s.mediaAssetId).filter(Boolean);
-        const assetMap = await fetchAssetUrls(assetIds, { requesterUserId });
+        const assetMap = await fetchAssetUrls(pg(), files(), assetIds, { requesterUserId });
 
         const stories = rows.map((s) => ({
             story_id: s.id,
             author_user_id: Number(s.authorUserId),
+            author_username: authorMap[Number(s.authorUserId)]?.user_name ?? '',
             caption: s.caption || null,
             view_count: Number(s.viewCount || 0),
             expires_at: s.expiresAt,
@@ -269,8 +300,8 @@ function socialService(fastify) {
 
     // Follow et
     async function followUser({ followerId, followingId }) {
-        await assertUserActive(followerId);
-        await assertUserActive(followingId);
+        await assertUserActive(pg(), followerId);
+        await assertUserActive(pg(), followingId);
         if (followerId === followingId) {
             throw Object.assign(new Error('Kendinizi takip edemezsiniz.'), { statusCode: 400 });
         }
@@ -449,7 +480,7 @@ function socialService(fastify) {
 
     // Beğen (idempotent — zaten beğenmişse hata yok)
     async function likePost({ userId, postId }) {
-        await assertUserActive(userId);
+        await assertUserActive(pg(), userId);
         const client = await pg().connect();
         try {
             await client.query('BEGIN');
@@ -561,7 +592,7 @@ function socialService(fastify) {
 
     // Yorum yaz
     async function addComment({ userId, postId, text, parentCommentId }) {
-        await assertUserActive(userId);
+        await assertUserActive(pg(), userId);
         const comment = String(text || '').trim();
         if (!comment) throw Object.assign(new Error('Yorum boş olamaz.'), { statusCode: 400 });
         if (comment.length > 2000) throw Object.assign(new Error('Yorum 2000 karakteri aşamaz.'), { statusCode: 400 });
@@ -911,10 +942,54 @@ function socialService(fastify) {
         return { unread_count: Number(rows[0].n) };
     }
 
+    // src/services/media/social_service.js — suggestUsersToFollow
+    //
+    // Kullanıcı keşfi — public profilleri rastgele/limitli döndür.
+    // Mevcut takipler ve kendi hariç. İleride filtre (ülke, yaş, ilgi alanı)
+    // eklenebilir; şimdilik sadece public + aktif kullanıcılar.
+    async function listDiscoverUsers({ requesterUserId, limit = 20 }) {
+        const lim = Math.min(50, Math.max(1, Number(limit) || 20));
+
+        const { rows } = await pg().query(
+            `SELECT u.id, u.user_name, u.full_name, u.is_private, u.created_at,
+                (SELECT COUNT(*) FROM nolbir_flutter.user_follows
+                 WHERE following_id = u.id AND follow_status = 0) AS follower_count,
+                (SELECT COUNT(*) FROM nolbir_flutter.user_follows
+                 WHERE follower_id = u.id AND follow_status = 0) AS following_count,
+                (SELECT COUNT(*) FROM nolbir_flutter.social_posts
+                 WHERE author_user_id = u.id AND deleted_at IS NULL) AS post_count
+         FROM nolbir_flutter.users u
+         WHERE u.is_active = true
+           AND u.is_private = false
+           AND u.id <> $1
+           AND NOT EXISTS (
+               SELECT 1 FROM nolbir_flutter.user_follows
+               WHERE follower_id = $1 AND following_id = u.id AND follow_status = 0
+           )
+         ORDER BY RANDOM()
+         LIMIT $2`,
+            [requesterUserId, lim]
+        );
+
+        return {
+            items: rows.map((r) => ({
+                user_id: Number(r.id),
+                user_name: r.user_name,
+                full_name: r.full_name,
+                is_private: r.is_private,
+                follower_count: Number(r.follower_count),
+                following_count: Number(r.following_count),
+                post_count: Number(r.post_count),
+                created_at: r.created_at,
+            })),
+            count: rows.length,
+        };
+    }
+
     return {
         listReelsFeed, listPostsFeed, listStoriesFeed,
         followUser, unfollowUser, listFollowing, listFollowers, getFollowStats,
-        likePost, unlikePost, recordPostView,
+        likePost, unlikePost, recordPostView, listDiscoverUsers,
         addComment, deleteComment, listComments, checkPostLikeStatus, listPostLikers,
         listUserNotifications, markNotificationRead, markAllNotificationsRead,
         archiveNotification, countUnreadNotifications,

@@ -26,6 +26,10 @@ function sendResponse(reply, opts = {}) {
         data: opts.data === undefined ? null : opts.data,
         error: normalizeError(opts.error),
     };
+    // response_handler.js — sendResponse içinde
+    if (opts.error && opts.error.stack) {
+        console.error('Stack:', opts.error.stack);
+    }
     return reply.code(statusCode).send(body);
 }
 

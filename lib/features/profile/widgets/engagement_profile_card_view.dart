@@ -1,8 +1,14 @@
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/feed_card/feed_card.dart';
 import '../../../models/engagement.dart';
 import '../../../core/widgets/page_aware_scroll_view.dart';
 import '../../../core/utils/formatters.dart';
+import '../application/profile_providers.dart';
+import '../application/social_providers.dart';
 
 /// Etkileşim Analizi Profili — yedinci profil modülü.
 ///
@@ -49,6 +55,46 @@ class EngagementProfileCardView extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: _Header(summary: summary),
                 ),
+                const SizedBox(height: 16),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor:
+                                EngagementProfileCardView.moduleAccent,
+                            side: BorderSide(
+                              color: EngagementProfileCardView.moduleAccent
+                                  .withValues(alpha: 0.5),
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                          ),
+                          icon: const Icon(Icons.people_outline, size: 18),
+                          label: const Text("Kullanıcıları Keşfet"),
+                          onPressed: () => _openDiscoverDialog(context),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                            backgroundColor:
+                                EngagementProfileCardView.moduleAccent,
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                          ),
+                          icon: const Icon(
+                            Icons.add_a_photo_outlined,
+                            size: 18,
+                          ),
+                          label: const Text("Paylaşım Yap"),
+                          onPressed: () => _openShareDialog(context),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: 20),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -67,8 +113,7 @@ class EngagementProfileCardView extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 20),
                           scrollDirection: Axis.horizontal,
                           itemCount: card.referrals.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(width: 12),
+                          separatorBuilder: (_, _) => const SizedBox(width: 12),
                           itemBuilder: (_, i) =>
                               _ReferralMiniCard(referral: card.referrals[i]),
                         ),
@@ -77,6 +122,29 @@ class EngagementProfileCardView extends StatelessWidget {
                 _SectionLabel(
                   text:
                       "En Çok Tartışılan Gönderiler (${card.topDiscussions.length})",
+                ),
+                // Mevcut build içinde, topDiscussions bölümünden sonra:
+                const SizedBox(height: 24),
+                _SectionLabel(
+                  text: "Takip Önerileri (${card.suggestedFollows.length})",
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  height: 108,
+                  child: card.suggestedFollows.isEmpty
+                      ? const _EmptyHint(
+                          text:
+                              "Henüz öneri yok — takip ettikçe öneriler gelir",
+                        )
+                      : ListView.separated(
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          scrollDirection: Axis.horizontal,
+                          itemCount: card.suggestedFollows.length,
+                          separatorBuilder: (_, _) => const SizedBox(width: 12),
+                          itemBuilder: (_, i) => _SuggestedFollowMiniCard(
+                            follow: card.suggestedFollows[i],
+                          ),
+                        ),
                 ),
                 const SizedBox(height: 10),
                 SizedBox(
@@ -87,8 +155,7 @@ class EngagementProfileCardView extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 20),
                           scrollDirection: Axis.horizontal,
                           itemCount: card.topDiscussions.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(width: 12),
+                          separatorBuilder: (_, _) => const SizedBox(width: 12),
                           itemBuilder: (_, i) => _DiscussionMiniCard(
                             discussion: card.topDiscussions[i],
                           ),
@@ -161,6 +228,23 @@ class _Header extends StatelessWidget {
               padding: EdgeInsets.only(bottom: 3),
               child: Text(
                 "takip",
+                style: TextStyle(color: Colors.white38, fontSize: 13),
+              ),
+            ),
+            const SizedBox(width: 16),
+            Text(
+              "${summary.totalPosts}",
+              style: const TextStyle(
+                color: Colors.white70,
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(width: 6),
+            const Padding(
+              padding: EdgeInsets.only(bottom: 3),
+              child: Text(
+                "gönderi",
                 style: TextStyle(color: Colors.white38, fontSize: 13),
               ),
             ),
@@ -418,3 +502,487 @@ Color _personColor(String seed) {
   return _personPalette[index];
 }
 
+class _SuggestedFollowMiniCard extends StatelessWidget {
+  final SuggestedFollow follow;
+  const _SuggestedFollowMiniCard({required this.follow});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = _personColor(follow.userName);
+
+    return Container(
+      width: 170,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withValues(alpha: 0.4)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.person_add_outlined, color: color, size: 16),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  "@${follow.userName}",
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            follow.sourceCount == 1
+                ? "1 ortak kaynak takip ediyor"
+                : "${follow.sourceCount} ortak kaynak takip ediyor",
+            style: const TextStyle(color: Colors.white54, fontSize: 11),
+          ),
+          const Spacer(),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: color,
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                minimumSize: const Size(0, 28),
+                textStyle: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              onPressed: () {
+                // Şimdilik buton gösteriliyor, aksiyon ileride bağlanacak
+              },
+              child: const Text("Takip Et"),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+Future<void> _openDiscoverDialog(BuildContext context) {
+  return showDialog<void>(
+    context: context,
+    builder: (ctx) => const _DiscoverUsersDialog(),
+  );
+}
+
+class _DiscoverUsersDialog extends ConsumerWidget {
+  const _DiscoverUsersDialog();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final usersAsync = ref.watch(discoverUsersProvider);
+
+    return Dialog(
+      backgroundColor: const Color(0xFF151C1E),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxHeight: 520, maxWidth: 420),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Başlık
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 12, 8),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.people_outline,
+                    color: EngagementProfileCardView.moduleAccent,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Text(
+                      "Kullanıcıları Keşfet",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close, color: Colors.white54),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(color: Colors.white12, height: 1),
+            // İçerik
+            Expanded(
+              child: usersAsync.when(
+                loading: () => const Center(child: CircularProgressIndicator()),
+                error: (e, _) => Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Text(
+                      "Kullanıcılar alınamadı: $e",
+                      style: const TextStyle(
+                        color: Colors.redAccent,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ),
+                data: (users) {
+                  if (users.isEmpty) {
+                    return const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Text(
+                          "Şu an keşfedilecek kullanıcı yok.",
+                          style: TextStyle(color: Colors.white54, fontSize: 13),
+                        ),
+                      ),
+                    );
+                  }
+                  return ListView.separated(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    itemCount: users.length,
+                    separatorBuilder: (_, _) =>
+                        const Divider(color: Colors.white12, height: 1),
+                    itemBuilder: (_, i) => _DiscoverUserRow(user: users[i]),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DiscoverUserRow extends ConsumerStatefulWidget {
+  final DiscoverUser user;
+  const _DiscoverUserRow({required this.user});
+
+  @override
+  ConsumerState<_DiscoverUserRow> createState() => _DiscoverUserRowState();
+}
+
+class _DiscoverUserRowState extends ConsumerState<_DiscoverUserRow> {
+  bool _following = false;
+  bool _loading = false;
+
+  Future<void> _follow() async {
+    setState(() => _loading = true);
+    try {
+      await ref.read(socialRepositoryProvider).followUser(widget.user.userId);
+      setState(() => _following = true);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text("Takip edilemedi: $e")));
+      }
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final u = widget.user;
+    return ListTile(
+      leading: CircleAvatar(
+        backgroundColor: EngagementProfileCardView.moduleAccent.withValues(
+          alpha: 0.2,
+        ),
+        child: Text(
+          (u.userName.isNotEmpty ? u.userName[0] : "?").toUpperCase(),
+          style: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      title: Text(
+        u.fullName ?? "@${u.userName}",
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      subtitle: Text(
+        "@${u.userName} · ${u.postCount} gönderi · ${u.followerCount} takipçi",
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(color: Colors.white54, fontSize: 11),
+      ),
+      trailing: _following
+          ? const Icon(Icons.check_circle, color: Colors.greenAccent, size: 20)
+          : FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: EngagementProfileCardView.moduleAccent,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                minimumSize: const Size(0, 32),
+                textStyle: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              onPressed: _loading ? null : _follow,
+              child: _loading
+                  ? const SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : const Text("Takip Et"),
+            ),
+    );
+  }
+}
+
+Future<void> _openShareDialog(BuildContext context) {
+  return showDialog<void>(
+    context: context,
+    builder: (ctx) => const _ShareDialog(),
+  );
+}
+
+class _ShareDialog extends ConsumerStatefulWidget {
+  const _ShareDialog();
+
+  @override
+  ConsumerState<_ShareDialog> createState() => _ShareDialogState();
+}
+
+class _ShareDialogState extends ConsumerState<_ShareDialog> {
+  int? _selectedType; // 0=post, 1=reel, 2=story
+  final _captionController = TextEditingController();
+  Uint8List? _selectedBytes;
+  String? _selectedFileName;
+  bool _submitting = false;
+
+  @override
+  void dispose() {
+    _captionController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickFile() async {
+    final file = await FilePicker.pickFile(
+      type: FileType.custom,
+      allowedExtensions: _selectedType == 1
+          ? const ['mp4', 'webm'] // reel: video
+          : const [
+              'jpg',
+              'jpeg',
+              'png',
+              'webp',
+              'mp4',
+              'webm',
+            ], // post/story: image+video
+    );
+    if (file == null) return;
+    final bytes = await file.readAsBytes();
+    if (!mounted) return;
+    setState(() {
+      _selectedBytes = bytes;
+      _selectedFileName = file.name;
+    });
+  }
+
+  Future<void> _submit() async {
+    if (_selectedType == null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Paylaşım türü seçin")));
+      return;
+    }
+    if (_selectedBytes == null || _selectedFileName == null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Dosya seçin")));
+      return;
+    }
+    setState(() => _submitting = true);
+    try {
+      final repo = ref.read(socialRepositoryProvider);
+      if (_selectedType == 0) {
+        await repo.createPost(
+          images: [_selectedBytes!],
+          fileNames: [_selectedFileName!],
+          caption: _captionController.text.trim().isEmpty
+              ? null
+              : _captionController.text.trim(),
+        );
+      } else if (_selectedType == 1) {
+        await repo.createReel(
+          videoBytes: _selectedBytes!,
+          fileName: _selectedFileName!,
+          caption: _captionController.text.trim().isEmpty
+              ? null
+              : _captionController.text.trim(),
+        );
+      } else {
+        await repo.createStory(
+          mediaBytes: _selectedBytes!,
+          fileName: _selectedFileName!,
+          caption: _captionController.text.trim().isEmpty
+              ? null
+              : _captionController.text.trim(),
+        );
+      }
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text("Paylaşım yapıldı")));
+      // Engagement kartını yenile — /me tekrar çek
+      ref.invalidate(profileFeedProvider);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text("Paylaşım başarısız: $e")));
+      }
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: const Color(0xFF151C1E),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.add_a_photo_outlined,
+                    color: EngagementProfileCardView.moduleAccent,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Text(
+                      "Paylaşım Yap",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close, color: Colors.white54),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              // 3 tür seçimi
+              SegmentedButton<int>(
+                segments: const [
+                  ButtonSegment(
+                    value: 0,
+                    label: Text("Post"),
+                    icon: Icon(Icons.photo_library_outlined, size: 16),
+                  ),
+                  ButtonSegment(
+                    value: 1,
+                    label: Text("Reel"),
+                    icon: Icon(Icons.videocam_outlined, size: 16),
+                  ),
+                  ButtonSegment(
+                    value: 2,
+                    label: Text("Story"),
+                    icon: Icon(Icons.auto_stories_outlined, size: 16),
+                  ),
+                ],
+                selected: _selectedType != null ? {_selectedType!} : {},
+                emptySelectionAllowed: true,
+                onSelectionChanged: (s) {
+                  setState(() {
+                    _selectedType = s.isEmpty ? null : s.first;
+                    _selectedBytes = null;
+                    _selectedFileName = null;
+                  });
+                },
+              ),
+              const SizedBox(height: 12),
+              if (_selectedType != null) ...[
+                TextField(
+                  controller: _captionController,
+                  style: const TextStyle(color: Colors.white),
+                  maxLines: 2,
+                  decoration: const InputDecoration(
+                    labelText: "Açıklama (opsiyonel)",
+                    labelStyle: TextStyle(color: Colors.white54),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: EngagementProfileCardView.moduleAccent,
+                    side: BorderSide(
+                      color: EngagementProfileCardView.moduleAccent.withValues(
+                        alpha: 0.5,
+                      ),
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
+                  icon: const Icon(Icons.upload_file_outlined, size: 18),
+                  label: Text(_selectedFileName ?? "Dosya Seç"),
+                  onPressed: _pickFile,
+                ),
+              ],
+              const SizedBox(height: 16),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: EngagementProfileCardView.moduleAccent,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+                onPressed: _submitting ? null : _submit,
+                child: _submitting
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Text("Paylaş"),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

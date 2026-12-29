@@ -46,7 +46,7 @@ const GRAPH_TABLES = [
   'users', 'institutions', 'consortiums',
   'institution_shareholders', 'worker_institution_positions', 'consortium_members',
   'b2b_corporate_agreements', 'ratings', 'distributor_relationships',
-  'friendships', 'friendship_swipes', 'channels', 'channel_subscriptions',
+  'friendships', 'friendship_swipes', 'user_follows', 'channels', 'channel_subscriptions',
   'channel_videos',
 ];
 
@@ -265,7 +265,7 @@ const HANDLERS = {
     return ctx.resync ? null : deleteIdRel(tx, 'DISTRIBUTOR_OF', 'relationshipId', p.id, seq);
   },
 
-  async friendships(tx, { op, p, seq }) {
+  async friendships(tx, { op, p, seq }, ctx) {
     // Sadece ACTIVE (status=0) iken graf ilişkisi
     const active = p.status === 0;
     if (op !== ENUM.OP_DELETE && active) {
@@ -281,7 +281,7 @@ const HANDLERS = {
     return ctx.resync ? null : deleteIdRel(tx, 'FRIENDS_WITH', 'friendshipId', p.id, seq);
   },
 
-  async friendship_swipes(tx, { op, p, seq }) {
+  async friendship_swipes(tx, { op, p, seq }, ctx) {
     // Sadece LIKE (action=0) graf ilişkisi; PASS graf'a yazılmaz
     const isLike = p.action === 0;
     if (op !== ENUM.OP_DELETE && isLike) {
@@ -294,6 +294,21 @@ const HANDLERS = {
     }
     return ctx.resync ? null : deletePairRel(tx, 'LIKED',
       ref(NODE.User, I(p.user_id)), ref(NODE.User, I(p.target_user_id)), seq);
+  },
+
+  async user_follows(tx, { op, p, seq }, ctx) {
+    const active = p.follow_status === 0;
+    if (op !== ENUM.OP_DELETE && active) {
+      return upsertPairRel(tx, 'FOLLOWS',
+        ref(NODE.User, I(p.follower_id)), ref(NODE.User, I(p.following_id)),
+        seq, {
+        followId: I(p.id),
+        followStatus: I(p.follow_status),
+        createdAt: DT(p.created_at),
+      });
+    }
+    return ctx.resync ? null : deletePairRel(tx, 'FOLLOWS',
+      ref(NODE.User, I(p.follower_id)), ref(NODE.User, I(p.following_id)), seq);
   },
 
   async channels(tx, { op, p, seq }) {

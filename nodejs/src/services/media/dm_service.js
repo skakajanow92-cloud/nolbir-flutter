@@ -16,8 +16,8 @@ function dmService(fastify) {
         senderUserId, recipientUserId, messageText, file,
         threadType = 0, relatedListingId = null,
     }) {
-        await assertUserActive(senderUserId);
-        await assertUserActive(recipientUserId);
+        await assertUserActive(pg(), senderUserId);
+        await assertUserActive(pg(), recipientUserId);
         if (senderUserId === recipientUserId) {
             throw Object.assign(new Error('Kendinize mesaj gönderemezsiniz.'), { statusCode: 400 });
         }

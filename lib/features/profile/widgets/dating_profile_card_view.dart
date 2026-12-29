@@ -1,6 +1,12 @@
+import 'dart:typed_data';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/feed_card/feed_card.dart';
 import '../../../models/dating.dart';
+import '../application/profile_providers.dart';
+import '../application/social_providers.dart';
 
 /// Tanışma/Eşleşme Profili — dokuzuncu profil modülü.
 ///
@@ -49,14 +55,72 @@ class DatingProfileCardView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Row(
                     children: [
-                      Icon(Icons.favorite_outline, color: moduleAccent, size: 20),
-                      SizedBox(width: 8),
-                      Text("Tanışma",
-                          style: TextStyle(color: Colors.white54, fontSize: 14)),
+                      const Icon(
+                        Icons.favorite_outline,
+                        color: moduleAccent,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 8),
+                      const Text(
+                        "Tanışma",
+                        style: TextStyle(color: Colors.white54, fontSize: 14),
+                      ),
+                      const Spacer(),
+                      _FriendCountChip(count: card.friendCount),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: moduleAccent,
+                            side: BorderSide(
+                              color: moduleAccent.withValues(alpha: 0.5),
+                            ),
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                          ),
+                          icon: const Icon(Icons.people_outline, size: 16),
+                          label: const Text("Arkadaşlar"),
+                          onPressed: () => _openFriendsDialog(context),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: moduleAccent,
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                          ),
+                          icon: const Icon(Icons.tune, size: 16),
+                          label: const Text("Tercihleri Güncelle"),
+                          onPressed: () =>
+                              _openPreferencesDialog(context, card),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: FilledButton.icon(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: moduleAccent,
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                          ),
+                          icon: const Icon(
+                            Icons.add_a_photo_outlined,
+                            size: 16,
+                          ),
+                          label: const Text("Resim Ekle"),
+                          onPressed: () => _openAddPhotoDialog(context),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -64,12 +128,15 @@ class DatingProfileCardView extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
                   child: Text(
-                    card.tagline.isNotEmpty ? card.tagline : "Henüz tanıtım yazısı yok",
+                    card.tagline.isNotEmpty
+                        ? card.tagline
+                        : "Henüz tanıtım yazısı yok",
                     style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 24,
-                        fontWeight: FontWeight.w700,
-                        height: 1.2),
+                      color: Colors.white,
+                      fontSize: 24,
+                      fontWeight: FontWeight.w700,
+                      height: 1.2,
+                    ),
                   ),
                 ),
                 Padding(
@@ -95,25 +162,63 @@ class DatingProfileCardView extends StatelessWidget {
                   child: Text(
                     "İlgi Alanları (${card.interests.length})",
                     style: const TextStyle(
-                        color: Colors.white70, fontSize: 15, fontWeight: FontWeight.w600),
+                      color: Colors.white70,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 10),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: card.interests.isEmpty
-                      ? const Text("Henüz ilgi alanı eklenmedi",
-                          style: TextStyle(color: Colors.white38, fontSize: 13))
+                      ? const Text(
+                          "Henüz ilgi alanı eklenmedi",
+                          style: TextStyle(color: Colors.white38, fontSize: 13),
+                        )
                       : Wrap(
                           spacing: 8,
                           runSpacing: 8,
-                          children:
-                              card.interests.map((t) => _InterestChip(tag: t)).toList(),
+                          children: card.interests
+                              .map((t) => _InterestChip(tag: t))
+                              .toList(),
                         ),
                 ),
                 const SizedBox(height: 20),
               ],
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FriendCountChip extends StatelessWidget {
+  final int count;
+  const _FriendCountChip({required this.count});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white24),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.people_outline,
+            size: 14,
+            color: DatingProfileCardView.moduleAccent,
+          ),
+          const SizedBox(width: 5),
+          Text(
+            "$count arkadaş",
+            style: const TextStyle(color: Colors.white, fontSize: 12),
           ),
         ],
       ),
@@ -176,7 +281,10 @@ class _PreferencePill extends StatelessWidget {
         children: [
           Icon(icon, size: 14, color: DatingProfileCardView.moduleAccent),
           const SizedBox(width: 6),
-          Text(label, style: const TextStyle(color: Colors.white, fontSize: 13)),
+          Text(
+            label,
+            style: const TextStyle(color: Colors.white, fontSize: 13),
+          ),
         ],
       ),
     );
@@ -195,14 +303,18 @@ class _InterestChip extends StatelessWidget {
         color: DatingProfileCardView.moduleAccent.withValues(alpha: 0.20),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-            color: DatingProfileCardView.moduleAccent.withValues(alpha: 0.5)),
+          color: DatingProfileCardView.moduleAccent.withValues(alpha: 0.5),
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(_iconFor(tag.category), size: 13, color: Colors.white70),
           const SizedBox(width: 6),
-          Text(tag.label, style: const TextStyle(color: Colors.white, fontSize: 13)),
+          Text(
+            tag.label,
+            style: const TextStyle(color: Colors.white, fontSize: 13),
+          ),
         ],
       ),
     );
@@ -212,10 +324,566 @@ class _InterestChip extends StatelessWidget {
 IconData _iconFor(InterestCategory category) {
   if (category == InterestCategory.hobby) return Icons.palette_outlined;
   if (category == InterestCategory.sport) return Icons.sports_soccer_outlined;
-  if (category == InterestCategory.artist) return Icons.mic_external_on_outlined;
+  if (category == InterestCategory.artist)
+    return Icons.mic_external_on_outlined;
   if (category == InterestCategory.movie) return Icons.movie_outlined;
   if (category == InterestCategory.game) return Icons.sports_esports_outlined;
   if (category == InterestCategory.book) return Icons.menu_book_outlined;
   if (category == InterestCategory.music) return Icons.music_note_outlined;
-  return Icons.label_outline; // kayıtlı olmayan yeni bir kategori için fallback
+  return Icons.label_outline;
+}
+
+// ============================================================
+// ARKADAŞLAR DİALOGU
+// ============================================================
+Future<void> _openFriendsDialog(BuildContext context) {
+  return showDialog<void>(
+    context: context,
+    builder: (ctx) => const _FriendsDialog(),
+  );
+}
+
+class _FriendsDialog extends ConsumerWidget {
+  const _FriendsDialog();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return Dialog(
+      backgroundColor: const Color(0xFF151C1E),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxHeight: 520, maxWidth: 420),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 12, 8),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.people_outline,
+                    color: DatingProfileCardView.moduleAccent,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Text(
+                      "Arkadaşlar",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close, color: Colors.white54),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(color: Colors.white12, height: 1),
+            Expanded(child: _FriendsList()),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FriendsList extends ConsumerStatefulWidget {
+  @override
+  ConsumerState<_FriendsList> createState() => _FriendsListState();
+}
+
+class _FriendsListState extends ConsumerState<_FriendsList> {
+  final List<Map<String, dynamic>> _friends = [];
+  String? _cursor;
+  bool _hasMore = true;
+  bool _loading = false;
+  bool _initialLoading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (_loading || !_hasMore) return;
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final repo = ref.read(socialRepositoryProvider);
+      final items = await repo.listFriends(limit: 20, cursor: _cursor);
+      if (!mounted) return;
+      setState(() {
+        _friends.addAll(items);
+        _hasMore = items.length >= 20;
+        _loading = false;
+        _initialLoading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.toString();
+        _loading = false;
+        _initialLoading = false;
+      });
+    }
+  }
+
+  Future<void> _unfriend(int userId) async {
+    try {
+      final repo = ref.read(socialRepositoryProvider);
+      await repo.unfriendUser(userId);
+      if (!mounted) return;
+      setState(() {
+        _friends.removeWhere(
+          (f) => (f['friend_user_id'] as num).toInt() == userId,
+        );
+      });
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Arkadaşlıktan çıkılamadı: $e')));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_initialLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (_error != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            'Arkadaşlar alınamadı: $_error',
+            style: const TextStyle(color: Colors.redAccent, fontSize: 12),
+          ),
+        ),
+      );
+    }
+    if (_friends.isEmpty) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: Text(
+            'Henüz arkadaş yok.',
+            style: TextStyle(color: Colors.white54, fontSize: 13),
+          ),
+        ),
+      );
+    }
+    return ListView.separated(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      itemCount: _friends.length,
+      separatorBuilder: (_, _) =>
+          const Divider(color: Colors.white12, height: 1),
+      itemBuilder: (_, i) {
+        final f = _friends[i];
+        final userId = (f['friend_user_id'] as num).toInt();
+        final userName = f['user_name'] as String? ?? '';
+        final fullName = f['full_name'] as String? ?? '';
+        return ListTile(
+          leading: CircleAvatar(
+            backgroundColor: DatingProfileCardView.moduleAccent.withValues(
+              alpha: 0.2,
+            ),
+            child: Text(
+              (userName.isNotEmpty ? userName[0] : '?').toUpperCase(),
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          title: Text(
+            fullName.isNotEmpty ? fullName : '@$userName',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          subtitle: Text(
+            '@$userName',
+            style: const TextStyle(color: Colors.white54, fontSize: 11),
+          ),
+          trailing: TextButton(
+            onPressed: () => _unfriend(userId),
+            child: const Text(
+              'Çıkar',
+              style: TextStyle(color: Colors.redAccent, fontSize: 12),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+// ============================================================
+// TERCİHLERİ GÜNCELLE DİALOGU
+// ============================================================
+Future<void> _openPreferencesDialog(
+  BuildContext context,
+  DatingProfileCard card,
+) {
+  return showDialog<void>(
+    context: context,
+    builder: (ctx) => _PreferencesDialog(card: card),
+  );
+}
+
+class _PreferencesDialog extends ConsumerStatefulWidget {
+  final DatingProfileCard card;
+  const _PreferencesDialog({required this.card});
+
+  @override
+  ConsumerState<_PreferencesDialog> createState() => _PreferencesDialogState();
+}
+
+class _PreferencesDialogState extends ConsumerState<_PreferencesDialog> {
+  final _bioController = TextEditingController();
+  final _taglineController = TextEditingController();
+  SexualOrientation _orientation = SexualOrientation.preferNotToSay;
+  RelationshipGoal _goal = RelationshipGoal.longTerm;
+  bool _submitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _orientation = widget.card.sexualOrientation;
+    _goal = widget.card.relationshipGoal;
+  }
+
+  @override
+  void dispose() {
+    _bioController.dispose();
+    _taglineController.dispose();
+    super.dispose();
+  }
+
+  String _toEnumLabel(String camel) => camel
+      .replaceAllMapped(RegExp(r'[A-Z]'), (m) => '_${m.group(0)!}')
+      .toUpperCase();
+
+  Future<void> _submit() async {
+    setState(() => _submitting = true);
+    try {
+      final repo = ref.read(socialRepositoryProvider);
+      await repo.updateProfileExtra({
+        'tagline': _taglineController.text.trim(),
+        'sexual_orientation': _toEnumLabel(_orientation.name),
+        'relationship_goal': _toEnumLabel(_goal.name),
+      });
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Tercihler güncellendi')));
+      ref.invalidate(profileFeedProvider);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Güncellenemedi: $e')));
+      }
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: const Color(0xFF151C1E),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.tune,
+                    color: DatingProfileCardView.moduleAccent,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Text(
+                      "Tercihleri Güncelle",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close, color: Colors.white54),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _taglineController,
+                style: const TextStyle(color: Colors.white),
+                maxLines: 2,
+                decoration: const InputDecoration(
+                  labelText: "Tanıtım yazısı",
+                  labelStyle: TextStyle(color: Colors.white54),
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                "Cinsel yönelim",
+                style: TextStyle(color: Colors.white70, fontSize: 12),
+              ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: SexualOrientation.values
+                    .map(
+                      (o) => ChoiceChip(
+                        label: Text(o.label),
+                        selected: _orientation == o,
+                        selectedColor: DatingProfileCardView.moduleAccent
+                            .withValues(alpha: 0.3),
+                        backgroundColor: Colors.white.withValues(alpha: 0.05),
+                        labelStyle: const TextStyle(color: Colors.white),
+                        onSelected: (_) => setState(() => _orientation = o),
+                      ),
+                    )
+                    .toList(),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                "Aranan ilişki",
+                style: TextStyle(color: Colors.white70, fontSize: 12),
+              ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: RelationshipGoal.values
+                    .map(
+                      (g) => ChoiceChip(
+                        label: Text(g.label),
+                        selected: _goal == g,
+                        selectedColor: DatingProfileCardView.moduleAccent
+                            .withValues(alpha: 0.3),
+                        backgroundColor: Colors.white.withValues(alpha: 0.05),
+                        labelStyle: const TextStyle(color: Colors.white),
+                        onSelected: (_) => setState(() => _goal = g),
+                      ),
+                    )
+                    .toList(),
+              ),
+              const SizedBox(height: 16),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: DatingProfileCardView.moduleAccent,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+                onPressed: _submitting ? null : _submit,
+                child: _submitting
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Text("Kaydet"),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ============================================================
+// RESİM EKLE DİALOGU
+// ============================================================
+Future<void> _openAddPhotoDialog(BuildContext context) {
+  return showDialog<void>(
+    context: context,
+    builder: (ctx) => const _AddPhotoDialog(),
+  );
+}
+
+class _AddPhotoDialog extends ConsumerStatefulWidget {
+  const _AddPhotoDialog();
+
+  @override
+  ConsumerState<_AddPhotoDialog> createState() => _AddPhotoDialogState();
+}
+
+class _AddPhotoDialogState extends ConsumerState<_AddPhotoDialog> {
+  Uint8List? _bytes;
+  String? _fileName;
+  final _captionController = TextEditingController();
+  bool _submitting = false;
+
+  @override
+  void dispose() {
+    _captionController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickFile() async {
+    final file = await FilePicker.pickFile(
+      type: FileType.custom,
+      allowedExtensions: const ['jpg', 'jpeg', 'png', 'webp'],
+    );
+    if (file == null) return;
+    final bytes = await file.readAsBytes();
+    if (!mounted) return;
+    setState(() {
+      _bytes = bytes;
+      _fileName = file.name;
+    });
+  }
+
+  Future<void> _submit() async {
+    if (_bytes == null || _fileName == null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Dosya seçin')));
+      return;
+    }
+    setState(() => _submitting = true);
+    try {
+      final repo = ref.read(socialRepositoryProvider);
+      await repo.addGalleryPhoto(
+        photoBytes: _bytes!,
+        fileName: _fileName!,
+        caption: _captionController.text.trim().isEmpty
+            ? null
+            : _captionController.text.trim(),
+      );
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Fotoğraf eklendi')));
+      ref.invalidate(profileFeedProvider);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Eklenemedi: $e')));
+      }
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: const Color(0xFF151C1E),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 420),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.add_a_photo_outlined,
+                    color: DatingProfileCardView.moduleAccent,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Text(
+                      "Resim Ekle",
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.close, color: Colors.white54),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _captionController,
+                style: const TextStyle(color: Colors.white),
+                maxLines: 2,
+                decoration: const InputDecoration(
+                  labelText: "Açıklama (opsiyonel)",
+                  labelStyle: TextStyle(color: Colors.white54),
+                ),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: DatingProfileCardView.moduleAccent,
+                  side: BorderSide(
+                    color: DatingProfileCardView.moduleAccent.withValues(
+                      alpha: 0.5,
+                    ),
+                  ),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                ),
+                icon: const Icon(Icons.upload_file_outlined, size: 18),
+                label: Text(_fileName ?? 'Dosya Seç'),
+                onPressed: _pickFile,
+              ),
+              const SizedBox(height: 16),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: DatingProfileCardView.moduleAccent,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                ),
+                onPressed: _submitting ? null : _submit,
+                child: _submitting
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Text("Yükle"),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

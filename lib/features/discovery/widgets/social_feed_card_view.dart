@@ -1,31 +1,27 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
-import '../../../models/product_card/product_card.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../data/repositories/media_feed_repository.dart';
 import '../../../core/widgets/vertical_card_feed.dart';
+import '../../../models/product_card/social_feed_card.dart';
+import '../../auth/application/auth_providers.dart';
+import '../application/media_feed_providers.dart';
 import 'nav_arrow_buttons.dart';
 
-class SocialFeedCardView extends StatefulWidget {
+class SocialFeedCardView extends ConsumerStatefulWidget {
   final SocialFeedCard card;
-
   const SocialFeedCardView({super.key, required this.card});
 
   @override
-  State<SocialFeedCardView> createState() => _SocialFeedCardViewState();
+  ConsumerState<SocialFeedCardView> createState() => _SocialFeedCardViewState();
 }
 
-class _SocialFeedCardViewState extends State<SocialFeedCardView> {
+class _SocialFeedCardViewState extends ConsumerState<SocialFeedCardView> {
   static const accent = Color(0xFFE1306C);
-
-  late final List<SocialPost> _posts;
-  final Set<String> _likedIds = {};
   final ScrollController _scrollController = ScrollController();
-  int _generatedCount = 0;
 
   @override
   void initState() {
     super.initState();
-    _posts = List.of(widget.card.seedPosts);
-    _generatedCount = _posts.length;
     _scrollController.addListener(_maybeLoadMore);
   }
 
@@ -36,21 +32,18 @@ class _SocialFeedCardViewState extends State<SocialFeedCardView> {
     super.dispose();
   }
 
-  /// "Sonsuz" akış illüzyonu: gerçek bir sayfalama API'si yok, sınıra
-  /// yaklaşılınca deterministik olarak yeni mock gönderiler üretiliyor.
   void _maybeLoadMore() {
     if (!_scrollController.hasClients) return;
     final threshold = _scrollController.position.maxScrollExtent - 600;
     if (_scrollController.position.pixels >= threshold) {
-      setState(() {
-        _posts.addAll(_generateMorePosts(widget.card.id, _generatedCount, 6));
-        _generatedCount += 6;
-      });
+      ref.read(postFeedProvider.notifier).loadMore();
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final postsAsync = ref.watch(postFeedProvider);
+    final storiesAsync = ref.watch(storyFeedProvider);
     final feedController = VerticalFeedController.maybeOf(context);
 
     return SizedBox.expand(
@@ -61,21 +54,45 @@ class _SocialFeedCardViewState extends State<SocialFeedCardView> {
             children: [
               Column(
                 children: [
-                  _StoriesRow(stories: widget.card.stories),
+                  _StoriesRow(stories: storiesAsync.value ?? const []),
                   const Divider(color: Colors.white12, height: 1),
                   Expanded(
-                    child: ListView.builder(
-                      controller: _scrollController,
-                      itemCount: _posts.length,
-                      itemBuilder: (context, i) => _PostTile(
-                        post: _posts[i],
-                        isLiked: _likedIds.contains(_posts[i].id),
-                        onToggleLike: () => setState(() {
-                          _likedIds.contains(_posts[i].id)
-                              ? _likedIds.remove(_posts[i].id)
-                              : _likedIds.add(_posts[i].id);
-                        }),
+                    child: postsAsync.when(
+                      loading: () =>
+                          const Center(child: CircularProgressIndicator()),
+                      error: (e, _) => Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(24),
+                          child: Text(
+                            "Postlar yüklenemedi: $e",
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: Colors.redAccent,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
                       ),
+                      data: (posts) {
+                        if (posts.isEmpty) {
+                          return const Center(
+                            child: Text(
+                              "Henüz post yok",
+                              style: TextStyle(color: Colors.white54),
+                            ),
+                          );
+                        }
+                        return ListView.builder(
+                          controller: _scrollController,
+                          itemCount: posts.length,
+                          itemBuilder: (context, i) => _PostTile(
+                            post: posts[i],
+                            onToggleLike: () => _toggleLike(posts[i]),
+                            onOpenComments: () => _openComments(posts[i]),
+                            onView: () => _recordView(posts[i]),
+                          ),
+                        );
+                      },
                     ),
                   ),
                 ],
@@ -87,38 +104,60 @@ class _SocialFeedCardViewState extends State<SocialFeedCardView> {
       ),
     );
   }
-}
 
-List<SocialPost> _generateMorePosts(String cardId, int startIndex, int count) {
-  final rnd = Random(cardId.hashCode + startIndex);
-  const usernames = [
-    "kaan.y",
-    "selin_",
-    "mertcan",
-    "deniz.k",
-    "ayseozcan",
-    "burak_d",
-  ];
-  const captions = [
-    "Bugün harika bir gündü ☀️",
-    "Yeni projeme başlıyorum 🚀",
-    "Bu manzaraya bayıldım 🌄",
-    "Kahve molası ☕",
-    "Hafta sonu planları",
-    "Bunu paylaşmadan duramadım",
-  ];
-  return List.generate(count, (i) {
-    final n = startIndex + i;
-    return SocialPost(
-      id: "post_${cardId}_$n",
-      username: usernames[rnd.nextInt(usernames.length)],
-      imageUrl: "",
-      caption: captions[rnd.nextInt(captions.length)],
-      likeCount: 20 + rnd.nextInt(2000),
-      commentCount: rnd.nextInt(200),
-      postedAt: DateTime.now().subtract(Duration(hours: n)),
+  Future<void> _toggleLike(SocialPost post) async {
+    if (!ref.read(isUserProvider)) {
+      _showLoginSnackBar();
+      return;
+    }
+    final repo = ref.read(mediaFeedRepositoryProvider);
+    try {
+      if (post.likedByMe) {
+        await repo.unlikePost(post.id);
+      } else {
+        await repo.likePost(post.id);
+      }
+      // Post listesini yenile — likedByMe/likeCount güncellenir
+      ref.invalidate(postFeedProvider);
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text("Beğeni başarısız: $e")));
+      }
+    }
+  }
+
+  Future<void> _openComments(SocialPost post) async {
+    if (!ref.read(isUserProvider)) {
+      _showLoginSnackBar();
+      return;
+    }
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: const Color(0xFF151515),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (_) => _CommentsSheet(postId: post.id),
     );
-  });
+    ref.invalidate(postFeedProvider);
+  }
+
+  Future<void> _recordView(SocialPost post) async {
+    try {
+      await ref.read(mediaFeedRepositoryProvider).recordPostView(post.id);
+    } catch (_) {
+      // Görüntüleme kaydı başarısız olsa da UI akışı bozulmasın
+    }
+  }
+
+  void _showLoginSnackBar() {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text("Bu işlem için giriş yapın.")));
+  }
 }
 
 class _StoriesRow extends StatelessWidget {
@@ -127,6 +166,7 @@ class _StoriesRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (stories.isEmpty) return const SizedBox(height: 8);
     return SizedBox(
       height: 96,
       child: ListView.separated(
@@ -202,16 +242,22 @@ class _StoryBubble extends StatelessWidget {
 
 class _PostTile extends StatelessWidget {
   final SocialPost post;
-  final bool isLiked;
   final VoidCallback onToggleLike;
+  final VoidCallback onOpenComments;
+  final VoidCallback onView;
+
   const _PostTile({
     required this.post,
-    required this.isLiked,
     required this.onToggleLike,
+    required this.onOpenComments,
+    required this.onView,
   });
 
   @override
   Widget build(BuildContext context) {
+    // Görüntüleme kaydı — widget ilk kez build edildiğinde
+    WidgetsBinding.instance.addPostFrameCallback((_) => onView());
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 18),
       child: Column(
@@ -257,38 +303,29 @@ class _PostTile extends StatelessWidget {
               ],
             ),
           ),
-          AspectRatio(
-            aspectRatio: 1,
-            child: Container(
-              color: Colors.white.withValues(alpha: 0.05),
-              child: post.imageUrl.isEmpty
-                  ? const Icon(
-                      Icons.image_outlined,
-                      color: Colors.white24,
-                      size: 48,
-                    )
-                  : Image.network(post.imageUrl, fit: BoxFit.cover),
-            ),
-          ),
+          AspectRatio(aspectRatio: 1, child: _PostMedia(post: post)),
           Padding(
             padding: const EdgeInsets.fromLTRB(10, 8, 10, 0),
             child: Row(
               children: [
                 IconButton(
                   icon: Icon(
-                    isLiked ? Icons.favorite : Icons.favorite_border,
-                    color: isLiked
+                    post.likedByMe ? Icons.favorite : Icons.favorite_border,
+                    color: post.likedByMe
                         ? _SocialFeedCardViewState.accent
                         : Colors.white70,
                   ),
                   onPressed: onToggleLike,
                 ),
-                const Icon(
-                  Icons.chat_bubble_outline,
-                  color: Colors.white70,
-                  size: 22,
+                IconButton(
+                  icon: const Icon(
+                    Icons.chat_bubble_outline,
+                    color: Colors.white70,
+                    size: 22,
+                  ),
+                  onPressed: onOpenComments,
                 ),
-                const SizedBox(width: 14),
+                const SizedBox(width: 4),
                 const Icon(
                   Icons.send_outlined,
                   color: Colors.white70,
@@ -300,7 +337,7 @@ class _PostTile extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Text(
-              "${post.likeCount + (isLiked ? 1 : 0)} beğenme",
+              "${post.likeCount} beğenme",
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 13,
@@ -308,36 +345,232 @@ class _PostTile extends StatelessWidget {
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 4, 14, 0),
-            child: RichText(
-              text: TextSpan(
+          if (post.caption.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 4, 14, 0),
+              child: RichText(
+                text: TextSpan(
+                  children: [
+                    TextSpan(
+                      text: "${post.username} ",
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    TextSpan(
+                      text: post.caption,
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          if (post.commentCount > 0)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 4, 14, 0),
+              child: GestureDetector(
+                onTap: onOpenComments,
+                child: Text(
+                  "${post.commentCount} yorumun tümünü gör",
+                  style: const TextStyle(color: Colors.white38, fontSize: 12),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PostMedia extends StatelessWidget {
+  final SocialPost post;
+  const _PostMedia({required this.post});
+
+  @override
+  Widget build(BuildContext context) {
+    final urls = post.mediaUrls.isNotEmpty
+        ? post.mediaUrls
+        : (post.imageUrl.isNotEmpty ? [post.imageUrl] : <String>[]);
+    if (urls.isEmpty) {
+      return Container(
+        color: Colors.white.withValues(alpha: 0.05),
+        child: const Icon(
+          Icons.image_outlined,
+          color: Colors.white24,
+          size: 48,
+        ),
+      );
+    }
+    if (urls.length == 1) {
+      return Image.network(urls[0], fit: BoxFit.cover);
+    }
+    return PageView.builder(
+      itemCount: urls.length,
+      itemBuilder: (_, i) => Image.network(urls[i], fit: BoxFit.cover),
+    );
+  }
+}
+
+class _CommentsSheet extends ConsumerStatefulWidget {
+  final String postId;
+  const _CommentsSheet({required this.postId});
+
+  @override
+  ConsumerState<_CommentsSheet> createState() => _CommentsSheetState();
+}
+
+class _CommentsSheetState extends ConsumerState<_CommentsSheet> {
+  final _controller = TextEditingController();
+  bool _submitting = false;
+  List<PostComment>? _comments;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final repo = ref.read(mediaFeedRepositoryProvider);
+      final comments = await repo.fetchComments(postId: widget.postId);
+      if (mounted) setState(() => _comments = comments);
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString());
+    }
+  }
+
+  Future<void> _submit() async {
+    if (!ref.read(isUserProvider)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Yorum yapmak için giriş yapın.")),
+      );
+      return;
+    }
+    final text = _controller.text.trim();
+    if (text.isEmpty) return;
+    setState(() => _submitting = true);
+    try {
+      await ref
+          .read(mediaFeedRepositoryProvider)
+          .addComment(postId: widget.postId, text: text);
+      _controller.clear();
+      await _load();
+    } catch (e) {
+      if (mounted) setState(() => _error = e.toString());
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
+      child: SizedBox(
+        height: MediaQuery.of(context).size.height * 0.6,
+        child: Column(
+          children: [
+            const Padding(
+              padding: EdgeInsets.all(12),
+              child: Text(
+                "Yorumlar",
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            const Divider(color: Colors.white12, height: 1),
+            Expanded(
+              child: _comments == null
+                  ? const Center(child: CircularProgressIndicator())
+                  : _comments!.isEmpty
+                  ? const Center(
+                      child: Text(
+                        "Henüz yorum yok",
+                        style: TextStyle(color: Colors.white54),
+                      ),
+                    )
+                  : ListView.builder(
+                      padding: const EdgeInsets.all(12),
+                      itemCount: _comments!.length,
+                      itemBuilder: (_, i) {
+                        final c = _comments![i];
+                        return ListTile(
+                          leading: CircleAvatar(
+                            backgroundColor: Colors.white10,
+                            child: Text(
+                              c.userName.isNotEmpty
+                                  ? c.userName[0].toUpperCase()
+                                  : '?',
+                              style: const TextStyle(color: Colors.white),
+                            ),
+                          ),
+                          title: Text(
+                            '@${c.userName}',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 13,
+                            ),
+                          ),
+                          subtitle: Text(
+                            c.text,
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 13,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+            ),
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.all(8),
+                child: Text(
+                  _error!,
+                  style: const TextStyle(color: Colors.redAccent, fontSize: 12),
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Row(
                 children: [
-                  TextSpan(
-                    text: "${post.username} ",
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
+                  Expanded(
+                    child: TextField(
+                      controller: _controller,
+                      style: const TextStyle(color: Colors.white),
+                      decoration: const InputDecoration(
+                        hintText: "Yorum yaz...",
+                        hintStyle: TextStyle(color: Colors.white38),
+                      ),
                     ),
                   ),
-                  TextSpan(
-                    text: post.caption,
-                    style: const TextStyle(color: Colors.white70, fontSize: 13),
+                  IconButton(
+                    icon: const Icon(Icons.send, color: Colors.white),
+                    onPressed: _submitting ? null : _submit,
                   ),
                 ],
               ),
             ),
-          ),
-          if (post.commentCount > 0)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 4, 14, 0),
-              child: Text(
-                "${post.commentCount} yorumun tümünü gör",
-                style: const TextStyle(color: Colors.white38, fontSize: 12),
-              ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

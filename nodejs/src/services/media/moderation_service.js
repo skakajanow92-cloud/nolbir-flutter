@@ -13,7 +13,7 @@ function moderationService(fastify) {
 
     // Şikayet et
     async function reportContent({ reporterUserId, targetType, targetId, reasonCode, reasonDescription, evidenceMediaIds }) {
-        await assertUserActive(reporterUserId);
+        await assertUserActive(pg(), reporterUserId);
         const client = await pg().connect();
         try {
             await client.query('BEGIN');

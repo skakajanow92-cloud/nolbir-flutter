@@ -131,6 +131,11 @@ async function fetchAssetUrls(pg, files, assetIds, { requesterUserId, allowPriva
             ready: Number(r.scan_result) === 1 && Number(r.media_status) === 1,
             transcoding_status: Number(r.transcoding_status),
             thumbnail_available: !!r.thumbnail_object_key,
+            thumbnail_url: (() => {
+                if (!r.thumbnail_object_key) return null;
+                try { return files.object.publicUrl('media-thumbnails', r.thumbnail_object_key); }
+                catch { return null; }
+            })(),
         };
     }
     return result;

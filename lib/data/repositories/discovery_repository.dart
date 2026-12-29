@@ -711,119 +711,6 @@ class MockDiscoveryRepository implements DiscoveryRepository {
     ],
   );
 
-  static final SocialFeedCard _socialFeedCard = SocialFeedCard(
-    id: "social_main",
-    stories: const [
-      StoryItem(id: "s1", username: "elif.y"),
-      StoryItem(id: "s2", username: "mert_k", isViewed: true),
-      StoryItem(id: "s3", username: "asli.d"),
-      StoryItem(id: "s4", username: "can_o", isViewed: true),
-      StoryItem(id: "s5", username: "zeynep"),
-    ],
-    seedPosts: [
-      SocialPost(
-        id: "post_seed_1",
-        username: "elif.y",
-        imageUrl: "",
-        caption: "Bugün harika bir gündü ☀️",
-        likeCount: 342,
-        commentCount: 18,
-        postedAt: DateTime.now().subtract(const Duration(hours: 1)),
-      ),
-      SocialPost(
-        id: "post_seed_2",
-        username: "mert_k",
-        imageUrl: "",
-        caption: "Yeni projeme başlıyorum 🚀",
-        likeCount: 128,
-        commentCount: 5,
-        postedAt: DateTime.now().subtract(const Duration(hours: 3)),
-      ),
-    ],
-  );
-
-  static final DatingSwipeCard _datingSwipeCard = DatingSwipeCard(
-    id: "dating_main",
-    seedProfiles: const [
-      DatingProfile(
-        id: "d1",
-        firstName: "Ece",
-        lastName: "Kaya",
-        age: 27,
-        hometown: "İstanbul",
-        bio: "Doğa yürüyüşleri ve iyi kahve tutkunu.",
-        hobbies: ["Yürüyüş", "Fotoğrafçılık", "Kahve"],
-        distanceKm: 4.2,
-      ),
-      DatingProfile(
-        id: "d2",
-        firstName: "Kerem",
-        lastName: "Demir",
-        age: 31,
-        hometown: "Ankara",
-        bio: "Hafta sonları dağcılık, hafta içi yazılım.",
-        hobbies: ["Dağcılık", "Kitap"],
-        distanceKm: 11.8,
-      ),
-    ],
-  );
-
-  static final VideoFeedCard _videoFeedCard = VideoFeedCard(
-    id: "video_feed_main",
-    seedVideos: const [
-      FeedVideoItem(
-        id: "vfeed1",
-        videoUrl: "",
-        username: "kaan.y",
-        description: "Bugün bunu deniyorum 👀",
-        likeCount: 1240,
-        commentCount: 87,
-      ),
-      FeedVideoItem(
-        id: "vfeed2",
-        videoUrl: "",
-        username: "selin_",
-        description: "Kahkaha garantili 😂",
-        likeCount: 3820,
-        commentCount: 214,
-      ),
-    ],
-  );
-
-  static const List<YoutubeChannel> _youtubeChannels = [
-    YoutubeChannel(id: "ch1", name: "Kod Atölyesi", subscriberCount: 184000),
-    YoutubeChannel(id: "ch2", name: "Mutfak Sırları", subscriberCount: 92000),
-    YoutubeChannel(
-      id: "ch3",
-      name: "Teknoloji Günlüğü",
-      subscriberCount: 410000,
-    ),
-    YoutubeChannel(id: "ch4", name: "Doğa Yolu", subscriberCount: 57000),
-  ];
-
-  static final YoutubeFeedCard _youtubeFeedCard = YoutubeFeedCard(
-    id: "youtube_feed_main",
-    subscribedChannels: _youtubeChannels,
-    seedVideos: [
-      LongVideoItem(
-        id: "yt_seed1",
-        title: "Flutter ile sıfırdan uygulama",
-        channel: _youtubeChannels[0],
-        duration: const Duration(minutes: 24, seconds: 12),
-        viewCount: 48200,
-        uploadedAt: DateTime.now().subtract(const Duration(days: 2)),
-      ),
-      LongVideoItem(
-        id: "yt_seed2",
-        title: "15 dakikada akşam yemeği",
-        channel: _youtubeChannels[1],
-        duration: const Duration(minutes: 14, seconds: 40),
-        viewCount: 9100,
-        uploadedAt: DateTime.now().subtract(const Duration(hours: 6)),
-      ),
-    ],
-  );
-
   static final NetflixFeedCard _netflixFeedCard = NetflixFeedCard(
     id: "netflix_feed_main",
     platformName: "Nolbir+",
@@ -1185,11 +1072,11 @@ class MockDiscoveryRepository implements DiscoveryRepository {
   }) async {
     await Future.delayed(const Duration(milliseconds: 400));
 
-    if (page >= 38) return [];
+    if (page >= 32) return [];
 
     return List.generate(pageSize, (i) {
       final n = page * pageSize + i;
-      final type = n % 37; // 0: video, 1: ürün, 2: abonelik, 3: banka ürünü
+      final type = n % 31; // 0: video, 1: ürün, 2: abonelik, 3: banka ürünü
       switch (type) {
         case 0:
           return VideoCard(
@@ -1279,46 +1166,38 @@ class MockDiscoveryRepository implements DiscoveryRepository {
             "giftcustom$n",
           );
         case 20:
-          return _socialFeedCard;
-        case 21:
-          return _datingSwipeCard;
-        case 22:
-          return _videoFeedCard;
-        case 23:
-          return _youtubeFeedCard;
-        case 24:
           return _netflixFeedCard;
-        case 25:
+        case 21:
           return _writingToolCard;
-        case 26:
+        case 22:
           return _spreadsheetToolCard;
-        case 27:
+        case 23:
           return _messagesListCard;
-        case 28:
+        case 24:
           return _courseEnrollmentBuilders[n %
               _courseEnrollmentBuilders.length]("course$n");
-        case 29:
+        case 25:
           return _educationSeriesBuilders[n % _educationSeriesBuilders.length](
             "series$n",
           );
-        case 30:
+        case 26:
           return _courseSearchBuilders[n % _courseSearchBuilders.length](
             "coursesearch$n",
           );
-        case 31:
+        case 27:
           return _doctorAppointmentBuilders[n %
               _doctorAppointmentBuilders.length]("doctor$n");
-        case 32:
+        case 28:
           return _healthVideoCallCard;
-        case 33:
+        case 29:
           return _clinicProfileBuilders[n % _clinicProfileBuilders.length](
             "clinic$n",
           );
-        case 34:
+        case 30:
           return _pharmacyItemBuilders[n % _pharmacyItemBuilders.length](
             "pharmitem$n",
           );
-        case 35:
+        case 31:
           return PharmacyGridCard(
             id: "pharmgrid$n",
             title: "Yakınındaki Eczaneler",
