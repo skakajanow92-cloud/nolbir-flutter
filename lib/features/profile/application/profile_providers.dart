@@ -146,6 +146,7 @@ class ProfileFeed extends _$ProfileFeed {
 
     final datingCard = DatingProfileCard(
       id: "dating1",
+      userId: (me['id'] as num?)?.toInt() ?? 0,
       tagline: profileData['tagline'] as String? ?? '',
       photoUrls: primaryUrl.isNotEmpty ? [primaryUrl] : const [],
       sexualOrientation: parseSexualOrientation(

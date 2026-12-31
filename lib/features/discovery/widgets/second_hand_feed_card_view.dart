@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nolbir/models/feed_card/second_hand_feed_card.dart';
+import '../../../core/widgets/dm_chat_dialog.dart';
 import '../../../models/second_hand.dart';
 import '../../profile/application/second_hand_providers.dart';
 import '../../profile/widgets/second_hand_listing_dialogs.dart';
@@ -259,6 +260,33 @@ class _ListingTile extends StatelessWidget {
                         ),
                       ),
                     ),
+                  SizedBox(height: 8),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(
+                          Icons.handshake_outlined,
+                          color: Colors.white70,
+                          size: 20,
+                        ),
+                        onPressed: () => showDialog<void>(
+                          context: context,
+                          builder: (_) => DmChatDialog(
+                            threadType: 1,
+                            relatedListingId: listing.id,
+                            recipientUserId: listing.sellerUserId,
+                            recipientName: "Satıcı",
+                          ),
+                        ),
+                      ),
+                      const Icon(
+                        Icons.chevron_right,
+                        color: Colors.white38,
+                        size: 18,
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),

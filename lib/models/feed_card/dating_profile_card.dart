@@ -11,6 +11,7 @@ import 'base.dart';
 /// sadece o ekranda kullanılacak profil verisini taşıyor, diğer profil
 /// modülleriyle aynı dikey Profil akışında önizleniyor.
 class DatingProfileCard extends FeedCard implements Collectible {
+  final int userId; 
   final String tagline;
   final List<String> photoUrls;
   final SexualOrientation sexualOrientation;
@@ -20,6 +21,7 @@ class DatingProfileCard extends FeedCard implements Collectible {
 
   const DatingProfileCard({
     required String id,
+    this.userId = 0,
     this.tagline = "",
     this.photoUrls = const [],
     this.sexualOrientation = SexualOrientation.preferNotToSay,

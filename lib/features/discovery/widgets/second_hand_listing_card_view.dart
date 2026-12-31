@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/widgets/dm_chat_dialog.dart';
 import '../../../models/feed_card/second_hand_listing_card.dart';
 import '../../profile/widgets/second_hand_listing_dialogs.dart';
 
@@ -137,23 +138,43 @@ class SecondHandListingCardView extends ConsumerWidget {
                                 ),
                               ),
                               const SizedBox(height: 8),
-                              SizedBox(
-                                width: double.infinity,
-                                child: FilledButton.icon(
-                                  style: FilledButton.styleFrom(
-                                    backgroundColor: accent,
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 12,
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: FilledButton.icon(
+                                      icon: const Icon(
+                                        Icons.open_in_new,
+                                        size: 16,
+                                      ),
+                                      label: const Text("İlanı Görüntüle"),
+                                      onPressed: () => openListingDetailDialog(
+                                        context,
+                                        ref,
+                                        listing.id,
+                                      ),
                                     ),
                                   ),
-                                  icon: const Icon(Icons.open_in_new, size: 16),
-                                  label: const Text("İlanı Görüntüle"),
-                                  onPressed: () => openListingDetailDialog(
-                                    context,
-                                    ref,
-                                    listing.id,
+                                  const SizedBox(width: 8),
+                                  FilledButton.icon(
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: accent,
+                                    ),
+                                    icon: const Icon(
+                                      Icons.handshake_outlined,
+                                      size: 16,
+                                    ),
+                                    label: const Text("Pazarlık"),
+                                    onPressed: () => showDialog<void>(
+                                      context: context,
+                                      builder: (_) => DmChatDialog(
+                                        threadType: 1,
+                                        relatedListingId: listing.id,
+                                        recipientUserId: listing.sellerUserId,
+                                        recipientName: "Satıcı",
+                                      ),
+                                    ),
                                   ),
-                                ),
+                                ],
                               ),
                             ],
                           ),

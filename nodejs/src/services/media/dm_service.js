@@ -91,7 +91,8 @@ function dmService(fastify) {
         const lim = Math.min(MAX_FEED_LIMIT, Math.max(1, Number(limit) || DEFAULT_FEED_LIMIT));
 
         const { rows } = await pg().query(
-            `SELECT t.id, t.user_a_id, t.user_b_id, t.thread_status, t.last_message_at, t.created_at,
+            `SELECT t.id, t.user_a_id, t.user_b_id, t.thread_status, t.related_listing_id, 
+                    t.thread_type, t.last_message_at, t.created_at,
                     ua.id AS ua_id, ua.email AS ua_email, ua.user_name AS ua_username, ua.full_name AS ua_full_name,
                     ub.id AS ub_id, ub.email AS ub_email, ub.user_name AS ub_username, ub.full_name AS ub_full_name
              FROM nolbir_flutter.direct_message_threads t
@@ -129,6 +130,8 @@ function dmService(fastify) {
                 thread_id: t.id,
                 other_user: other,
                 thread_status: Number(t.thread_status),
+                thread_type: Number(t.thread_type),
+                related_listing_id: t.related_listing_id,
                 last_message_at: t.last_message_at,
                 last_message: last ? {
                     id: last.id,

@@ -4,6 +4,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/widgets/dm_chat_dialog.dart';
 import '../../../models/feed_card/feed_card.dart';
 import '../../../models/dating.dart';
 import '../application/profile_providers.dart';
@@ -518,12 +519,34 @@ class _FriendsListState extends ConsumerState<_FriendsList> {
             '@$userName',
             style: const TextStyle(color: Colors.white54, fontSize: 11),
           ),
-          trailing: TextButton(
-            onPressed: () => _unfriend(userId),
-            child: const Text(
-              'Çıkar',
-              style: TextStyle(color: Colors.redAccent, fontSize: 12),
-            ),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                icon: const Icon(
+                  Icons.chat_bubble_outline,
+                  color: Colors.white70,
+                  size: 18,
+                ),
+                onPressed: () => showDialog<void>(
+                  context: context,
+                  builder: (_) => DmChatDialog(
+                    threadType: 3, // FRIEND_DM
+                    recipientUserId: userId,
+                    recipientName: fullName.isNotEmpty
+                        ? fullName
+                        : '@$userName',
+                  ),
+                ),
+              ),
+              TextButton(
+                onPressed: () => _unfriend(userId),
+                child: const Text(
+                  'Çıkar',
+                  style: TextStyle(color: Colors.redAccent, fontSize: 12),
+                ),
+              ),
+            ],
           ),
         );
       },

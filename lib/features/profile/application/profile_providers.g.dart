@@ -80,7 +80,7 @@ final class ProfileFeedProvider
   ProfileFeed create() => ProfileFeed();
 }
 
-String _$profileFeedHash() => r'248eef468f102007a152443e9a8c33de383a774f';
+String _$profileFeedHash() => r'6591b1ead974f3c539fd8424f33771d93b5ca371';
 
 abstract class _$ProfileFeed extends $AsyncNotifier<List<FeedCard>> {
   FutureOr<List<FeedCard>> build();

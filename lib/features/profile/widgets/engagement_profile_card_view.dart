@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/widgets/dm_chat_dialog.dart';
 import '../../../models/feed_card/feed_card.dart';
 import '../../../models/engagement.dart';
 import '../../../core/camera/camera_models.dart';
@@ -568,6 +569,22 @@ class _SuggestedFollowMiniCard extends StatelessWidget {
               child: const Text("Takip Et"),
             ),
           ),
+          const SizedBox(width: 6),
+          IconButton(
+            icon: const Icon(
+              Icons.chat_bubble_outline,
+              color: Colors.white70,
+              size: 16,
+            ),
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (_) => DmChatDialog(
+                threadType: 2, // COLD_DM
+                recipientUserId: follow.userId,
+                recipientName: '@${follow.userName}',
+              ),
+            ),
+          ),
         ],
       ),
     );
@@ -732,30 +749,55 @@ class _DiscoverUserRowState extends ConsumerState<_DiscoverUserRow> {
       ),
       trailing: _following
           ? const Icon(Icons.check_circle, color: Colors.greenAccent, size: 20)
-          : FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: EngagementProfileCardView.moduleAccent,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
-                ),
-                minimumSize: const Size(0, 32),
-                textStyle: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              onPressed: _loading ? null : _follow,
-              child: _loading
-                  ? const SizedBox(
-                      width: 14,
-                      height: 14,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: Colors.white,
+          : Expanded(
+              child: Row(
+                children: [
+                  FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: EngagementProfileCardView.moduleAccent,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
                       ),
-                    )
-                  : const Text("Takip Et"),
+                      minimumSize: const Size(0, 32),
+                      textStyle: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    onPressed: _loading ? null : _follow,
+                    child: _loading
+                        ? const SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Text("Takip Et"),
+                  ),
+                  SizedBox(width: 8),
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: EngagementProfileCardView.moduleAccent,
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                    ),
+                    icon: const Icon(Icons.chat_bubble_outline, size: 16),
+                    label: const Text("Mesaj At"),
+                    onPressed: () => showDialog<void>(
+                      context: context,
+                      builder: (_) => DmChatDialog(
+                        threadType: 2, // COLD_DM
+                        recipientUserId: u.userId,
+                        recipientName: u.userName.isNotEmpty
+                            ? u.userName
+                            : "Kullanıcı",
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
     );
   }
