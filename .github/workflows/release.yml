@@ -139,7 +139,7 @@ jobs:
       # android/app/build.gradle içinde signingConfigs.release bu key.properties'i okumalı
       # (bkz. Flutter resmi dokümanı: "Build and release an Android app")
       - name: Decode keystore
-        run: echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > android/upload-keystore.jks
+        run: echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > android/app/upload-keystore.jks
 
       - name: Create key.properties
         run: |
