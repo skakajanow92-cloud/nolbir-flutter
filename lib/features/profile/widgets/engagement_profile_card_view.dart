@@ -1,13 +1,15 @@
-import 'dart:typed_data';
-
+import 'package:cross_file/cross_file.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/feed_card/feed_card.dart';
 import '../../../models/engagement.dart';
+import '../../../core/camera/camera_models.dart';
+import '../../capture/widgets/capture_screen.dart';
 import '../../../core/widgets/page_aware_scroll_view.dart';
 import '../../../core/utils/formatters.dart';
-import '../../capture/widgets/capture_screen.dart';
 import '../application/profile_providers.dart';
 import '../application/social_providers.dart';
 
@@ -776,7 +778,7 @@ class _ShareDialog extends ConsumerStatefulWidget {
 class _ShareDialogState extends ConsumerState<_ShareDialog> {
   int? _selectedType; // 0=post, 1=reel, 2=story
   final _captionController = TextEditingController();
-  Uint8List? _selectedBytes;
+  XFile? _selected;
   String? _selectedFileName;
   bool _submitting = false;
 
@@ -801,11 +803,29 @@ class _ShareDialogState extends ConsumerState<_ShareDialog> {
             ], // post/story: image+video
     );
     if (file == null) return;
-    final bytes = await file.readAsBytes();
+    final picked = kIsWeb
+        ? XFile.fromData(await file.readAsBytes())
+        : XFile(file.path!);
     if (!mounted) return;
     setState(() {
-      _selectedBytes = bytes;
+      _selected = picked;
       _selectedFileName = file.name;
+    });
+  }
+
+  Future<void> _capture() async {
+    final result = await openCaptureScreen(
+      context,
+      mode: switch (_selectedType) {
+        0 => CaptureMode.photo,
+        1 => CaptureMode.video,
+        _ => CaptureMode.both,
+      },
+    );
+    if (result == null || !mounted) return;
+    setState(() {
+      _selected = result.file;
+      _selectedFileName = result.file.name;
     });
   }
 
@@ -816,7 +836,7 @@ class _ShareDialogState extends ConsumerState<_ShareDialog> {
       ).showSnackBar(const SnackBar(content: Text("Paylaşım türü seçin")));
       return;
     }
-    if (_selectedBytes == null || _selectedFileName == null) {
+    if (_selected == null || _selectedFileName == null) {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text("Dosya seçin")));
@@ -827,7 +847,7 @@ class _ShareDialogState extends ConsumerState<_ShareDialog> {
       final repo = ref.read(socialRepositoryProvider);
       if (_selectedType == 0) {
         await repo.createPost(
-          images: [_selectedBytes!],
+          images: [_selected!],
           fileNames: [_selectedFileName!],
           caption: _captionController.text.trim().isEmpty
               ? null
@@ -835,7 +855,7 @@ class _ShareDialogState extends ConsumerState<_ShareDialog> {
         );
       } else if (_selectedType == 1) {
         await repo.createReel(
-          videoBytes: _selectedBytes!,
+          video: _selected!,
           fileName: _selectedFileName!,
           caption: _captionController.text.trim().isEmpty
               ? null
@@ -843,7 +863,7 @@ class _ShareDialogState extends ConsumerState<_ShareDialog> {
         );
       } else {
         await repo.createStory(
-          mediaBytes: _selectedBytes!,
+          media: _selected!,
           fileName: _selectedFileName!,
           caption: _captionController.text.trim().isEmpty
               ? null
@@ -930,7 +950,7 @@ class _ShareDialogState extends ConsumerState<_ShareDialog> {
                 onSelectionChanged: (s) {
                   setState(() {
                     _selectedType = s.isEmpty ? null : s.first;
-                    _selectedBytes = null;
+                    _selected = null;
                     _selectedFileName = null;
                   });
                 },
@@ -961,12 +981,12 @@ class _ShareDialogState extends ConsumerState<_ShareDialog> {
                   label: Text(_selectedFileName ?? "Dosya Seç"),
                   onPressed: _pickFile,
                 ),
-                const SizedBox(height: 10),
-                TextButton.icon(
-                  onPressed: () => openCaptureScreen(context),
-                  icon: const Icon(Icons.photo_camera),
-                  label: const Text('Kamera'),
-                ),
+                if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)
+                  TextButton.icon(
+                    icon: const Icon(Icons.photo_camera, size: 18),
+                    label: const Text("Kamera"),
+                    onPressed: _submitting ? null : _capture,
+                  ),
               ],
               const SizedBox(height: 16),
               FilledButton(

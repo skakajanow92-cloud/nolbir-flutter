@@ -2,7 +2,6 @@ package biz.nolbir.app.camera
 
 import android.os.Handler
 import android.os.Looper
-import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 
 /** Pigeon sözleşmesini kamera motoruna bağlar. */
@@ -17,10 +16,19 @@ class CameraApiImpl(private val controller: NolbirCameraController) : CameraHost
 
     override fun stop() = controller.stop()
 
+    override suspend fun takePhoto(): String =
+        onMain { done -> controller.takePhoto(done) }
+
+    override fun startRecording(withAudio: Boolean) =
+        controller.startRecording(withAudio)
+
+    override suspend fun stopRecording(): String =
+        onMain { done -> controller.stopRecording(done) }
+
     /** CameraX çağrıları ana thread'de yapılmalı. */
-    private suspend fun onMain(
-        block: ((Result<CameraLens>) -> Unit) -> Unit,
-    ): CameraLens = suspendCoroutine { continuation ->
+    private suspend fun <T> onMain(
+        block: ((Result<T>) -> Unit) -> Unit,
+    ): T = suspendCoroutine { continuation ->
         mainHandler.post {
             block { result -> continuation.resumeWith(result) }
         }

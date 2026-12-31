@@ -1,3 +1,4 @@
+import 'package:cross_file/cross_file.dart';
 import 'package:flutter/widgets.dart';
 import '../camera_api.g.dart';
 import '../camera_engine.dart';
@@ -21,6 +22,16 @@ class AndroidCameraEngine implements CameraEngine {
 
   @override
   Future<void> stop() => _api.stop();
+
+  @override
+  Future<XFile> takePhoto() async => XFile(await _api.takePhoto());
+
+  @override
+  Future<void> startRecording({required bool withAudio}) =>
+      _api.startRecording(withAudio);
+
+  @override
+  Future<XFile> stopRecording() async => XFile(await _api.stopRecording());
 
   @override
   Widget buildPreview() => const AndroidView(

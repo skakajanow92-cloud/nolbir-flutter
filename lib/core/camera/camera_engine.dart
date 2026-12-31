@@ -1,3 +1,4 @@
+import 'package:cross_file/cross_file.dart';
 import 'package:flutter/widgets.dart';
 import 'camera_models.dart';
 
@@ -7,5 +8,8 @@ abstract class CameraEngine {
   Future<CameraFacing> start(CameraFacing facing);
   Future<CameraFacing> switchCamera();
   Future<void> stop();
+  Future<XFile> takePhoto();
+  Future<void> startRecording({required bool withAudio});
+  Future<XFile> stopRecording();
   Widget buildPreview();
 }

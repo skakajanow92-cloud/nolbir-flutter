@@ -1,6 +1,6 @@
 // data/repositories/social_repository.dart
 import 'dart:typed_data';
-
+import 'package:cross_file/cross_file.dart';
 import 'package:dio/dio.dart';
 import '../../core/network/api_client.dart';
 import '../../models/engagement.dart';
@@ -42,9 +42,17 @@ class SocialRepository {
   // PAYLAŞIM
   // ============================================================
 
+  /// Dosyayı belleğe tümden almadan, akış olarak yükler.
+  Future<MultipartFile> _part(XFile file, String name) async =>
+      MultipartFile.fromStream(
+        () => file.openRead(),
+        await file.length(),
+        filename: name,
+      );
+
   /// Post paylaşımı — birden fazla fotoğraf.
   Future<Map<String, dynamic>> createPost({
-    required List<Uint8List> images,
+    required List<XFile> images,
     required List<String> fileNames,
     String? caption,
     int visibility = 0,
@@ -54,10 +62,7 @@ class SocialRepository {
     formData.fields.add(MapEntry('visibility', '$visibility'));
     for (int i = 0; i < images.length; i++) {
       formData.files.add(
-        MapEntry(
-          'images',
-          MultipartFile.fromBytes(images[i], filename: fileNames[i]),
-        ),
+        MapEntry('images', await _part(images[i], fileNames[i])),
       );
     }
     final response = await _client.post<Map<String, dynamic>>(
@@ -69,7 +74,7 @@ class SocialRepository {
 
   /// Reel paylaşımı — tek video.
   Future<Map<String, dynamic>> createReel({
-    required Uint8List videoBytes,
+    required XFile video,
     required String fileName,
     String? caption,
     int visibility = 0,
@@ -77,12 +82,7 @@ class SocialRepository {
     final formData = FormData();
     formData.fields.add(MapEntry('caption', caption ?? ''));
     formData.fields.add(MapEntry('visibility', '$visibility'));
-    formData.files.add(
-      MapEntry(
-        'video',
-        MultipartFile.fromBytes(videoBytes, filename: fileName),
-      ),
-    );
+    formData.files.add(MapEntry('video', await _part(video, fileName)));
     final response = await _client.post<Map<String, dynamic>>(
       '$_base/reels',
       data: formData,
@@ -92,18 +92,13 @@ class SocialRepository {
 
   /// Story paylaşımı — tek medya (fotoğraf veya video).
   Future<Map<String, dynamic>> createStory({
-    required Uint8List mediaBytes,
+    required XFile media,
     required String fileName,
     String? caption,
   }) async {
     final formData = FormData();
     formData.fields.add(MapEntry('caption', caption ?? ''));
-    formData.files.add(
-      MapEntry(
-        'media',
-        MultipartFile.fromBytes(mediaBytes, filename: fileName),
-      ),
-    );
+    formData.files.add(MapEntry('media', await _part(media, fileName)));
     final response = await _client.post<Map<String, dynamic>>(
       '$_base/stories',
       data: formData,
