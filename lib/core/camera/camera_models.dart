@@ -1,0 +1,1 @@
+enum CameraFacing { back, front }

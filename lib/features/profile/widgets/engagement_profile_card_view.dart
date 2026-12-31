@@ -7,6 +7,7 @@ import '../../../models/feed_card/feed_card.dart';
 import '../../../models/engagement.dart';
 import '../../../core/widgets/page_aware_scroll_view.dart';
 import '../../../core/utils/formatters.dart';
+import '../../capture/widgets/capture_screen.dart';
 import '../application/profile_providers.dart';
 import '../application/social_providers.dart';
 
@@ -959,6 +960,12 @@ class _ShareDialogState extends ConsumerState<_ShareDialog> {
                   icon: const Icon(Icons.upload_file_outlined, size: 18),
                   label: Text(_selectedFileName ?? "Dosya Seç"),
                   onPressed: _pickFile,
+                ),
+                const SizedBox(height: 10),
+                TextButton.icon(
+                  onPressed: () => openCaptureScreen(context),
+                  icon: const Icon(Icons.photo_camera),
+                  label: const Text('Kamera'),
                 ),
               ],
               const SizedBox(height: 16),

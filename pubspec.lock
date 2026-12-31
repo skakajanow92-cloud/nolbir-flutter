@@ -1045,6 +1045,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "7.0.2"
+  pigeon:
+    dependency: "direct dev"
+    description:
+      name: pigeon
+      sha256: "2cd12d8c2c41c68d70442274139a3f2a4dbaf275fda218f217aba74849f4f3a3"
+      url: "https://pub.dev"
+    source: hosted
+    version: "32.0.0"
   platform:
     dependency: transitive
     description:
