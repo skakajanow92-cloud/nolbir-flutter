@@ -1,4 +1,6 @@
 import '../../core/network/api_client.dart';
+import '../../core/storage/local_store.dart';
+import '../../core/storage/storage_boxes.dart';
 import '../../models/product_card/social_feed_card.dart';
 import '../../models/product_card/video_feed_card.dart';
 
@@ -10,6 +12,18 @@ class MediaFeedRepository {
 
   static const _base = '/api/v1/media';
 
+  Future<MediaFeedPage<SocialPost>?> cachedPosts() async {
+    final store = await LocalStore.open(StorageBoxes.cache);
+    final data = store.readMap('feed_posts');
+    return data == null ? null : _parsePostPage(data);
+  }
+
+  Future<MediaFeedPage<FeedVideoItem>?> cachedReels() async {
+    final store = await LocalStore.open(StorageBoxes.cache);
+    final data = store.readMap('feed_reels');
+    return data == null ? null : _parseReelPage(data);
+  }
+
   /// Post feed — GET /api/v1/media/posts
   Future<MediaFeedPage<SocialPost>> fetchPosts({
     int limit = 20,
@@ -17,8 +31,12 @@ class MediaFeedRepository {
   }) async {
     final response = await _client.get<Map<String, dynamic>>(
       '$_base/posts',
-      query: {'limit': limit, if (cursor != null) 'cursor': cursor},
+      query: {'limit': limit, 'cursor': ?cursor},
     );
+    if (cursor == null) {
+      final store = await LocalStore.open(StorageBoxes.cache);
+      await store.write('feed_posts', response.data);
+    }
     return _parsePostPage(response.data!);
   }
 
@@ -29,8 +47,12 @@ class MediaFeedRepository {
   }) async {
     final response = await _client.get<Map<String, dynamic>>(
       '$_base/reels',
-      query: {'limit': limit, if (cursor != null) 'cursor': cursor},
+      query: {'limit': limit, 'cursor': ?cursor},
     );
+    if (cursor == null) {
+      final store = await LocalStore.open(StorageBoxes.cache);
+      await store.write('feed_reels', response.data);
+    }
     return _parseReelPage(response.data!);
   }
 
@@ -70,7 +92,7 @@ class MediaFeedRepository {
       '$_base/posts/$postId/comments',
       data: {
         'text': text,
-        if (parentCommentId != null) 'parent_comment_id': parentCommentId,
+        'parent_comment_id': ?parentCommentId,
       },
     );
   }
@@ -82,7 +104,7 @@ class MediaFeedRepository {
   }) async {
     final response = await _client.get<Map<String, dynamic>>(
       '$_base/posts/$postId/comments',
-      query: {'limit': limit, if (cursor != null) 'cursor': cursor},
+      query: {'limit': limit, 'cursor': ?cursor},
     );
     final items = (response.data!['items'] as List?) ?? const [];
     return items

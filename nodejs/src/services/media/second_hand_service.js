@@ -2,7 +2,10 @@
 //
 // İkinci el ilanlar: oluşturma, detay, listeleme, kendi ilanlar.
 
-const { CAT, PURPOSE, LIMITS, assertUserActive, encodeCursor, decodeCursor, fetchAssetUrls } = require('./helper');
+const {
+    CAT, PURPOSE, LIMITS, MAX_FEED_LIMIT, DEFAULT_FEED_LIMIT,
+    assertUserActive, encodeCursor, decodeCursor, fetchAssetUrls
+} = require('./helper');
 
 function secondHandService(fastify, upload) {
     const pg = () => fastify.pg;
@@ -154,7 +157,7 @@ function secondHandService(fastify, upload) {
             [listingId]
         );
         const assetIds = mediaRows.map((m) => m.media_asset_id);
-        const assetMap = await fetchAssetUrls(assetIds, { requesterUserId });
+        const assetMap = await fetchAssetUrls(pg(), files(), assetIds, { requesterUserId });
 
         const media = mediaRows.map((m) => ({
             asset_id: m.media_asset_id,
@@ -317,7 +320,7 @@ function secondHandService(fastify, upload) {
 
         // Kapak asset URL'leri
         const coverAssetIds = Object.values(coverByListing);
-        const assetMap = await fetchAssetUrls(coverAssetIds, { requesterUserId });
+        const assetMap = await fetchAssetUrls(pg(), files(), coverAssetIds, { requesterUserId });
 
         const items = page.map((r) => {
             const coverAssetId = coverByListing[r.id];
@@ -399,7 +402,7 @@ function secondHandService(fastify, upload) {
         const countByListing = {};
         for (const c of countRows) countByListing[c.listing_id] = Number(c.cnt);
 
-        const assetMap = await fetchAssetUrls(Object.values(coverByListing), { requesterUserId });
+        const assetMap = await fetchAssetUrls(pg(), files(), Object.values(coverByListing), { requesterUserId });
 
         const items = page.map((r) => ({
             listing_id: r.id,
@@ -442,12 +445,106 @@ function secondHandService(fastify, upload) {
         });
     }
 
+    // İlan güncelle (sadece sahibi)
+    async function updateSecondHandListing({ userId, listingId, fields }) {
+        await assertUserActive(pg(), userId);
+
+        const { rows: chk } = await pg().query(
+            `SELECT id, seller_user_id, listing_status FROM nolbir_flutter.second_hand_listings
+             WHERE id = $1 AND deleted_at IS NULL FOR UPDATE`,
+            [listingId]
+        );
+        if (!chk[0]) throw Object.assign(new Error('İlan bulunamadı.'), { statusCode: 404 });
+        if (Number(chk[0].seller_user_id) !== userId) {
+            throw Object.assign(new Error('Bu ilan size ait değil.'), { statusCode: 403, code: 'NOT_OWNER' });
+        }
+        if (Number(chk[0].listing_status) === 3 || Number(chk[0].listing_status) === 4) {
+            throw Object.assign(new Error('Bu ilan artık düzenlenemez.'), { statusCode: 409 });
+        }
+
+        const allowed = {
+            title: 'string:200',
+            description: 'string:5000',
+            category_code: 'int',
+            country_code: 'int',
+            price: 'string:30',
+            currency: 'int',
+            item_condition: 'int',
+            location_city: 'string:150',
+            location_lat: 'string:20',
+            location_lng: 'string:20',
+        };
+        const updates = {};
+        for (const [k, v] of Object.entries(fields || {})) {
+            if (!allowed[k]) {
+                throw Object.assign(new Error(`Bu alan değiştirilemez: ${k}`),
+                    { statusCode: 400, code: 'FIELD_NOT_ALLOWED', details: { field: k } });
+            }
+            if (v === undefined) continue;
+            if (v === null || v === '') {
+                updates[k] = null;
+            } else if (allowed[k].startsWith('string:')) {
+                const max = Number(allowed[k].split(':')[1]);
+                const s = String(v);
+                if (s.length > max) {
+                    throw Object.assign(new Error(`${k} en fazla ${max} karakter.`), { statusCode: 400 });
+                }
+                updates[k] = s;
+            } else {
+                updates[k] = Number(v);
+            }
+        }
+        if (Object.keys(updates).length === 0) {
+            throw Object.assign(new Error('Değiştirilecek alan yok.'), { statusCode: 400 });
+        }
+
+        const cols = Object.keys(updates);
+        const vals = Object.values(updates);
+        const setClause = cols.map((c, i) => `"${c}" = $${i + 1}`).join(', ');
+        await pg().query(
+            `UPDATE nolbir_flutter.second_hand_listings
+             SET ${setClause}, updated_at = CURRENT_TIMESTAMP
+             WHERE id = $${cols.length + 1}`,
+            [...vals, listingId]
+        );
+
+        return getSecondHandListing({ listingId, requesterUserId: userId });
+    }
+
+    // İlan sil (soft delete — sahibi)
+    async function deleteSecondHandListing({ userId, listingId }) {
+        await assertUserActive(pg(), userId);
+
+        const { rows: chk } = await pg().query(
+            `SELECT id, seller_user_id, listing_status FROM nolbir_flutter.second_hand_listings
+             WHERE id = $1 AND deleted_at IS NULL FOR UPDATE`,
+            [listingId]
+        );
+        if (!chk[0]) throw Object.assign(new Error('İlan bulunamadı.'), { statusCode: 404 });
+        if (Number(chk[0].seller_user_id) !== userId) {
+            throw Object.assign(new Error('Bu ilan size ait değil.'), { statusCode: 403, code: 'NOT_OWNER' });
+        }
+
+        // Soft delete: deleted_at + listing_status = 4 (REMOVED)
+        await pg().query(
+            `UPDATE nolbir_flutter.second_hand_listings
+             SET deleted_at = CURRENT_TIMESTAMP,
+                 listing_status = 4,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = $1`,
+            [listingId]
+        );
+        return { deleted: true };
+    }
+
     return {
         createSecondHandListing,
         getSecondHandListing,
         listSecondHandListings,
         listMySecondHandListings,
-        searchSecondHandListings
+        searchSecondHandListings,
+        updateSecondHandListing,
+        deleteSecondHandListing
     };
 }
 

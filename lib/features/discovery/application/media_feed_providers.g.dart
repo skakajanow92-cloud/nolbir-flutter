@@ -85,7 +85,7 @@ final class PostFeedProvider
   PostFeed create() => PostFeed();
 }
 
-String _$postFeedHash() => r'1e21ec1d5a119a4a1ef4c4d7313e3ae5536d4c43';
+String _$postFeedHash() => r'994af7a624369d2e11ec2b80e06295d82f4ecc6b';
 
 /// Post feed — sayfalama ile.
 
@@ -136,7 +136,7 @@ final class ReelFeedProvider
   ReelFeed create() => ReelFeed();
 }
 
-String _$reelFeedHash() => r'ba3f6c978380743f8265aed81e38b1b3f597fd0d';
+String _$reelFeedHash() => r'c130c28e15e0ef25e5960e57546ad08cb7e40301';
 
 /// Reel feed — sayfalama ile.
 

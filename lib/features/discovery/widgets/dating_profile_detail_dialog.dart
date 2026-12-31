@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../../../models/product_card/dating_swipe_card.dart';
 
@@ -46,7 +47,16 @@ class DatingProfileDetailDialog extends StatelessWidget {
                                     size: 64,
                                   ),
                                 )
-                              : Image.network(url, fit: BoxFit.cover),
+                              : CachedNetworkImage(
+                                  imageUrl: url,
+                                  fit: BoxFit.cover,
+                                  memCacheWidth: 1080,
+                                  placeholder: (_, _) => const Center(
+                                    child: CircularProgressIndicator(),
+                                  ),
+                                  errorWidget: (_, _, _) =>
+                                      const Icon(Icons.broken_image),
+                                ),
                         ),
                       );
                     },

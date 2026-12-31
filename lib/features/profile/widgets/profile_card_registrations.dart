@@ -1,3 +1,5 @@
+import 'package:nolbir/features/profile/widgets/second_hand_profile_card_view.dart';
+
 import '../../../core/cart/card_view_registry.dart';
 import '../../../core/cart/profile_module_order.dart';
 import '../../../models/feed_card/feed_card.dart';
@@ -45,6 +47,12 @@ void registerProfileCardViews() {
         WalletProfileCardView(card: card as WalletProfileCard),
   );
   ProfileModuleOrder.register<WalletProfileCard>();
+
+  CardViewRegistry.register<SecondHandProfileCard>(
+    (context, card, isActive) =>
+        SecondHandProfileCardView(card: card as SecondHandProfileCard),
+  );
+  ProfileModuleOrder.register<SecondHandProfileCard>();
 
   CardViewRegistry.register<InsuranceProfileCard>(
     (context, card, isActive) =>

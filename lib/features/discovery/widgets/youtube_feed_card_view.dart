@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/media/video_player_dialog.dart';
@@ -240,11 +241,17 @@ class _SubscribedChannelsRow extends StatelessWidget {
                             style: const TextStyle(color: Colors.white),
                           )
                         : ClipOval(
-                            child: Image.network(
-                              channel.avatarUrl,
+                            child: CachedNetworkImage(
+                              imageUrl: channel.avatarUrl,
                               width: 48,
                               height: 48,
                               fit: BoxFit.cover,
+                              memCacheWidth: 1080,
+                              placeholder: (_, _) => const Center(
+                                child: CircularProgressIndicator(),
+                              ),
+                              errorWidget: (_, _, _) =>
+                                  const Icon(Icons.broken_image),
                             ),
                           ),
                   ),
@@ -296,7 +303,16 @@ class _VideoCard extends StatelessWidget {
                             color: Colors.white24,
                             size: 48,
                           )
-                        : Image.network(video.thumbnailUrl, fit: BoxFit.cover),
+                        : CachedNetworkImage(
+                            imageUrl: video.thumbnailUrl,
+                            fit: BoxFit.cover,
+                            memCacheWidth: 1080,
+                            placeholder: (_, _) => const Center(
+                              child: CircularProgressIndicator(),
+                            ),
+                            errorWidget: (_, _, _) =>
+                                const Icon(Icons.broken_image),
+                          ),
                   ),
                 ),
                 Positioned(
@@ -342,11 +358,17 @@ class _VideoCard extends StatelessWidget {
                             ),
                           )
                         : ClipOval(
-                            child: Image.network(
-                              video.channel.avatarUrl,
+                            child: CachedNetworkImage(
+                              imageUrl: video.channel.avatarUrl,
                               width: 36,
                               height: 36,
                               fit: BoxFit.cover,
+                              memCacheWidth: 1080,
+                              placeholder: (_, _) => const Center(
+                                child: CircularProgressIndicator(),
+                              ),
+                              errorWidget: (_, _, _) =>
+                                  const Icon(Icons.broken_image),
                             ),
                           ),
                   ),

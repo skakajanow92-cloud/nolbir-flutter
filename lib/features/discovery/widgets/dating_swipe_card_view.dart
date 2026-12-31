@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/product_card/dating_swipe_card.dart';
@@ -102,11 +103,11 @@ class _DatingSwipeCardViewState extends ConsumerState<DatingSwipeCardView> {
   @override
   Widget build(BuildContext context) {
     final isUser = ref.watch(isUserProvider);
-  if (!isUser) {
-    return const _LoginRequiredView(
-      message: "Tanışma sayfasını görmek için giriş yapın.",
-    );
-  }
+    if (!isUser) {
+      return const _LoginRequiredView(
+        message: "Tanışma sayfasını görmek için giriş yapın.",
+      );
+    }
     final profile = _queue.isNotEmpty ? _queue.first : null;
     return SizedBox.expand(
       child: Container(
@@ -220,11 +221,15 @@ class _TopAvatar extends StatelessWidget {
       child: url.isEmpty
           ? const Icon(Icons.person_outline, color: Colors.white54, size: 20)
           : ClipOval(
-              child: Image.network(
-                url,
+              child: CachedNetworkImage(
+                imageUrl: url,
                 width: 40,
                 height: 40,
                 fit: BoxFit.cover,
+                memCacheWidth: 1080,
+                placeholder: (_, _) =>
+                    const Center(child: CircularProgressIndicator()),
+                errorWidget: (_, _, _) => const Icon(Icons.broken_image),
               ),
             ),
     );
@@ -258,7 +263,14 @@ class _ProfileCard extends StatelessWidget {
                       color: Colors.white24,
                       size: 96,
                     )
-                  : Image.network(url, fit: BoxFit.cover),
+                  : CachedNetworkImage(
+                      imageUrl: url,
+                      fit: BoxFit.cover,
+                      memCacheWidth: 1080,
+                      placeholder: (_, _) =>
+                          const Center(child: CircularProgressIndicator()),
+                      errorWidget: (_, _, _) => const Icon(Icons.broken_image),
+                    ),
             ),
             DecoratedBox(
               decoration: BoxDecoration(

@@ -8,11 +8,13 @@ media_promote worker: work.media_promote kuyruğunu dinler.
 - Kaynak (quarantine) silinir
 """
 import asyncio
+import hashlib
 import logging
 import os
 from typing import Any
 
 from db.connections import Connections
+from workers.image_resize import RESIZE_CATEGORIES, RESIZE_MIMES, resize_image
 
 log = logging.getLogger("nolbir.media.promote")
 
@@ -82,7 +84,7 @@ class MediaPromoteWorker:
             row = await conn.fetchrow(
                 """
                 SELECT id, owner_user_id, category, minio_bucket, minio_object_key,
-                       scan_result, media_status
+                       scan_result, media_status, mime_type
                 FROM nolbir_flutter.media_assets
                 WHERE id = $1
                 """,
@@ -110,14 +112,29 @@ class MediaPromoteWorker:
                  asset_id, category, target_bucket)
 
         try:
-            # 2) MinIO: copy → delete
+            # 2) Resimse küçült; küçültülemezse orijinali taşı
+            mime_code = int(row["mime_type"]) if row["mime_type"] is not None else -1
+            resized = None
+            if category in RESIZE_CATEGORIES and mime_code in RESIZE_MIMES:
+                try:
+                    original = await self.conn.minio_get_object("media-quarantine", object_key)
+                    resized = await asyncio.to_thread(resize_image, original, mime_code)
+                except Exception as exc:
+                    log.warning("Resim küçültülemedi, orijinal taşınıyor: asset=%s: %s", asset_id, exc)
+
             minio = await self.conn.minio
             from minio.commonconfig import CopySource # type: ignore
-            await asyncio.to_thread(
-                minio.copy_object,
-                target_bucket, object_key,
-                CopySource("media-quarantine", object_key),
-            )
+            if resized is not None:
+                await self.conn.minio_put_object(
+                    bucket=target_bucket, key=object_key, data=resized,
+                    content_type=RESIZE_MIMES[mime_code][1],
+                )
+            else:
+                await asyncio.to_thread(
+                    minio.copy_object,
+                    target_bucket, object_key,
+                    CopySource("media-quarantine", object_key),
+                )
             await asyncio.to_thread(
                 minio.remove_object, "media-quarantine", object_key,
             )
@@ -142,6 +159,22 @@ class MediaPromoteWorker:
                         """,
                         target_bucket, asset_id,
                     )
+                    if resized is not None:
+                        await conn.execute(
+                            """
+                            UPDATE nolbir_flutter.media_assets
+                            SET file_size_bytes = $1 WHERE id = $2
+                            """,
+                            len(resized), asset_id,
+                        )
+                        await conn.execute(
+                            """
+                            UPDATE nolbir_flutter.media_asset_storage_refs
+                            SET size_bytes = $1, checksum_sha256 = $2
+                            WHERE media_asset_id = $3
+                            """,
+                            len(resized), hashlib.sha256(resized).hexdigest(), asset_id,
+                        )
 
             self._processed += 1
             log.info("Promote bitti: asset=%s → %s", asset_id, target_bucket)

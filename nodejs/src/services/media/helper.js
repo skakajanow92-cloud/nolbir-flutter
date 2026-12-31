@@ -137,7 +137,8 @@ async function fetchAssetUrls(pg, files, assetIds, { requesterUserId, allowPriva
 
         result[r.id] = {
             asset_id: r.id,
-            url: hlsUrl ?? url,
+            url: hlsUrl ?? (isPublic && Number(r.media_status) === 1 && [0, 1, 2, 5].includes(Number(r.mime_type))
+                ? `/api/v1/media/${r.id}/file` : url),
             is_hls: !!hlsUrl,
             bucket,
             ready: Number(r.scan_result) === 1 && Number(r.media_status) === 1,
@@ -145,6 +146,7 @@ async function fetchAssetUrls(pg, files, assetIds, { requesterUserId, allowPriva
             thumbnail_available: !!r.thumbnail_object_key,
             thumbnail_url: (() => {
                 if (!r.thumbnail_object_key) return null;
+                if (isPublic && Number(r.media_status) === 1) return `/api/v1/media/${r.id}/thumb`;
                 try { return files.object.publicUrl('media-thumbnails', r.thumbnail_object_key); }
                 catch { return null; }
             })(),

@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -1450,21 +1451,17 @@ class _PlaylistDetailDialogState extends ConsumerState<_PlaylistDetailDialog> {
                           leading: v.thumbnailUrl.isNotEmpty
                               ? ClipRRect(
                                   borderRadius: BorderRadius.circular(6),
-                                  child: Image.network(
-                                    v.thumbnailUrl,
+                                  child: CachedNetworkImage(
+                                    imageUrl: v.thumbnailUrl,
                                     width: 72,
                                     height: 40,
                                     fit: BoxFit.cover,
-                                    errorBuilder: (_, _, _) => Container(
-                                      width: 72,
-                                      height: 40,
-                                      color: Colors.white10,
-                                      child: const Icon(
-                                        Icons.play_circle_outline,
-                                        color: Colors.white24,
-                                        size: 18,
-                                      ),
+                                    memCacheWidth: 1080,
+                                    placeholder: (_, _) => const Center(
+                                      child: CircularProgressIndicator(),
                                     ),
+                                    errorWidget: (_, _, _) =>
+                                        const Icon(Icons.broken_image),
                                   ),
                                 )
                               : Container(
@@ -1666,21 +1663,17 @@ class _AddVideoToPlaylistDialogState
                                   v.thumbnailUrl!.isNotEmpty
                               ? ClipRRect(
                                   borderRadius: BorderRadius.circular(6),
-                                  child: Image.network(
-                                    v.thumbnailUrl!,
+                                  child: CachedNetworkImage(
+                                    imageUrl: v.thumbnailUrl!,
                                     width: 72,
                                     height: 40,
                                     fit: BoxFit.cover,
-                                    errorBuilder: (_, _, _) => Container(
-                                      width: 72,
-                                      height: 40,
-                                      color: Colors.white10,
-                                      child: const Icon(
-                                        Icons.play_circle_outline,
-                                        color: Colors.white24,
-                                        size: 18,
-                                      ),
+                                    memCacheWidth: 1080,
+                                    placeholder: (_, _) => const Center(
+                                      child: CircularProgressIndicator(),
                                     ),
+                                    errorWidget: (_, _, _) =>
+                                        const Icon(Icons.broken_image),
                                   ),
                                 )
                               : Container(

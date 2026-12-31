@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../data/repositories/media_feed_repository.dart';
@@ -218,11 +219,16 @@ class _StoryBubble extends StatelessWidget {
                       style: const TextStyle(color: Colors.white),
                     )
                   : ClipOval(
-                      child: Image.network(
-                        story.avatarUrl,
+                      child: CachedNetworkImage(
+                        imageUrl: story.avatarUrl,
                         width: 50,
                         height: 50,
                         fit: BoxFit.cover,
+                        memCacheWidth: 1080,
+                        placeholder: (_, _) =>
+                            const Center(child: CircularProgressIndicator()),
+                        errorWidget: (_, _, _) =>
+                            const Icon(Icons.broken_image),
                       ),
                     ),
             ),
@@ -281,11 +287,17 @@ class _PostTile extends StatelessWidget {
                           ),
                         )
                       : ClipOval(
-                          child: Image.network(
-                            post.avatarUrl,
+                          child: CachedNetworkImage(
+                            imageUrl: post.avatarUrl,
                             width: 32,
                             height: 32,
                             fit: BoxFit.cover,
+                            memCacheWidth: 1080,
+                            placeholder: (_, _) => const Center(
+                              child: CircularProgressIndicator(),
+                            ),
+                            errorWidget: (_, _, _) =>
+                                const Icon(Icons.broken_image),
                           ),
                         ),
                 ),
@@ -407,11 +419,24 @@ class _PostMedia extends StatelessWidget {
       );
     }
     if (urls.length == 1) {
-      return Image.network(urls[0], fit: BoxFit.cover);
+      return CachedNetworkImage(
+        imageUrl: urls[0],
+        fit: BoxFit.cover,
+        memCacheWidth: 1080,
+        placeholder: (_, _) => const Center(child: CircularProgressIndicator()),
+        errorWidget: (_, _, _) => const Icon(Icons.broken_image),
+      );
     }
     return PageView.builder(
       itemCount: urls.length,
-      itemBuilder: (_, i) => Image.network(urls[i], fit: BoxFit.cover),
+      itemBuilder: (_, i) => CachedNetworkImage(
+        imageUrl: urls[i],
+        fit: BoxFit.cover,
+        memCacheWidth: 1080,
+        placeholder: (_, _) =>
+            const Center(child: CircularProgressIndicator()),
+        errorWidget: (_, _, _) => const Icon(Icons.broken_image),
+      ),
     );
   }
 }

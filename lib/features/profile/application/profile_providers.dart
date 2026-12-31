@@ -6,6 +6,8 @@ import 'package:nolbir/models/engagement.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../core/cart/profile_module_order.dart';
 import '../../../core/network/api_auth_context.dart';
+import '../../../core/storage/local_store.dart';
+import '../../../core/storage/storage_boxes.dart';
 import '../../../data/repositories/profile_repository.dart';
 import '../../../models/channel.dart';
 import '../../../models/dating.dart';
@@ -14,6 +16,7 @@ import '../../../models/user_roles.dart';
 import '../../../models/wallet.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../cart/application/cart_providers.dart';
+import 'second_hand_providers.dart';
 
 part 'profile_providers.g.dart';
 
@@ -172,6 +175,12 @@ class ProfileFeed extends _$ProfileFeed {
       channels: channels,
     );
 
+    final myListingsAsync = ref.watch(mySecondHandListingsProvider);
+    final secondHandCard = SecondHandProfileCard(
+      id: "second_hand1",
+      listings: myListingsAsync.value ?? const [],
+    );
+
     // Kullanıcının rollerini al
     final roles = headerCard.roles;
 
@@ -213,7 +222,8 @@ class ProfileFeed extends _$ProfileFeed {
               c is! WalletProfileCard &&
               c is! EngagementProfileCard &&
               c is! DatingProfileCard &&
-              c is! ChannelsProfileCard,
+              c is! ChannelsProfileCard &&
+              c is! SecondHandProfileCard,
         )
         .toList();
 
@@ -246,6 +256,7 @@ class ProfileFeed extends _$ProfileFeed {
       engagementCard,
       datingCard,
       channelsCard,
+      secondHandCard,
       ...nonHeaderCards,
       ...cartCards,
       verificationCard,
@@ -318,6 +329,7 @@ class ProfileFeed extends _$ProfileFeed {
     } finally {
       ApiAuthContext.clear(); // token + extraHeaders sıfırla
       await ref.read(isUserProvider.notifier).logout(); // auth state'i kapat
+      await (await LocalStore.open(StorageBoxes.cache)).clear();
     }
   }
 }

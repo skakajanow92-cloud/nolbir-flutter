@@ -21,6 +21,23 @@ class PostFeed extends _$PostFeed {
     _cursor = null;
     _hasMore = true;
     final repo = ref.watch(mediaFeedRepositoryProvider);
+    final cached = await repo.cachedPosts();
+    if (cached != null) {
+      _cursor = cached.nextCursor;
+      _hasMore = cached.hasMore;
+      Future(() async {
+        try {
+          final fresh = await repo.fetchPosts(limit: _pageSize);
+          if (!ref.mounted) return;
+          _cursor = fresh.nextCursor;
+          _hasMore = fresh.hasMore;
+          state = AsyncData(fresh.items);
+        } catch (_) {
+          // bağlantı yoksa önbellekteki liste kalır
+        }
+      });
+      return cached.items;
+    }
     final page = await repo.fetchPosts(limit: _pageSize);
     _cursor = page.nextCursor;
     _hasMore = page.hasMore;
@@ -65,19 +82,42 @@ class ReelFeed extends _$ReelFeed {
   String? _cursor;
   bool _hasMore = true;
   bool _loadingMore = false;
+  bool _refreshing = false;
 
   @override
-  Future<List<FeedVideoItem>> build() async {
-    _cursor = null;
-    _hasMore = true;
-    final repo = ref.watch(mediaFeedRepositoryProvider);
-    final page = await repo.fetchReels(limit: _pageSize);
-    _cursor = page.nextCursor;
-    _hasMore = page.hasMore;
-    return page.items;
+Future<List<FeedVideoItem>> build() async {
+  _cursor = null;
+  _hasMore = true;
+  _refreshing = false;
+  final repo = ref.watch(mediaFeedRepositoryProvider);
+  final cached = await repo.cachedReels();
+  if (cached != null) {
+    _cursor = cached.nextCursor;
+    _hasMore = cached.hasMore;
+    _refreshing = true;
+    Future(() async {
+      try {
+        final fresh = await repo.fetchReels(limit: _pageSize);
+        if (!ref.mounted) return;
+        _cursor = fresh.nextCursor;
+        _hasMore = fresh.hasMore;
+        state = AsyncData(fresh.items);
+      } catch (_) {
+        // bağlantı yoksa önbellekteki liste kalır
+      } finally {
+        _refreshing = false;
+      }
+    });
+    return cached.items;
   }
+  final page = await repo.fetchReels(limit: _pageSize);
+  _cursor = page.nextCursor;
+  _hasMore = page.hasMore;
+  return page.items;
+}
 
   Future<void> loadMore() async {
+    if (_loadingMore || _refreshing || !_hasMore) return;
     if (_loadingMore || !_hasMore) return;
     final current = state.value;
     if (current == null) return;

@@ -76,6 +76,7 @@ class DiscoveryFeed extends _$DiscoveryFeed {
     }
     cards.add(const DatingSwipeCard(id: "dating_swipe_main"));
     cards.add(const YoutubeFeedCard(id: "youtube_feed_main"));
+    cards.add(const SecondHandFeedCard(id: "second_hand_feed_main"));
     cards.addAll(mockCards);
     return cards;
   }

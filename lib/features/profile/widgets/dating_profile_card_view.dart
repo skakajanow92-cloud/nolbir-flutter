@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -249,15 +250,12 @@ class _PhotoBackground extends StatelessWidget {
         ),
       );
     }
-    return Image.network(
-      photoUrl!,
+    return CachedNetworkImage(
+      imageUrl: photoUrl!,
       fit: BoxFit.cover,
-      errorBuilder: (_, _, _) => const DecoratedBox(
-        decoration: BoxDecoration(color: DatingProfileCardView._base),
-        child: Center(
-          child: Icon(Icons.person_outline, color: Colors.white24, size: 88),
-        ),
-      ),
+      memCacheWidth: 1080,
+      placeholder: (_, _) => const Center(child: CircularProgressIndicator()),
+      errorWidget: (_, _, _) => const Icon(Icons.broken_image),
     );
   }
 }
@@ -324,8 +322,9 @@ class _InterestChip extends StatelessWidget {
 IconData _iconFor(InterestCategory category) {
   if (category == InterestCategory.hobby) return Icons.palette_outlined;
   if (category == InterestCategory.sport) return Icons.sports_soccer_outlined;
-  if (category == InterestCategory.artist)
+  if (category == InterestCategory.artist) {
     return Icons.mic_external_on_outlined;
+  }
   if (category == InterestCategory.movie) return Icons.movie_outlined;
   if (category == InterestCategory.game) return Icons.sports_esports_outlined;
   if (category == InterestCategory.book) return Icons.menu_book_outlined;

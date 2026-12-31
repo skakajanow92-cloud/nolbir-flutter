@@ -7,6 +7,7 @@ import 'package:nolbir/core/storage/local_store.dart';
 import 'app/main_scaffold.dart';
 import 'app/card_registrations.dart';
 import 'core/widgets/windows_material_scroll.dart';
+import 'core/video/video_cache.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,6 +16,7 @@ void main() async {
   registerAllCardDetails();
   await LocalStore.init();
   _enableImmersiveFullScreen();
+  await initVideoCache();
   runApp(const ProviderScope(child: MyApp()));
 }
 

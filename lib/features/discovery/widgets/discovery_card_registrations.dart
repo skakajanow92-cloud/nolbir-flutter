@@ -24,6 +24,9 @@ import 'pharmacy_grid_card_view.dart';
 import 'pharmacy_item_card_view.dart';
 import 'pharmacy_search_card_view.dart';
 import 'popular_hotels_card_view.dart';
+import 'second_hand_city_card_view.dart';
+import 'second_hand_feed_card_view.dart';
+import 'second_hand_listing_card_view.dart';
 import 'social_feed_card_view.dart';
 import 'spreadsheet_tool_card_view.dart';
 import 'video_card_view.dart';
@@ -187,5 +190,17 @@ void registerDiscoveryCardViews() {
   CardViewRegistry.register<PharmacySearchCard>(
     (context, card, isActive) =>
         PharmacySearchCardView(card: card as PharmacySearchCard),
+  );
+  CardViewRegistry.register<SecondHandListingCard>(
+    (context, card, isActive) =>
+        SecondHandListingCardView(card: card as SecondHandListingCard),
+  );
+  CardViewRegistry.register<SecondHandFeedCard>(
+    (context, card, isActive) =>
+        SecondHandFeedCardView(card: card as SecondHandFeedCard),
+  );
+  CardViewRegistry.register<SecondHandCityCard>(
+    (context, card, isActive) =>
+        SecondHandCityCardView(card: card as SecondHandCityCard),
   );
 }

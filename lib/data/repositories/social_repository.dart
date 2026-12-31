@@ -307,7 +307,7 @@ class SocialRepository {
       '$_base/channels/$channelId/playlists',
       data: {
         'playlist_name': playlistName,
-        if (description != null) 'description': description,
+        'description': ?description,
         'visibility': visibility,
       },
     );

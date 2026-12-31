@@ -143,6 +143,39 @@ async function mediaSecondHandRoutes(fastify) {
             });
         }
     });
+
+    // PATCH /api/v1/media/second-hand-listings/:listingId — ilan güncelle
+    fastify.patch('/api/v1/media/second-hand-listings/:listingId', { preHandler: [auth.authenticate] }, async (req, reply) => {
+        try {
+            const out = await svc.updateSecondHandListing({
+                userId: req.userId,
+                listingId: req.params.listingId,
+                fields: req.body || {},
+            });
+            return sendResponse(reply, { statusCode: 200, message: 'İlan güncellendi.', data: out });
+        } catch (err) {
+            return sendResponse(reply, {
+                statusCode: err.statusCode || 500, message: err.message,
+                error: err.code ? { code: err.code } : undefined,
+            });
+        }
+    });
+
+    // DELETE /api/v1/media/second-hand-listings/:listingId — ilan sil (soft)
+    fastify.delete('/api/v1/media/second-hand-listings/:listingId', { preHandler: [auth.authenticate] }, async (req, reply) => {
+        try {
+            const out = await svc.deleteSecondHandListing({
+                userId: req.userId,
+                listingId: req.params.listingId,
+            });
+            return sendResponse(reply, { statusCode: 200, message: 'İlan silindi.', data: out });
+        } catch (err) {
+            return sendResponse(reply, {
+                statusCode: err.statusCode || 500, message: err.message,
+                error: err.code ? { code: err.code } : undefined,
+            });
+        }
+    });
 }
 
 module.exports = mediaSecondHandRoutes;
