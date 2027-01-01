@@ -6,18 +6,27 @@ import 'package:permission_handler/permission_handler.dart';
 import '../../../core/camera/camera_engine.dart';
 import '../../../core/camera/camera_models.dart';
 import '../../../core/camera/camera_providers.dart';
+import '../../../core/camera/watermark.dart';
 import 'capture_preview_screen.dart';
 
 Future<CaptureResult?> openCaptureScreen(
   BuildContext context, {
   CaptureMode mode = CaptureMode.both,
+  String? watermarkText,
 }) => Navigator.of(context).push<CaptureResult>(
-      MaterialPageRoute(builder: (_) => CaptureScreen(mode: mode)),
-    );
+  MaterialPageRoute(
+    builder: (_) => CaptureScreen(mode: mode, watermarkText: watermarkText),
+  ),
+);
 
 class CaptureScreen extends ConsumerStatefulWidget {
   final CaptureMode mode;
-  const CaptureScreen({super.key, this.mode = CaptureMode.both});
+  final String? watermarkText;
+  const CaptureScreen({
+    super.key,
+    this.mode = CaptureMode.both,
+    this.watermarkText,
+  });
 
   @override
   ConsumerState<CaptureScreen> createState() => _CaptureScreenState();
@@ -67,6 +76,10 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen>
         _error = 'Kamera izni verilmedi.';
         return;
       }
+      final text = widget.watermarkText;
+      await _engine.setWatermark(
+        text == null ? null : await renderTextWatermark(text),
+      );
       await _engine.start(CameraFacing.back);
       if (!mounted) {
         await _engine.stop();
@@ -112,9 +125,11 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen>
 
   Future<void> _review(XFile file, {required bool isVideo}) async {
     if (!mounted) return;
-    final accepted = await Navigator.of(context).push<bool>(MaterialPageRoute(
-      builder: (_) => CapturePreviewScreen(file: file, isVideo: isVideo),
-    ));
+    final accepted = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => CapturePreviewScreen(file: file, isVideo: isVideo),
+      ),
+    );
     if (accepted == true && mounted) {
       Navigator.of(context).pop(CaptureResult(file, isVideo: isVideo));
     }
@@ -132,8 +147,9 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen>
       await _engine.switchCamera();
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Kamera değiştirilemedi: $e')));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Kamera değiştirilemedi: $e')));
       }
     } finally {
       _busy = false;
@@ -164,9 +180,11 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen>
                   : Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(_error!,
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(color: Colors.white)),
+                        Text(
+                          _error!,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Colors.white),
+                        ),
                         if (_engine.isSupported)
                           TextButton(
                             onPressed: openAppSettings,
@@ -200,8 +218,14 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen>
                                 foregroundColor: Colors.white,
                               ),
                               segments: const [
-                                ButtonSegment(value: false, label: Text('Foto')),
-                                ButtonSegment(value: true, label: Text('Video')),
+                                ButtonSegment(
+                                  value: false,
+                                  label: Text('Foto'),
+                                ),
+                                ButtonSegment(
+                                  value: true,
+                                  label: Text('Video'),
+                                ),
                               ],
                               selected: {_videoMode},
                               onSelectionChanged: (s) =>
@@ -214,8 +238,8 @@ class _CaptureScreenState extends ConsumerState<CaptureScreen>
                               _recording
                                   ? Icons.stop_circle
                                   : _videoMode
-                                      ? Icons.fiber_manual_record
-                                      : Icons.circle_outlined,
+                                  ? Icons.fiber_manual_record
+                                  : Icons.circle_outlined,
                               color: _videoMode ? Colors.red : Colors.white,
                             ),
                             onPressed: _shutter,

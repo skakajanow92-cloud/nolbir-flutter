@@ -2,8 +2,12 @@ import 'dart:typed_data';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/camera/camera_models.dart';
+import '../../capture/widgets/capture_screen.dart';
 import '../../../core/widgets/dm_chat_dialog.dart';
 import '../../../models/feed_card/feed_card.dart';
 import '../../../models/dating.dart';
@@ -774,6 +778,17 @@ class _AddPhotoDialogState extends ConsumerState<_AddPhotoDialog> {
     super.dispose();
   }
 
+  Future<void> _capture() async {
+    final result = await openCaptureScreen(context, mode: CaptureMode.photo);
+    if (result == null) return;
+    final bytes = await result.file.readAsBytes();
+    if (!mounted) return;
+    setState(() {
+      _bytes = bytes;
+      _fileName = result.file.name;
+    });
+  }
+
   Future<void> _pickFile() async {
     final file = await FilePicker.pickFile(
       type: FileType.custom,
@@ -884,6 +899,12 @@ class _AddPhotoDialogState extends ConsumerState<_AddPhotoDialog> {
                 label: Text(_fileName ?? 'Dosya Seç'),
                 onPressed: _pickFile,
               ),
+              if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)
+                TextButton.icon(
+                  icon: const Icon(Icons.photo_camera, size: 18),
+                  label: const Text('Kamera'),
+                  onPressed: _submitting ? null : _capture,
+                ),
               const SizedBox(height: 16),
               FilledButton(
                 style: FilledButton.styleFrom(

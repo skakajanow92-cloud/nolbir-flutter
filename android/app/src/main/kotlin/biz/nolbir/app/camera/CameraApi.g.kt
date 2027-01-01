@@ -93,6 +93,8 @@ interface CameraHostApi {
   suspend fun start(lens: CameraLens): CameraLens
   suspend fun switchCamera(): CameraLens
   fun stop()
+  /** Sonraki açılışta kullanılacak filigran (PNG). null ise filigran yok. */
+  fun setWatermark(png: ByteArray?)
   /** Çekilen fotoğrafın dosya yolunu döner. */
   suspend fun takePhoto(): String
   fun startRecording(withAudio: Boolean)
@@ -150,6 +152,24 @@ interface CameraHostApi {
           channel.setMessageHandler { _, reply ->
             val wrapped: List<Any?> = try {
               api.stop()
+              listOf(null)
+            } catch (exception: Throwable) {
+              CameraApiPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.nolbir.CameraHostApi.setWatermark$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val pngArg = args[0] as ByteArray?
+            val wrapped: List<Any?> = try {
+              api.setWatermark(pngArg)
               listOf(null)
             } catch (exception: Throwable) {
               CameraApiPigeonUtils.wrapError(exception)

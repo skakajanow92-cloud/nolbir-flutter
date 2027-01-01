@@ -139,6 +139,24 @@ class CameraHostApi {
     ;
   }
 
+  /// Sonraki açılışta kullanılacak filigran (PNG). null ise filigran yok.
+  Future<void> setWatermark(Uint8List? png) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.nolbir.CameraHostApi.setWatermark$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[png]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+  }
+
   /// Çekilen fotoğrafın dosya yolunu döner.
   Future<String> takePhoto() async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.nolbir.CameraHostApi.takePhoto$pigeonVar_messageChannelSuffix';

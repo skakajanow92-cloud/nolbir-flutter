@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:cross_file/cross_file.dart';
 import 'package:flutter/widgets.dart';
 import '../camera_engine.dart';
@@ -27,6 +28,9 @@ class UnsupportedCameraEngine implements CameraEngine {
 
   @override
   Future<XFile> stopRecording() => throw UnsupportedError('Desteklenmiyor');
+
+  @override
+  Future<void> setWatermark(Uint8List? png) async {}
 
   @override
   Widget buildPreview() => const SizedBox.shrink();

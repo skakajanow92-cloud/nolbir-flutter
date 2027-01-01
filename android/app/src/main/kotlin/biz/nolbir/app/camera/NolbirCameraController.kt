@@ -2,14 +2,24 @@ package biz.nolbir.app.camera
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Color
+import android.graphics.Matrix
+import android.graphics.PorterDuff
+import android.os.HandlerThread
+import android.util.Log
 import android.os.Handler
 import android.os.Looper
+import androidx.camera.core.CameraEffect
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageCapture
 import androidx.camera.core.ImageCaptureException
 import androidx.camera.core.Preview
+import androidx.camera.core.UseCaseGroup
 import androidx.camera.core.resolutionselector.AspectRatioStrategy
 import androidx.camera.core.resolutionselector.ResolutionSelector
+import androidx.camera.effects.OverlayEffect
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.video.FallbackStrategy
 import androidx.camera.video.FileOutputOptions
@@ -23,6 +33,7 @@ import androidx.camera.view.PreviewView
 import androidx.lifecycle.LifecycleOwner
 import java.io.File
 import java.util.concurrent.Executor
+import java.util.concurrent.Executors
 
 class NolbirCameraController(
     private val context: Context,
@@ -40,6 +51,16 @@ class NolbirCameraController(
     private var recording: Recording? = null
     private var recordingResult: Result<String>? = null
     private var stopCallback: ((Result<String>) -> Unit)? = null
+
+    @Volatile
+    private var watermark: Bitmap? = null
+    private var overlay: OverlayEffect? = null
+    private val overlayThread by lazy { HandlerThread("watermark").apply { start() } }
+    private val photoExecutor = Executors.newSingleThreadExecutor()
+
+    fun setWatermark(png: ByteArray?) {
+        watermark = png?.let { BitmapFactory.decodeByteArray(it, 0, it.size) }
+    }
 
     /** stop() sonrasında geciken açılış isteklerini geçersiz kılar. */
     private var generation = 0
@@ -81,7 +102,15 @@ class NolbirCameraController(
             mainExecutor,
             object : ImageCapture.OnImageSavedCallback {
                 override fun onImageSaved(outputFileResults: ImageCapture.OutputFileResults) {
-                    callback(Result.success(file.absolutePath))
+                    val mark = watermark
+                        ?: return callback(Result.success(file.absolutePath))
+                    photoExecutor.execute {
+                        val result = runCatching {
+                            stampPhoto(file, mark)
+                            file.absolutePath
+                        }
+                        mainExecutor.execute { callback(result) }
+                    }
                 }
 
                 override fun onError(exception: ImageCaptureException) {
@@ -150,6 +179,43 @@ class NolbirCameraController(
         preview = null
         imageCapture = null
         videoCapture = null
+        overlay?.close()
+        overlay = null
+    }
+
+    /** Önizleme ve videoya filigran işler; fotoğraf stampPhoto ile işlenir. */
+    private fun createOverlay(): OverlayEffect {
+        val effect = OverlayEffect(
+            CameraEffect.PREVIEW or CameraEffect.VIDEO_CAPTURE,
+            0,
+            Handler(overlayThread.looper),
+        ) { Log.e("NolbirCamera", "Filigran hatası", it) }
+
+        effect.setOnDrawListener { frame ->
+            val canvas = frame.overlayCanvas
+            canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
+            val mark = watermark
+            if (mark != null) {
+                val crop = frame.cropRect
+                val sideways = frame.rotationDegrees % 180 != 0
+                val width = (if (sideways) crop.height() else crop.width()).toFloat()
+                val height = (if (sideways) crop.width() else crop.height()).toFloat()
+
+                // Önce tampondan ekrandaki düz görüntüye giden dönüşüm, sonra tersi.
+                val toUpright = Matrix().apply {
+                    postTranslate(-crop.exactCenterX(), -crop.exactCenterY())
+                    postRotate(frame.rotationDegrees.toFloat())
+                    if (frame.isMirroring) postScale(-1f, 1f)
+                    postTranslate(width / 2, height / 2)
+                }
+                val toBuffer = Matrix()
+                toUpright.invert(toBuffer)
+                canvas.setMatrix(toBuffer)
+                drawWatermark(canvas, mark, width, height)
+            }
+            true
+        }
+        return effect
     }
 
     fun attach(view: PreviewView) {
@@ -186,9 +252,14 @@ class NolbirCameraController(
             )
             .build()
         val newVideo = VideoCapture.withOutput(recorder)
-        cameraProvider.bindToLifecycle(
-            lifecycleOwner, selector(target), newPreview, newImage, newVideo,
-        )
+        val group = UseCaseGroup.Builder()
+            .addUseCase(newPreview)
+            .addUseCase(newImage)
+            .addUseCase(newVideo)
+        if (watermark != null) {
+            overlay = createOverlay().also { group.addEffect(it) }
+        }
+        cameraProvider.bindToLifecycle(lifecycleOwner, selector(target), group.build())
 
         preview = newPreview
         imageCapture = newImage

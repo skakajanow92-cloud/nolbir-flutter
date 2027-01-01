@@ -22,6 +22,9 @@ abstract class CameraHostApi {
 
   void stop();
 
+  /// Sonraki açılışta kullanılacak filigran (PNG). null ise filigran yok.
+  void setWatermark(Uint8List? png);
+
   /// Çekilen fotoğrafın dosya yolunu döner.
   @async
   String takePhoto();

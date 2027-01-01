@@ -16,6 +16,8 @@ class CameraApiImpl(private val controller: NolbirCameraController) : CameraHost
 
     override fun stop() = controller.stop()
 
+    override fun setWatermark(png: ByteArray?) = controller.setWatermark(png)
+
     override suspend fun takePhoto(): String =
         onMain { done -> controller.takePhoto(done) }
 

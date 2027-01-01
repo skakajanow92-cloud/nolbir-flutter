@@ -89,7 +89,7 @@ final class IsUserProvider extends $NotifierProvider<IsUser, bool> {
   }
 }
 
-String _$isUserHash() => r'bfff4912d4e24068af0a7f5bb6491d72850c2771';
+String _$isUserHash() => r'023e526632d76c5b4903110dd795fa44cdcf0d68';
 
 /// Kullanıcının oturum durumu.
 

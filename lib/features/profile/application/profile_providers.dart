@@ -6,6 +6,7 @@ import 'package:nolbir/models/engagement.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../core/cart/profile_module_order.dart';
 import '../../../core/network/api_auth_context.dart';
+import '../../../core/session/session_providers.dart';
 import '../../../core/storage/local_store.dart';
 import '../../../core/storage/storage_boxes.dart';
 import '../../../data/repositories/profile_repository.dart';
@@ -13,6 +14,7 @@ import '../../../models/channel.dart';
 import '../../../models/dating.dart';
 import '../../../models/feed_card/feed_card.dart';
 import '../../../models/user_roles.dart';
+import '../../../models/user_session.dart';
 import '../../../models/wallet.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../cart/application/cart_providers.dart';
@@ -51,6 +53,9 @@ class ProfileFeed extends _$ProfileFeed {
 
     try {
       me = await repo.fetchMe();
+      await ref.read(userSessionProvider.notifier).save(
+        UserSession.fromMe(me),
+      );
       debugPrint("🔵 /me cevabı: ${jsonEncode(me)}");
     } on ApiException catch (e) {
       if (e.statusCode == 401) {
@@ -321,6 +326,7 @@ class ProfileFeed extends _$ProfileFeed {
   /// temizle ve auth state'ini sıfırla (login formuna dönülür).
   Future<void> logout() async {
     final repo = ref.read(profileRepositoryProvider);
+    await ref.read(userSessionProvider.notifier).clear();
     try {
       await repo.logout();
     } on ApiException catch (e) {

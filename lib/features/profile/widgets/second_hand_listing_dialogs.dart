@@ -4,8 +4,12 @@ import 'dart:typed_data';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/camera/camera_models.dart';
+import '../../capture/widgets/capture_screen.dart';
 import '../../../models/second_hand.dart';
 import '../../profile/application/second_hand_providers.dart';
 import '../../../core/network/enum_providers.dart';
@@ -452,6 +456,17 @@ class _CreateListingDialogState extends ConsumerState<_CreateListingDialog> {
     super.dispose();
   }
 
+  Future<void> _capture() async {
+    final result = await openCaptureScreen(context, mode: CaptureMode.photo);
+    if (result == null) return;
+    final bytes = await result.file.readAsBytes();
+    if (!mounted) return;
+    setState(() {
+      _imageBytes.add(bytes);
+      _imageNames.add(result.file.name);
+    });
+  }
+
   Future<void> _pickImages() async {
     final files = await FilePicker.pickFiles(
       type: FileType.custom,
@@ -725,6 +740,12 @@ class _CreateListingDialogState extends ConsumerState<_CreateListingDialog> {
                   ),
                   onPressed: _pickImages,
                 ),
+                if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android)
+                  TextButton.icon(
+                    icon: const Icon(Icons.photo_camera, size: 18),
+                    label: const Text('Kamera'),
+                    onPressed: _submitting ? null : _capture,
+                  ),
                 const SizedBox(height: 16),
                 FilledButton(
                   style: FilledButton.styleFrom(

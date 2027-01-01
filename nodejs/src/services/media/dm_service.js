@@ -190,7 +190,7 @@ function dmService(fastify) {
 
         // Medya URL'leri (DM private bucket, sadece katılımcı görebilir)
         const assetIds = page.filter((m) => m.media_asset_id).map((m) => m.media_asset_id);
-        const assetMap = await fetchAssetUrls(assetIds, {
+        const assetMap = await fetchAssetUrls(pg(), files(), assetIds, {
             requesterUserId,
             allowPrivate: { allowOwnerId: requesterUserId },   // kendi görebilir
         });

@@ -132,7 +132,7 @@ function searchService(fastify) {
         const coverByPost = {};
         for (const m of mediaRows) coverByPost[m.post_id] = m.media_asset_id;
 
-        const assetMap = await fetchAssetUrls(Object.values(coverByPost), { requesterUserId: null });
+        const assetMap = await fetchAssetUrls(pg(), files(), Object.values(coverByPost), { requesterUserId: null });
 
         let nextCursor = null;
         if (hasMore && page.length > 0) {

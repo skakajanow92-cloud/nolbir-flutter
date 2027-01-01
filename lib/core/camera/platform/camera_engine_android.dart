@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:cross_file/cross_file.dart';
 import 'package:flutter/widgets.dart';
 import '../camera_api.g.dart';
@@ -13,12 +14,15 @@ class AndroidCameraEngine implements CameraEngine {
 
   @override
   Future<CameraFacing> start(CameraFacing facing) async {
-    final lens = facing == CameraFacing.front ? CameraLens.front : CameraLens.back;
+    final lens = facing == CameraFacing.front
+        ? CameraLens.front
+        : CameraLens.back;
     return _toFacing(await _api.start(lens));
   }
 
   @override
-  Future<CameraFacing> switchCamera() async => _toFacing(await _api.switchCamera());
+  Future<CameraFacing> switchCamera() async =>
+      _toFacing(await _api.switchCamera());
 
   @override
   Future<void> stop() => _api.stop();
@@ -34,10 +38,13 @@ class AndroidCameraEngine implements CameraEngine {
   Future<XFile> stopRecording() async => XFile(await _api.stopRecording());
 
   @override
+  Future<void> setWatermark(Uint8List? png) => _api.setWatermark(png);
+
+  @override
   Widget buildPreview() => const AndroidView(
-        viewType: _viewType,
-        layoutDirection: TextDirection.ltr,
-      );
+    viewType: _viewType,
+    layoutDirection: TextDirection.ltr,
+  );
 
   CameraFacing _toFacing(CameraLens lens) =>
       lens == CameraLens.front ? CameraFacing.front : CameraFacing.back;
